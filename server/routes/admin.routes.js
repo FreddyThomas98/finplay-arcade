@@ -178,7 +178,7 @@ router.post('/reset-student', async (req, res, next) => {
       }
     });
 
-    const scopeLabel = gameSlug === 'all' ? 'all 5 games' : GAME_MAP[gameSlug].title;
+    const scopeLabel = gameSlug === 'all' ? `all ${GAMES.length} games` : GAME_MAP[gameSlug].title;
     res.json({
       ok: true,
       message: `Reset attempts for ${studentRes.rows[0].full_name} (${scopeLabel})${clearScores ? ' and cleared scores' : ''}.`
@@ -244,7 +244,7 @@ router.post('/reset-all', async (req, res, next) => {
       }
     });
 
-    const scopeLabel = gameSlug === 'all' ? 'all 5 games' : GAME_MAP[gameSlug].title;
+    const scopeLabel = gameSlug === 'all' ? `all ${GAMES.length} games` : GAME_MAP[gameSlug].title;
     res.json({
       ok: true,
       message: `Reset attempts for ALL students (${scopeLabel})${clearScores ? ' and cleared scores' : ''}.`
@@ -274,7 +274,7 @@ router.post('/toggle-lock', async (req, res, next) => {
     }
 
     const saved = await setLockedGames(nextLocked);
-    const label = gameSlug === 'all' ? 'All 5 games' : GAME_MAP[gameSlug].title;
+    const label = gameSlug === 'all' ? `All ${GAMES.length} games` : GAME_MAP[gameSlug].title;
     res.json({
       ok: true,
       lockedGames: saved,

@@ -14,7 +14,8 @@ const GAME_FILES = [
   { src: 'finance-hangman.html', out: '2-finance-hangman.html', title: '🔤 Finance Hangman' },
   { src: 'finance-blaster.html', out: '3-finance-blaster.html', title: '🔫 Finance Blaster' },
   { src: 'cash-collector.html', out: '4-cash-collector.html', title: '🪙 Cash Collector' },
-  { src: 'accounting-crossword.html', out: '5-accounting-crossword.html', title: '🧩 Accounting Crossword' }
+  { src: 'accounting-crossword.html', out: '5-accounting-crossword.html', title: '🧩 Accounting Crossword' },
+  { src: 'debit-drift.html', out: '6-debit-drift-racer.html', title: '🏎️ Debit Drift' }
 ];
 
 function buildOfflineBridgeScript(gameTitle) {
@@ -214,7 +215,7 @@ function main() {
     console.log(`✅ Exported ${item.out} (${(html.length / 1024).toFixed(1)} KB, ${scripts.length} scripts verified)`);
   }
 
-  console.log(`\n🎉 All 5 standalone offline games saved to: ${outDir}`);
+  console.log(`\n🎉 All ${GAME_FILES.length} standalone offline games saved to: ${outDir}`);
 }
 
 main();

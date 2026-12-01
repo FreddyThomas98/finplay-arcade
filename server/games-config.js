@@ -60,6 +60,18 @@ const GAMES = [
     description: 'Solve 10 fun, easy accounting clues in a 5-minute crossword showdown.',
     rules: '10 easy words · 5-minute timer · +2 bonus per second left',
     url: '/games/accounting-crossword.html'
+  },
+  {
+    slug: 'debit-drift',
+    title: 'Debit Drift',
+    shortTitle: 'Debit Drift',
+    icon: '🏎️',
+    accent: '#ff8a3d',
+    accent2: '#ff477e',
+    category: 'Highway Racer',
+    description: 'Steer down the neon highway, dodge road bumps, and pass 25 Debit/Credit gates!',
+    rules: '25 gates · +100 per right gate · 3 lives · Speed & bumps rise',
+    url: '/games/debit-drift.html'
   }
 ];
 

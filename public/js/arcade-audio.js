@@ -67,6 +67,18 @@
              69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
       bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0,
              45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
+    },
+    // 6. Debit Drift — outrun synthwave highway driving groove
+    racer: {
+      bpm: 146,
+      leadWave: 'sawtooth',
+      bassWave: 'triangle',
+      leadGain: 0.022,
+      bassGain: 0.042,
+      lead: [64, 0, 67, 71, 74, 0, 71, 67, 69, 0, 72, 76, 74, 71, 69, 67,
+             64, 67, 71, 76, 79, 0, 76, 74, 72, 0, 71, 67, 69, 0, 64, 0],
+      bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 59, 47,
+             40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 60, 48, 47, 47, 40, 40]
     }
   };
 
@@ -172,6 +184,13 @@
     sfx(kind) {
       if (this.muted) return;
       switch (kind) {
+        case 'steer':
+          this.tone(360, 0.045, 'triangle', 0.035);
+          break;
+        case 'bump':
+          this.tone(145, 0.16, 'square', 0.05);
+          this.tone(105, 0.18, 'sawtooth', 0.045, 0.08);
+          break;
         case 'flap':
           this.tone(440, 0.05, 'triangle', 0.045);
           break;

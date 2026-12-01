@@ -295,7 +295,7 @@
       $('kpiGames').textContent = `${s.gamesCompleted} / ${data.games.length}`;
       $('bannerBadge').textContent = getTitleBadge(s.totalScore, isAdmin);
       $('hubSubtitle').textContent = isAdmin
-        ? 'Admin preview mode active — you can test all 5 games freely without affecting the student leaderboard.'
+        ? `Admin preview mode active — you can test all ${data.games.length} games freely without affecting the student leaderboard.`
         : `Each game gives you ${data.defaultMaxAttempts} tries initially. Your best score counts toward the Champions Podium!`;
 
       const grid = $('gamesGrid');
@@ -415,7 +415,7 @@
       .map(entry => {
         const scoreVal = isOverall ? entry.totalScore : entry.bestScore;
         const subText = isOverall
-          ? `${entry.gamesPlayed} / 5 games played`
+          ? `${entry.gamesPlayed} / ${leaderboardData.games.length} games played`
           : `${entry.attemptsUsed} / ${entry.maxAttempts} tries used`;
         return `
           <div class="podium-card rank-${entry.rank}">
@@ -453,7 +453,7 @@
 
       const filtered = list.filter(s => !q || s.fullName.toLowerCase().includes(q));
       if (!filtered.length) {
-        $('boardBody').innerHTML = `<tr><td colspan="8" class="empty-state">No matching students found.</td></tr>`;
+        $('boardBody').innerHTML = `<tr><td colspan="${leaderboardData.games.length + 3}" class="empty-state">No matching students found.</td></tr>`;
         return;
       }
 
@@ -537,7 +537,7 @@
       const sel = $('resetAllGameSelect');
       const currentVal = sel.value || 'all';
       sel.innerHTML =
-        '<option value="all">All 5 Games</option>' +
+        `<option value="all">All ${adminData.games.length} Games</option>` +
         adminData.games
           .map(g => `<option value="${g.slug}">${g.icon} ${esc(g.title)}</option>`)
           .join('');
@@ -640,7 +640,7 @@
         <td><div class="game-chips-cell">${chipsHtml}</div></td>
         <td>
           <div class="inline-form">
-            <button type="button" class="btn btn-primary btn-sm reset-student-all" data-uid="${st.id}" data-uname="${esc(st.fullName)}">Reset All 5</button>
+            <button type="button" class="btn btn-primary btn-sm reset-student-all" data-uid="${st.id}" data-uname="${esc(st.fullName)}">Reset All ${adminData.games.length}</button>
             <button type="button" class="btn btn-ghost btn-sm delete-student" data-uid="${st.id}" data-uname="${esc(st.fullName)}" title="Delete student">✕</button>
           </div>
         </td>
@@ -722,7 +722,7 @@
     const clearScores = $('resetAllClearScores').checked;
     const label =
       gameSlug === 'all'
-        ? 'ALL 5 games'
+        ? `ALL ${adminData ? adminData.games.length : 6} games`
         : $('resetAllGameSelect').selectedOptions[0].textContent;
 
     openModal({

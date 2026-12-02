@@ -96,6 +96,18 @@ const GAMES = [
     description: 'Dribble across the 3-point arc, charge the swish meter, and sink Chapter 1 shots across 3 quarters!',
     rules: '18 shots · 3 quarters · +125 swish · Swaying hoops & blocker bot · 3 lives',
     url: '/games/boardroom-blitz.html'
+  },
+  {
+    slug: 'quadrant-slingshot',
+    title: 'Quadrant Slingshot',
+    shortTitle: 'Slingshot',
+    icon: '🎯',
+    accent: '#22e5d2',
+    accent2: '#38bdf8',
+    category: 'Physics Slingshot',
+    description: 'Pull back and launch Chapter 2 pods into Business Models, the Margin–Velocity Matrix & 6 Drivers past shields & gale winds!',
+    rules: '18 launches · 3 pods/shot · +125 bullseye · +25 1st-shot sniper · 3 lives',
+    url: '/games/quadrant-slingshot.html'
   }
 ];
 

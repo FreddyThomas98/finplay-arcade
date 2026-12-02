@@ -143,10 +143,11 @@ async function run() {
     // 6. Leaderboard accuracy + student blocked from admin routes
     const board = await req(baseUrl, '/api/leaderboard', { cookie: s1.cookie });
     assert.strictEqual(board.status, 200);
-    assert.strictEqual(board.data.games.length, 8);
+    assert.strictEqual(board.data.games.length, 9);
     assert.ok(board.data.games.some(g => g.slug === 'debit-drift'));
     assert.ok(board.data.games.some(g => g.slug === 'ledger-factory'));
     assert.ok(board.data.games.some(g => g.slug === 'boardroom-blitz'));
+    assert.ok(board.data.games.some(g => g.slug === 'quadrant-slingshot'));
     assert.strictEqual(board.data.overall.length, N);
     assert.strictEqual(board.data.overall[0].fullName, 'Student 35'); // 3500 pts
     assert.strictEqual(board.data.overall[0].totalScore, 3500);

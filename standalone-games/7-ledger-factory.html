@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ledger Factory | FinPlay Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090e24;--panel:#152049;--line:rgba(139,172,255,.28);
+  --cyan:#22e5d2;--gold:#ffd147;--coral:#ff5e8a;--mint:#34d399;--violet:#a78bfa;--sky:#38bdf8;
+  --ink:#f3f7ff;--muted:#a6b7db;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:#090e24;color:var(--ink);
+  font-family:'Outfit',system-ui,Segoe UI,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.app{
+  flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;
+  padding:8px 12px 10px;gap:8px;overflow:hidden;
+  background:radial-gradient(circle at 12% 10%,rgba(52,211,153,.16),transparent 36%),
+             radial-gradient(circle at 88% 12%,rgba(255,209,71,.16),transparent 36%),
+             linear-gradient(160deg,#090e24 0%,#121a40 60%,#0a102a 100%);
+}
+.hudbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:linear-gradient(135deg,rgba(25,37,84,.95),rgba(15,23,56,.95));
+  border:1px solid rgba(139,172,255,.32);border-radius:16px;padding:7px 14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+.hud-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),#ff8a3d);
+  display:grid;place-items:center;font-size:21px;
+  box-shadow:0 4px 14px rgba(255,209,71,.38);
+}
+.brand-title{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;font-weight:700;letter-spacing:.3px;margin-right:2px}
+.brand-title span{color:var(--mint)}
+.stat{
+  background:rgba(9,14,36,.72);border:1px solid var(--line);
+  border-radius:11px;padding:4px 10px;min-width:66px;text-align:center;line-height:1.15;
+}
+.stat small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat b{font-family:'Fredoka','Outfit',sans-serif;font-size:17px}
+#scoreVal{color:var(--gold)}
+#livesVal{color:var(--coral);letter-spacing:1px}
+#pkgVal{color:var(--cyan)}
+#streakVal{color:var(--mint)}
+.carrying-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(9,14,36,.78);border:1px solid var(--line);
+  border-radius:99px;padding:6px 13px;font-size:12px;font-weight:800;color:var(--muted);
+  max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:border-color .2s,background .2s,color .2s;
+}
+.carrying-pill.active{border-color:var(--gold);background:rgba(255,209,71,.16);color:#fff}
+.zone-pill{
+  font-size:10px;font-weight:800;letter-spacing:.07em;padding:5px 10px;border-radius:99px;
+  background:rgba(167,139,250,.2);border:1px solid rgba(167,139,250,.45);color:#ddd6fe;white-space:nowrap;
+}
+.hud-right{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  border:1px solid var(--line);border-radius:10px;padding:7px 10px;
+  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s;
+}
+.icon-btn:hover{background:rgba(52,211,153,.18);border-color:var(--mint)}
+
+.prog-bar{flex-shrink:0;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--cyan),var(--gold));transition:width .25s}
+
+.stage{
+  flex:1;min-height:0;width:100%;position:relative;
+  border-radius:18px;overflow:hidden;
+  border:1.5px solid rgba(52,211,153,.38);
+  background:#0c1330;
+  box-shadow:0 16px 46px rgba(0,0,0,.52);
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(7,11,28,.88);backdrop-filter:blur(8px);
+  display:grid;place-items:center;padding:16px;z-index:80;
+}
+.modal{
+  max-width:530px;width:100%;
+  background:linear-gradient(160deg,#1c295c,#11193b);
+  border:1px solid rgba(255,209,71,.48);border-radius:24px;
+  padding:26px 24px;text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.62);
+}
+.emoji{font-size:48px;line-height:1.1}
+.modal h2{font-family:'Fredoka','Outfit',sans-serif;margin:8px 0 6px;font-size:30px;color:var(--gold)}
+.modal p{font-size:14px;line-height:1.55;color:#c7d6f2;margin:8px 0}
+.rules-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:12px 0 8px}
+.rules-pills span{
+  font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);color:#e2ecff;
+}
+.bins-guide{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0 4px;text-align:left}
+.bg-item{background:rgba(9,14,36,.68);border-radius:11px;padding:7px 10px;font-size:12px;border:1px solid var(--line)}
+.bg-item b{display:block;font-size:12px;margin-bottom:1px}
+.primary-btn{
+  margin-top:14px;min-width:210px;border:0;border-radius:14px;padding:13px 24px;
+  font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1f1202;
+  box-shadow:0 4px 0 #b87f0b;transition:transform .12s;
+}
+.primary-btn:active{transform:translateY(2px)}
+.final-score{font-family:'Fredoka','Outfit',sans-serif;font-size:44px;font-weight:700;color:var(--cyan);margin:6px 0}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sum-card{background:rgba(9,14,36,.65);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sum-card small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
+.sum-card b{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;color:#fff}
+
+@media(max-width:960px){
+  .hudbar{padding:6px 10px;gap:6px}
+  .logo,.brand-title,.zone-pill{display:none}
+  .stat{min-width:56px;padding:3px 7px}
+  .stat b{font-size:15px}
+}
+@media(max-width:560px){
+  .app{padding:6px;gap:6px}
+  .icon-btn{padding:6px 8px;font-size:11px}
+  .carrying-pill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hudbar">
+    <div class="hud-left">
+      <div class="logo">🏭</div>
+      <div class="brand-title">Ledger <span>Factory</span></div>
+      <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+      <div class="stat"><small>Lives</small><b id="livesVal">♥ ♥ ♥</b></div>
+      <div class="stat"><small>Sorted</small><b id="pkgVal">0 / 28</b></div>
+      <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
+      <span class="carrying-pill" id="carryPill">🤲 Hands Empty</span>
+      <span class="zone-pill" id="zonePill">SHIFT 1 · WARMUP BELT</span>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause Game (P / Esc)">⏸ Pause</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↻ Restart</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+    </div>
+  </header>
+
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Ledger Factory Warehouse Sorter Game"></canvas>
+  </div>
+</div>
+
+<!-- INTRO MODAL -->
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="emoji">👷‍♂️</div>
+    <h2>Ledger Factory</h2>
+    <p>Walk your warehouse worker with the <b>Arrow Keys (↑ ↓ ← →)</b> or <b>W A S D</b>! Grab incoming accounting packages off the moving conveyor belt and drop them into the right vault before they reach the <b>🔥 Furnace</b>!</p>
+    <div class="bins-guide">
+      <div class="bg-item"><b style="color:#34d399">💎 ASSETS</b>Resources owned by the business</div>
+      <div class="bg-item"><b style="color:#ff5e8a">🏦 LIABILITIES</b>Amounts owed to outsiders</div>
+      <div class="bg-item"><b style="color:#38bdf8">💰 INCOME</b>Earnings &amp; revenue received</div>
+      <div class="bg-item"><b style="color:#ffd147">🧾 EXPENSES</b>Day-to-day operating costs</div>
+    </div>
+    <div class="rules-pills">
+      <span>⬆️⬇️⬅️➡️ Walk to Belt to Auto-Grab</span>
+      <span>📦 Walk into Bin to Drop (or Space)</span>
+      <span>❤️ 3 Lives · Wrong / Missed = −1</span>
+      <span>⚡ Belt Speeds Up Over 28 Packages!</span>
+    </div>
+    <button class="primary-btn" id="startBtn">🚀 Start Warehouse Shift</button>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji">⏸️</div>
+    <h2>Shift Paused</h2>
+    <p>The conveyor belt and furnace are safely paused.</p>
+    <button class="primary-btn" id="resumeBtn">▶ Resume Shift</button>
+  </div>
+</div>
+
+<!-- GAME OVER / VICTORY MODAL -->
+<div class="overlay" id="gameOverOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏁</div>
+    <h2 id="endTitle">Shift Complete!</h2>
+    <p id="endSubtitle">Here is your warehouse performance scorecard:</p>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#ffd147">0</b></div>
+      <div class="sum-card"><small>Sorted Right</small><b id="sumRight" style="color:#34d399">0 / 28</b></div>
+      <div class="sum-card"><small>Best Streak</small><b id="sumStreak" style="color:#22e5d2">0</b></div>
+    </div>
+    <p id="endTriesNote" style="font-size:13px;margin:4px 0 6px;"></p>
+    <button class="primary-btn" id="playAgainBtn">🏭 Start New Shift</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const state = {
+    slug: 'offline',
+    isAdmin: true,
+    isLocked: false,
+    attemptsUsed: 0,
+    maxAttempts: 999,
+    attemptsLeft: 999,
+    bestScore: 0
+  };
+
+  function storageKey() {
+    return 'finplay_offline_best_' + state.slug;
+  }
+
+  function loadBest() {
+    try {
+      const v = Number(localStorage.getItem(storageKey()) || 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBest(val) {
+    try {
+      localStorage.setItem(storageKey(), String(val));
+    } catch (_) {}
+  }
+
+  function injectStyles() {
+    if (document.getElementById('finplay-offline-style')) return;
+    const style = document.createElement('style');
+    style.id = 'finplay-offline-style';
+    style.textContent = `
+      .fp-topbar {
+        position: sticky; top: 0; z-index: 900; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 7px 16px;
+        background: rgba(10, 15, 38, 0.94);
+        border-bottom: 1px solid rgba(139, 172, 255, 0.25);
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        color: #f3f7ff;
+      }
+      .fp-brand { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; color: #22e5d2; }
+      .fp-brand span { color: #ffd147; }
+      .fp-pills { display: flex; align-items: center; gap: 8px; }
+      .fp-pill {
+        padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+        border: 1px solid rgba(139, 172, 255, 0.3); background: rgba(21, 30, 68, 0.9);
+      }
+      .fp-pill.gold { color: #ffd147; border-color: rgba(255, 209, 71, 0.45); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+      .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+      .fp-toast {
+        position: fixed; bottom: 18px; right: 18px; z-index: 980;
+        background: #17214a; border: 1px solid #22e5d2; color: #fff;
+        padding: 10px 16px; border-radius: 13px;
+        font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; font-size: 13px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderBar() {
+    let bar = document.getElementById('finplay-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'finplay-topbar';
+      bar.className = 'fp-topbar';
+      document.body.prepend(bar);
+    }
+    bar.innerHTML = `
+      <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · 🏭 Ledger Factory</div>
+      <div class="fp-pills">
+        <span class="fp-pill ok">⚡ Local Edition</span>
+        <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
+      </div>
+    `;
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'fp-toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function celebrate() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fp-confetti';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399'];
+    const parts = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -15 - Math.random() * 100,
+      w: 8, h: 5,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.25,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let f = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, p.w, p.h);
+        ctx.restore();
+      });
+      if (++f < 95) requestAnimationFrame(tick);
+      else canvas.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.FinPlayBridge = {
+    async init(slug) {
+      state.slug = slug;
+      state.bestScore = loadBest();
+      injectStyles();
+      renderBar();
+      return true;
+    },
+    async beginAttempt() {
+      return { ok: true, attemptsLeft: 999, bestScore: state.bestScore, isAdmin: true };
+    },
+    async finishAttempt(score) {
+      const s = Math.max(0, Math.round(Number(score) || 0));
+      const isNewBest = s > state.bestScore;
+      if (isNewBest) {
+        state.bestScore = s;
+        saveBest(s);
+        renderBar();
+        if (s > 0) {
+          celebrate();
+          toast('🎉 New Personal Best: ' + s.toLocaleString() + '!');
+        }
+      }
+      return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
+    },
+    showLockOverlay() {},
+    getState: () => ({ ...state })
+  };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // Five distinct procedural arcade soundtracks synthesized via Web Audio API (zero external MP3s).
+  // MIDI note helper -> frequency in Hz
+  function midi(n) {
+    return 440 * Math.pow(2, (n - 69) / 12);
+  }
+
+  const TRACKS = {
+    // 1. Flappy Finance — bright, bouncy C-major flight chiptune
+    flappy: {
+      bpm: 132,
+      leadWave: 'triangle',
+      bassWave: 'sine',
+      leadGain: 0.045,
+      bassGain: 0.04,
+      lead: [72, 76, 79, 84, 79, 76, 74, 79, 77, 81, 84, 81, 79, 76, 74, 0,
+             72, 76, 79, 86, 84, 81, 79, 76, 77, 74, 71, 74, 72, 0, 79, 0],
+      bass: [48, 0, 55, 0, 52, 0, 55, 0, 53, 0, 60, 0, 55, 0, 50, 0,
+             48, 0, 55, 0, 57, 0, 52, 0, 53, 0, 55, 0, 48, 0, 55, 0]
+    },
+    // 2. Finance Hangman — quirky detective mystery groove in A minor
+    hangman: {
+      bpm: 106,
+      leadWave: 'sine',
+      bassWave: 'triangle',
+      leadGain: 0.048,
+      bassGain: 0.042,
+      lead: [69, 0, 72, 76, 75, 0, 72, 0, 71, 0, 74, 76, 72, 0, 69, 0,
+             69, 72, 76, 81, 80, 0, 76, 0, 74, 72, 71, 68, 69, 0, 0, 0],
+      bass: [45, 0, 52, 0, 45, 0, 48, 0, 47, 0, 52, 0, 45, 0, 40, 0,
+             45, 0, 52, 0, 44, 0, 52, 0, 50, 0, 47, 0, 45, 0, 45, 0]
+    },
+    // 3. Finance Blaster — high-energy neon synthwave action pulse in E minor
+    blaster: {
+      bpm: 146,
+      leadWave: 'sawtooth',
+      bassWave: 'square',
+      leadGain: 0.026,
+      bassGain: 0.024,
+      lead: [64, 67, 71, 76, 71, 67, 74, 71, 72, 76, 79, 76, 74, 71, 69, 67,
+             64, 71, 76, 79, 78, 76, 74, 71, 72, 74, 76, 74, 71, 67, 64, 0],
+      bass: [40, 40, 52, 40, 40, 40, 50, 40, 48, 48, 60, 48, 47, 47, 55, 47,
+             40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 50, 50, 47, 47, 40, 0]
+    },
+    // 4. Cash Collector — cheerful adventure platformer chiptune in G major
+    collector: {
+      bpm: 138,
+      leadWave: 'square',
+      bassWave: 'triangle',
+      leadGain: 0.025,
+      bassGain: 0.042,
+      lead: [67, 71, 74, 79, 76, 74, 71, 0, 72, 76, 79, 76, 74, 0, 71, 0,
+             67, 71, 74, 81, 79, 76, 74, 71, 72, 74, 76, 78, 79, 0, 0, 0],
+      bass: [43, 0, 50, 0, 47, 0, 50, 0, 48, 0, 55, 0, 50, 0, 50, 0,
+             43, 0, 50, 0, 52, 0, 47, 0, 48, 0, 50, 0, 43, 0, 50, 0]
+    },
+    // 5. Accounting Crossword — calm, crisp Lo-Fi puzzle synth in F major
+    crossword: {
+      bpm: 94,
+      leadWave: 'sine',
+      bassWave: 'sine',
+      leadGain: 0.044,
+      bassGain: 0.036,
+      lead: [65, 69, 72, 77, 76, 72, 69, 0, 67, 70, 74, 79, 77, 74, 70, 0,
+             69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
+      bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0,
+             45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
+    },
+    // 6. Debit Drift — outrun synthwave highway driving groove
+    racer: {
+      bpm: 146,
+      leadWave: 'sawtooth',
+      bassWave: 'triangle',
+      leadGain: 0.022,
+      bassGain: 0.042,
+      lead: [64, 0, 67, 71, 74, 0, 71, 67, 69, 0, 72, 76, 74, 71, 69, 67,
+             64, 67, 71, 76, 79, 0, 76, 74, 72, 0, 71, 67, 69, 0, 64, 0],
+      bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 59, 47,
+             40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 60, 48, 47, 47, 40, 40]
+    },
+    // 7. Ledger Factory — upbeat D-major warehouse chiptune
+    factory: {
+      bpm: 136,
+      leadWave: 'square',
+      bassWave: 'triangle',
+      leadGain: 0.02,
+      bassGain: 0.04,
+      lead: [74, 0, 78, 81, 79, 78, 76, 0, 73, 0, 76, 79, 78, 0, 74, 0,
+             74, 78, 81, 86, 85, 83, 81, 79, 78, 76, 74, 73, 74, 0, 0, 0],
+      bass: [50, 0, 57, 0, 55, 0, 57, 0, 52, 0, 57, 0, 50, 0, 57, 0,
+             50, 0, 57, 0, 55, 0, 59, 0, 57, 0, 52, 0, 50, 0, 57, 0]
+    },
+    // 8. Boardroom Blitz — upbeat F-major elevator jazz-synth
+    tower: {
+      bpm: 128,
+      leadWave: 'triangle',
+      bassWave: 'sine',
+      leadGain: 0.034,
+      bassGain: 0.044,
+      lead: [77, 0, 81, 84, 0, 81, 79, 0, 76, 0, 79, 81, 0, 77, 74, 0,
+             77, 81, 84, 88, 0, 86, 84, 81, 79, 0, 81, 77, 74, 0, 0, 0],
+      bass: [53, 0, 53, 60, 0, 57, 55, 0, 52, 0, 52, 57, 0, 50, 53, 0,
+             53, 0, 60, 0, 58, 0, 62, 0, 55, 0, 60, 0, 50, 0, 53, 0]
+    }
+  };
+
+  class ArcadeAudio {
+    constructor(trackName) {
+      this.trackName = TRACKS[trackName] ? trackName : 'flappy';
+      this.ctx = null;
+      this.muted = localStorage.getItem('finplay_muted') === '1';
+      this.playingMusic = false;
+      this.pausedMusic = false;
+      this.step = 0;
+      this.timer = null;
+    }
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    tone(freq, duration = 0.12, wave = 'sine', vol = 0.04, delay = 0) {
+      if (this.muted || !freq) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_) {}
+    }
+
+    startMusic() {
+      this.playingMusic = true;
+      this.pausedMusic = false;
+      this._scheduleLoop();
+    }
+
+    stopMusic() {
+      this.playingMusic = false;
+      this.pausedMusic = false;
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+
+    pauseMusic() {
+      this.pausedMusic = true;
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+
+    resumeMusic() {
+      if (!this.playingMusic) return;
+      this.pausedMusic = false;
+      this._scheduleLoop();
+    }
+
+    _scheduleLoop() {
+      clearInterval(this.timer);
+      if (this.muted || !this.playingMusic || this.pausedMusic) return;
+      const t = TRACKS[this.trackName];
+      const stepMs = Math.round((60000 / t.bpm) / 2); // eighth notes
+      this.ensureCtx();
+      this.timer = setInterval(() => {
+        if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return;
+        const i = this.step % t.lead.length;
+        const leadNote = t.lead[i];
+        const bassNote = t.bass[i];
+        if (leadNote) this.tone(midi(leadNote), (stepMs / 1000) * 0.9, t.leadWave, t.leadGain);
+        if (bassNote) this.tone(midi(bassNote), (stepMs / 1000) * 1.1, t.bassWave, t.bassGain);
+        this.step++;
+      }, stepMs);
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {}
+      if (this.muted) {
+        clearInterval(this.timer);
+        this.timer = null;
+      } else {
+        this.ensureCtx();
+        this._scheduleLoop();
+        this.sfx('click');
+      }
+      return this.muted;
+    }
+
+    sfx(kind) {
+      if (this.muted) return;
+      switch (kind) {
+        case 'pickup':
+          this.tone(420, 0.06, 'triangle', 0.05, 0);
+          this.tone(580, 0.07, 'triangle', 0.045, 0.04);
+          break;
+        case 'burn':
+          this.tone(240, 0.12, 'sawtooth', 0.05, 0);
+          this.tone(160, 0.18, 'square', 0.045, 0.09);
+          this.tone(110, 0.24, 'sawtooth', 0.05, 0.19);
+          break;
+        case 'ding':
+          this.tone(1046, 0.14, 'sine', 0.055, 0);
+          this.tone(1568, 0.28, 'sine', 0.045, 0.08);
+          break;
+        case 'steer':
+          this.tone(360, 0.045, 'triangle', 0.035);
+          break;
+        case 'bump':
+          this.tone(145, 0.16, 'square', 0.05);
+          this.tone(105, 0.18, 'sawtooth', 0.045, 0.08);
+          break;
+        case 'flap':
+          this.tone(440, 0.05, 'triangle', 0.045);
+          break;
+        case 'jump':
+          this.tone(340, 0.06, 'square', 0.03);
+          this.tone(520, 0.07, 'square', 0.028, 0.04);
+          break;
+        case 'shoot':
+          this.tone(580, 0.05, 'sawtooth', 0.03);
+          this.tone(260, 0.07, 'sawtooth', 0.025, 0.03);
+          break;
+        case 'good':
+          this.tone(660, 0.08, 'triangle', 0.05);
+          this.tone(880, 0.12, 'triangle', 0.05, 0.06);
+          break;
+        case 'levelup':
+          this.tone(523, 0.08, 'triangle', 0.05);
+          this.tone(659, 0.08, 'triangle', 0.05, 0.07);
+          this.tone(784, 0.09, 'triangle', 0.05, 0.14);
+          this.tone(1046, 0.16, 'triangle', 0.055, 0.21);
+          break;
+        case 'bad':
+          this.tone(190, 0.14, 'sawtooth', 0.045);
+          this.tone(140, 0.18, 'sawtooth', 0.04, 0.09);
+          break;
+        case 'hanged':
+          // Dramatic descending cartoon-defeat cadence
+          this.tone(330, 0.18, 'sawtooth', 0.045, 0);
+          this.tone(294, 0.18, 'sawtooth', 0.045, 0.18);
+          this.tone(262, 0.22, 'sawtooth', 0.045, 0.36);
+          this.tone(196, 0.42, 'sawtooth', 0.05, 0.58);
+          break;
+        case 'win':
+          this.tone(523, 0.1, 'triangle', 0.055, 0);
+          this.tone(659, 0.1, 'triangle', 0.055, 0.09);
+          this.tone(784, 0.12, 'triangle', 0.055, 0.18);
+          this.tone(1046, 0.28, 'triangle', 0.06, 0.28);
+          break;
+        default:
+          this.tone(540, 0.05, 'sine', 0.035);
+      }
+    }
+  }
+
+  window.FinPlayAudio = {
+    create: trackName => new ArcadeAudio(trackName)
+  };
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+
+const BANK = [
+  ["Cash in Hand", "ASSETS"],
+  ["Delivery Van", "ASSETS"],
+  ["Office Building", "ASSETS"],
+  ["Machinery", "ASSETS"],
+  ["Bought Computer", "ASSETS"],
+  ["Trade Debtors", "ASSETS"],
+  ["Closing Stock", "ASSETS"],
+  ["Prepaid Insurance", "ASSETS"],
+  ["Bank Loan", "LIABILITIES"],
+  ["Trade Creditors", "LIABILITIES"],
+  ["Bank Overdraft", "LIABILITIES"],
+  ["Bills Payable", "LIABILITIES"],
+  ["Unpaid Salary", "LIABILITIES"],
+  ["Outstanding Rent", "LIABILITIES"],
+  ["Took Business Loan", "LIABILITIES"],
+  ["Unearned Income", "LIABILITIES"],
+  ["Sales Revenue", "INCOME"],
+  ["Received Commission", "INCOME"],
+  ["Interest Received", "INCOME"],
+  ["Rent Received", "INCOME"],
+  ["Service Fees Earned", "INCOME"],
+  ["Discount Received", "INCOME"],
+  ["Sold Goods for Cash", "INCOME"],
+  ["Dividend Received", "INCOME"],
+  ["Paid Office Rent", "EXPENSES"],
+  ["Staff Salaries", "EXPENSES"],
+  ["Electricity Bill", "EXPENSES"],
+  ["Advertisement Cost", "EXPENSES"],
+  ["Factory Wages", "EXPENSES"],
+  ["Paid Insurance", "EXPENSES"],
+  ["Bought Stationery", "EXPENSES"],
+  ["Discount Allowed", "EXPENSES"]
+];
+const SHIFT_TOTAL = 28;
+
+const BINS_META = [
+  { key: 'ASSETS',      label: 'ASSETS',      icon: '💎', sub: 'Owned by Business', color: '#34d399', bg: 'rgba(52,211,153,0.16)' },
+  { key: 'LIABILITIES', label: 'LIABILITIES', icon: '🏦', sub: 'Owed to Outsiders', color: '#ff5e8a', bg: 'rgba(255,94,138,0.16)' },
+  { key: 'INCOME',      label: 'INCOME',      icon: '💰', sub: 'Earned / Received', color: '#38bdf8', bg: 'rgba(56,189,248,0.16)' },
+  { key: 'EXPENSES',    label: 'EXPENSES',    icon: '🧾', sub: 'Operating Costs',   color: '#ffd147', bg: 'rgba(255,209,71,0.16)' }
+];
+
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const stageEl = $('stage');
+const ctx = canvas.getContext('2d');
+const audio = window.FinPlayAudio.create('factory');
+
+const H = 580;
+let W = 1140;
+
+const BELT_TOP = 26;
+const BELT_H = 88;
+const BELT_BOT = BELT_TOP + BELT_H;
+const TUNNEL_W = 64;
+const FURNACE_W = 92;
+const BIN_H = 130;
+const BIN_TOP = H - BIN_H - 12;
+
+let playing = false, paused = false, starting = false, raf = 0, lastTs = 0, frame = 0;
+let score = 0, lives = 3, streak = 0, bestStreak = 0;
+let resolvedCount = 0, correctCount = 0, spawnedCount = 0;
+let deck = [], packages = [], carrying = null;
+let spawnTimer = 0, beltOffset = 0, shakeTimer = 0;
+let binFlash = {}, particles = [], floaters = [];
+let banner = { text: '', color: '#34d399', timer: 0 };
+let worker = { x: 570, y: 270, vx: 0, vy: 0, dirX: 0, dirY: 1, walkPhase: 0, target: null };
+let keys = {}, announcedStage = 1;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getBins(){
+  const pad = 18, gap = 14, bw = (W - pad * 2 - gap * 3) / 4;
+  return BINS_META.map((m, i) => ({ ...m, x: pad + i * (bw + gap), y: BIN_TOP, w: bw, h: BIN_H }));
+}
+
+function getStageParams(){
+  const n = resolvedCount + 1;
+  if (n >= 23) return { num: 4, name: 'SHIFT 4 · RUSH HOUR 🔥', beltSpeed: 136, interval: 2.3, maxOnBelt: 4 };
+  if (n >= 15) return { num: 3, name: 'SHIFT 3 · BUSY BELT',    beltSpeed: 108, interval: 3.0, maxOnBelt: 3 };
+  if (n >= 7)  return { num: 2, name: 'SHIFT 2 · STEADY FLOW',  beltSpeed: 82,  interval: 3.9, maxOnBelt: 3 };
+  return              { num: 1, name: 'SHIFT 1 · WARMUP BELT',  beltSpeed: 58,  interval: 5.2, maxOnBelt: 2 };
+}
+
+function resizeCanvas(){
+  const r = stageEl.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  W = Math.round(Math.max(820, Math.min(1440, H * (r.width / r.height))));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  worker.x = Math.max(40, Math.min(W - 40, worker.x));
+  draw();
+}
+
+function spawnParticles(x, y, color, count=18, speed=4.8){
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, s = 1.2 + Math.random() * speed;
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, r: 2.5 + Math.random()*3.6, life: 0.65, maxLife: 0.65, color });
+  }
+}
+
+function spawnFloater(x, y, text, color){ floaters.push({ x, y, text, color, life: 1.05, maxLife: 1.05 }); }
+function showBanner(text, color='#34d399', secs=1.6){ banner = { text, color, timer: secs }; }
+
+function updateHud(){
+  $('scoreVal').textContent = score.toLocaleString();
+  $('livesVal').textContent = '♥ '.repeat(Math.max(0, lives)).trim() || '—';
+  $('pkgVal').textContent = resolvedCount + ' / ' + SHIFT_TOTAL;
+  $('streakVal').textContent = streak >= 3 ? streak + ' 🔥' : String(streak);
+  $('progFill').style.width = ((resolvedCount / SHIFT_TOTAL) * 100) + '%';
+  $('zonePill').textContent = getStageParams().name;
+  const pill = $('carryPill');
+  if (carrying) { pill.textContent = '📦 Carrying: ' + carrying.label; pill.classList.add('active'); }
+  else { pill.textContent = '🤲 Hands Empty — Grab a Crate!'; pill.classList.remove('active'); }
+}
+
+function spawnPackage(){
+  if (spawnedCount >= SHIFT_TOTAL) return false;
+  if (packages.some(p => p.x < TUNNEL_W + 175)) return false;
+  const item = deck[spawnedCount++];
+  ctx.font = '800 13px Outfit,Arial';
+  const pw = Math.max(132, Math.min(186, ctx.measureText(item[0]).width + 32));
+  packages.push({ x: TUNNEL_W + pw / 2 - 12, y: BELT_TOP + BELT_H / 2, w: pw, h: 58, label: item[0], category: item[1], bob: Math.random() * 6 });
+  return true;
+}
+
+function resetGame(){
+  score = 0; lives = 3; streak = 0; bestStreak = 0;
+  resolvedCount = 0; correctCount = 0; spawnedCount = 0; announcedStage = 1;
+  deck = shuffle(BANK).slice(0, SHIFT_TOTAL);
+  packages = []; carrying = null; spawnTimer = 0.25; beltOffset = 0; shakeTimer = 0;
+  binFlash = {}; particles = []; floaters = [];
+  banner = { text: '', color: '#34d399', timer: 0 };
+  worker = { x: W / 2, y: 275, vx: 0, vy: 0, dirX: 0, dirY: -1, walkPhase: 0, target: null };
+  keys = {};
+  updateHud();
+  draw();
+}
+
+function checkStageAnnouncement(){
+  const st = getStageParams();
+  if (st.num > announcedStage) {
+    announcedStage = st.num;
+    if (st.num === 2) showBanner('⚡ SHIFT 2 — BELT SPEEDING UP!', '#38bdf8', 1.9);
+    else if (st.num === 3) showBanner('📦 SHIFT 3 — BUSY WAREHOUSE!', '#ffd147', 1.9);
+    else if (st.num === 4) showBanner('🔥 FINAL RUSH HOUR — FAST BELT!', '#ff5e8a', 2.1);
+  }
+}
+
+function tryPickup(wideReach=false){
+  if (carrying || !packages.length) return false;
+  const maxDistY = wideReach ? 95 : 74, maxDistX = wideReach ? 115 : 88;
+  if (worker.y > BELT_BOT + maxDistY) return false;
+  let bestIdx = -1, bestDist = Infinity;
+  packages.forEach((p, idx) => {
+    const dx = Math.abs(worker.x - p.x);
+    if (dx <= p.w / 2 + maxDistX * 0.55 && dx < bestDist) { bestDist = dx; bestIdx = idx; }
+  });
+  if (bestIdx >= 0) {
+    const [pkg] = packages.splice(bestIdx, 1);
+    carrying = { label: pkg.label, category: pkg.category };
+    audio.sfx('pickup');
+    spawnParticles(worker.x, worker.y - 24, '#ffd147', 10, 3.2);
+    updateHud();
+    return true;
+  }
+  return false;
+}
+
+function dropIntoBin(bin){
+  if (!carrying) return;
+  const pkg = carrying;
+  carrying = null;
+  resolvedCount++;
+
+  if (pkg.category === bin.key) {
+    correctCount++; streak++; if (streak > bestStreak) bestStreak = streak;
+    const bonus = streak >= 3 ? 25 : 0;
+    score += 100 + bonus;
+    binFlash[bin.key] = { color: '#34d399', timer: 0.45 };
+    audio.sfx('good');
+    spawnParticles(bin.x + bin.w/2, bin.y + 40, bin.color, 26, 5.5);
+    spawnFloater(worker.x, worker.y - 42, bonus ? '+125 🔥' : '+100!', '#34d399');
+    showBanner('✅ ' + pkg.label + ' → ' + bin.label + (bonus ? ' (+125 STREAK!)' : ' (+100)'), '#34d399', 1.35);
+  } else {
+    streak = 0; lives = Math.max(0, lives - 1); shakeTimer = 0.38;
+    binFlash[bin.key] = { color: '#ff3b5c', timer: 0.55 };
+    audio.sfx('bad');
+    spawnParticles(bin.x + bin.w/2, bin.y + 40, '#ff3b5c', 24, 5.5);
+    spawnFloater(worker.x, worker.y - 42, '❌ −1 ♥', '#ff5e8a');
+    showBanner('❌ WRONG! "' + pkg.label + '" belongs in ' + pkg.category + '!', '#ff5e8a', 2.0);
+  }
+
+  updateHud();
+  checkStageAnnouncement();
+  if (lives <= 0) { endGame(false); return; }
+  if (resolvedCount >= SHIFT_TOTAL) { endGame(true); return; }
+  if (packages.length === 0 && spawnTimer > 0.6) spawnTimer = 0.45;
+}
+
+async function endGame(won){
+  if (!playing) return;
+  playing = false; paused = false;
+  cancelAnimationFrame(raf);
+  audio.stopMusic();
+  audio.sfx(won ? 'win' : 'bad');
+  if (won) $('progFill').style.width = '100%';
+
+  const res = await window.FinPlayBridge.finishAttempt(score);
+  const st = window.FinPlayBridge.getState();
+  const rem = res.attemptsLeft ?? st.attemptsLeft;
+  const canAgain = st.isAdmin || rem > 0;
+
+  $('endEmoji').textContent = won || res.isNewBest ? '🏆' : '🔥';
+  $('endTitle').textContent = won ? 'Warehouse Champion!' : (res.isNewBest ? 'New Personal Best!' : 'Shift Over — Out of Lives!');
+  $('endSubtitle').textContent = won
+    ? 'Awesome sorting! You completed the entire 28-package accounting shift!'
+    : 'You lost all 3 lives. Grab crates faster and match Assets, Liabilities, Income & Expenses!';
+  $('finalScore').textContent = score.toLocaleString() + ' pts';
+  $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+  $('sumRight').textContent = correctCount + ' / ' + SHIFT_TOTAL;
+  $('sumStreak').textContent = String(bestStreak);
+  $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+
+  const btn = $('playAgainBtn');
+  if (!canAgain) {
+    btn.textContent = '🕹️ Back to Arcade Hub';
+    btn.onclick = () => { location.href = '/'; };
+  } else {
+    btn.textContent = st.isAdmin ? '🏭 Start New Shift' : '🏭 Start New Shift (' + rem + ' left)';
+    btn.onclick = startGame;
+  }
+  $('gameOverOverlay').style.display = 'grid';
+}
+
+function drawWarehouseFloor(){
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0f1738'); bg.addColorStop(1, '#141e47');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(139,172,255,0.065)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,209,71,0.28)'; ctx.setLineDash([14, 12]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(TUNNEL_W, BELT_BOT + 18); ctx.lineTo(W - FURNACE_W, BELT_BOT + 18); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.fillStyle = 'rgba(180,204,248,0.22)'; ctx.font = '800 13px Outfit,Arial'; ctx.textAlign = 'center';
+  ctx.fillText(
+    carrying
+      ? '▼ WALK DOWN INTO THE MATCHING DROP ZONE BELOW (OR PRESS SPACE) ▼'
+      : '▲ WALK UP TO THE CONVEYOR BELT TO PICK UP A PACKAGE (ARROW KEYS / WASD) ▲',
+    W / 2, (BELT_BOT + BIN_TOP) / 2 + 4
+  );
+  ctx.restore();
+}
+
+function drawConveyorBelt(){
+  const beltX = TUNNEL_W, beltW = W - TUNNEL_W - FURNACE_W;
+  ctx.fillStyle = '#1b2654'; ctx.fillRect(beltX, BELT_TOP - 6, beltW, BELT_H + 12);
+  ctx.strokeStyle = 'rgba(139,172,255,0.45)'; ctx.lineWidth = 2;
+  ctx.strokeRect(beltX, BELT_TOP - 6, beltW, BELT_H + 12);
+  ctx.fillStyle = '#0d132b'; ctx.fillRect(beltX, BELT_TOP, beltW, BELT_H);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(beltX, BELT_TOP, beltW, BELT_H); ctx.clip();
+  const spacing = 42, off = beltOffset % spacing;
+  ctx.strokeStyle = 'rgba(34,229,210,0.22)'; ctx.lineWidth = 3;
+  for (let x = beltX - spacing + off; x < beltX + beltW + spacing; x += spacing) {
+    ctx.beginPath(); ctx.moveTo(x, BELT_TOP + 6); ctx.lineTo(x + 14, BELT_TOP + BELT_H / 2); ctx.lineTo(x, BELT_BOT - 6); ctx.stroke();
+  }
+  ctx.restore();
+
+  const tunGrad = ctx.createLinearGradient(0, BELT_TOP, TUNNEL_W, BELT_TOP);
+  tunGrad.addColorStop(0, '#1e2c63'); tunGrad.addColorStop(1, '#31448f');
+  ctx.fillStyle = tunGrad;
+  ctx.beginPath(); ctx.roundRect(0, BELT_TOP - 10, TUNNEL_W, BELT_H + 20, [0, 12, 12, 0]); ctx.fill();
+  ctx.strokeStyle = '#22e5d2'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#22e5d2'; ctx.font = '800 10px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('INBOUND', TUNNEL_W / 2, BELT_TOP + BELT_H / 2 - 8);
+  ctx.font = '800 16px Outfit,Arial'; ctx.fillText('📥', TUNNEL_W / 2, BELT_TOP + BELT_H / 2 + 12);
+
+  const fx = W - FURNACE_W, pulse = 0.72 + 0.28 * Math.sin(frame * 0.18);
+  const fGrad = ctx.createLinearGradient(fx, BELT_TOP, W, BELT_TOP);
+  fGrad.addColorStop(0, `rgba(255,65,98,${(0.85 * pulse).toFixed(2)})`); fGrad.addColorStop(1, '#4c0d1f');
+  ctx.fillStyle = fGrad;
+  ctx.beginPath(); ctx.roundRect(fx, BELT_TOP - 10, FURNACE_W, BELT_H + 20, [14, 0, 0, 14]); ctx.fill();
+  ctx.strokeStyle = '#ff5e8a'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  for (let i = 0; i < 4; i++) {
+    const fy = BELT_TOP + 12 + i * 21, fLen = 10 + Math.sin(frame * 0.35 + i * 1.7) * 5;
+    ctx.fillStyle = i % 2 === 0 ? '#ffd147' : '#ff7a45';
+    ctx.beginPath(); ctx.moveTo(fx + 2, fy - 7); ctx.lineTo(fx - fLen, fy); ctx.lineTo(fx + 2, fy + 7); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#fff'; ctx.font = '900 11px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🔥 MISS', fx + FURNACE_W / 2 + 4, BELT_TOP + BELT_H / 2 - 9);
+  ctx.fillStyle = '#ffd0de'; ctx.font = '800 10px Outfit,Arial';
+  ctx.fillText('−1 LIFE', fx + FURNACE_W / 2 + 4, BELT_TOP + BELT_H / 2 + 10);
+}
+
+function drawCrate(x, y, w, h, label, dangerRatio=0, lifted=false){
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = lifted ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.roundRect(-w/2 + 3, -h/2 + (lifted ? 10 : 5), w, h, 10); ctx.fill();
+  if (dangerRatio > 0.72) { ctx.shadowColor = '#ff3b5c'; ctx.shadowBlur = 18; }
+  else if (lifted) { ctx.shadowColor = '#ffd147'; ctx.shadowBlur = 16; }
+
+  const cg = ctx.createLinearGradient(0, -h/2, 0, h/2);
+  cg.addColorStop(0, lifted ? '#ffe484' : '#f5c45e'); cg.addColorStop(1, lifted ? '#f59e0b' : '#c97d1c');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 10); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = dangerRatio > 0.72 ? '#ff3b5c' : '#fff4c4'; ctx.lineWidth = dangerRatio > 0.72 ? 3 : 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(-14, -h/2, 28, 7);
+  ctx.fillStyle = '#0e1638'; ctx.beginPath(); ctx.roundRect(-w/2 + 7, -h/2 + 10, w - 14, h - 20, 7); ctx.fill();
+
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 13px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const maxW = w - 22, words = label.split(' '), lines = [];
+  let line = '';
+  for (const wd of words) {
+    const t = line ? line + ' ' + wd : wd;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = wd; } else line = t;
+  }
+  if (line) lines.push(line);
+  const shown = lines.slice(0, 2);
+  if (shown.length === 1) ctx.fillText(shown[0], 0, 1, maxW);
+  else { ctx.fillText(shown[0], 0, -7, maxW); ctx.fillText(shown[1], 0, 9, maxW); }
+  ctx.restore();
+}
+
+function drawDropBins(){
+  getBins().forEach(bin => {
+    const hover = carrying && worker.x >= bin.x && worker.x <= bin.x + bin.w && worker.y >= bin.y - 36;
+    const fl = binFlash[bin.key];
+    ctx.save();
+    let borderCol = bin.color, fillCol = bin.bg;
+    if (fl && fl.timer > 0) {
+      borderCol = fl.color;
+      fillCol = fl.color === '#34d399' ? 'rgba(52,211,153,0.38)' : 'rgba(255,59,92,0.38)';
+    } else if (hover) { fillCol = 'rgba(255,255,255,0.18)'; ctx.shadowColor = bin.color; ctx.shadowBlur = 18; }
+    ctx.fillStyle = fillCol; ctx.beginPath(); ctx.roundRect(bin.x, bin.y, bin.w, bin.h, 16); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = borderCol; ctx.lineWidth = hover ? 3.5 : 2.5; ctx.stroke();
+    ctx.fillStyle = borderCol; ctx.beginPath(); ctx.roundRect(bin.x + 24, bin.y - 3, bin.w - 48, 7, 4); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '30px Outfit,Arial'; ctx.fillText(bin.icon, bin.x + bin.w / 2, bin.y + 34);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 20px Fredoka,Outfit,Arial'; ctx.fillText(bin.label, bin.x + bin.w / 2, bin.y + 72);
+    ctx.fillStyle = hover ? '#ffd147' : 'rgba(220,234,255,0.78)'; ctx.font = '700 12px Outfit,Arial';
+    ctx.fillText(hover ? '⬇ STEP IN / SPACE TO DROP ⬇' : bin.sub, bin.x + bin.w / 2, bin.y + 100);
+    ctx.restore();
+  });
+}
+
+function drawWorker(){
+  const w = worker, moving = Math.hypot(w.vx, w.vy) > 5, stepOff = moving ? Math.sin(w.walkPhase) * 6 : 0;
+  ctx.save(); ctx.translate(w.x, w.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0, 22, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1e293b'; ctx.beginPath();
+  ctx.ellipse(-9, 18 + stepOff, 7, 5, 0, 0, Math.PI * 2); ctx.ellipse(9, 18 - stepOff, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(-16, -4, 32, 24, 9); ctx.fill();
+  ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.roundRect(-15, -3, 30, 20, 7); ctx.fill();
+  ctx.fillStyle = '#e2f8ff'; ctx.fillRect(-14, 2, 28, 3.5); ctx.fillRect(-14, 9, 28, 3.5);
+  ctx.strokeStyle = '#ffd1a8'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath();
+  if (carrying) { ctx.moveTo(-15, 2); ctx.lineTo(-22, -26); ctx.moveTo(15, 2); ctx.lineTo(22, -26); }
+  else { ctx.moveTo(-16, 2); ctx.lineTo(-21, 12 - stepOff * 0.5); ctx.moveTo(16, 2); ctx.lineTo(21, 12 + stepOff * 0.5); }
+  ctx.stroke();
+  ctx.fillStyle = '#ffd1a8'; ctx.beginPath(); ctx.arc(0, -14, 14, 0, Math.PI * 2); ctx.fill();
+  const ex = w.dirX * 3.5, ey = w.dirY * 2.5;
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-5 + ex, -12 + ey, 2.3, 0, Math.PI * 2); ctx.arc(5 + ex, -12 + ey, 2.3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd147'; ctx.beginPath(); ctx.arc(0, -19, 15, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(-18, -21, 36, 5, 3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-5, -26, 5, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (carrying) {
+    ctx.font = '800 13px Outfit,Arial';
+    const cw = Math.max(146, Math.min(200, ctx.measureText(carrying.label).width + 34));
+    drawCrate(w.x, w.y - 54, cw, 54, carrying.label, 0, true);
+  }
+}
+
+function drawEffects(){
+  for (const p of particles) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  for (const f of floaters) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife); ctx.font = '800 22px Fredoka,Outfit,Arial';
+    ctx.textAlign = 'center'; ctx.fillStyle = f.color; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 10;
+    ctx.fillText(f.text, f.x, f.y); ctx.restore();
+  }
+  if (banner.timer > 0) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, banner.timer * 3); ctx.font = '800 18px Fredoka,Outfit,Arial';
+    const tw = ctx.measureText(banner.text).width + 34, by = BELT_BOT + 46;
+    ctx.fillStyle = 'rgba(9,14,36,0.92)'; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 19, tw, 38, 19); ctx.fill();
+    ctx.strokeStyle = banner.color; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = banner.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(banner.text, W/2, by); ctx.restore();
+  }
+}
+
+function draw(){
+  ctx.save();
+  if (shakeTimer > 0) { const mag = shakeTimer * 24; ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag); }
+  drawWarehouseFloor();
+  drawConveyorBelt();
+  const beltSpan = W - TUNNEL_W - FURNACE_W;
+  for (const p of packages) {
+    const danger = (p.x - TUNNEL_W) / Math.max(1, beltSpan);
+    drawCrate(p.x, p.y + Math.sin(frame * 0.08 + p.bob) * 1.5, p.w, p.h, p.label, danger, false);
+  }
+  drawDropBins();
+  drawWorker();
+  drawEffects();
+  ctx.restore();
+}
+
+function update(dt){
+  frame++;
+  const st = getStageParams();
+  beltOffset += st.beltSpeed * dt;
+  spawnTimer -= dt;
+  if (spawnTimer <= 0 && spawnedCount < SHIFT_TOTAL && packages.length < st.maxOnBelt) {
+    spawnTimer = spawnPackage() ? st.interval : 0.35;
+  }
+
+  const furnaceX = W - FURNACE_W;
+  for (let i = packages.length - 1; i >= 0; i--) {
+    const p = packages[i];
+    p.x += st.beltSpeed * dt;
+    if (p.x + p.w / 2 >= furnaceX + 8) {
+      packages.splice(i, 1); resolvedCount++; streak = 0; lives = Math.max(0, lives - 1); shakeTimer = 0.42;
+      audio.sfx('burn');
+      spawnParticles(furnaceX, p.y, '#ff5e8a', 24, 6); spawnParticles(furnaceX, p.y, '#ffd147', 14, 4.5);
+      spawnFloater(furnaceX - 30, p.y + 34, '🔥 MISSED! −1 ♥', '#ff5e8a');
+      showBanner('🔥 MISSED! "' + p.label + '" was ' + p.category + ' (−1 Life)', '#ff5e8a', 2.0);
+      updateHud(); checkStageAnnouncement();
+      if (lives <= 0) { endGame(false); return; }
+      if (resolvedCount >= SHIFT_TOTAL) { endGame(true); return; }
+    }
+  }
+
+  let ix = 0, iy = 0;
+  if (keys.ArrowLeft || keys.a || keys.A) ix -= 1;
+  if (keys.ArrowRight || keys.d || keys.D) ix += 1;
+  if (keys.ArrowUp || keys.w || keys.W) iy -= 1;
+  if (keys.ArrowDown || keys.s || keys.S) iy += 1;
+
+  if (ix !== 0 || iy !== 0) { worker.target = null; const len = Math.hypot(ix, iy); ix /= len; iy /= len; }
+  else if (worker.target) {
+    const dx = worker.target.x - worker.x, dy = worker.target.y - worker.y, dist = Math.hypot(dx, dy);
+    if (dist > 8) { ix = dx / dist; iy = dy / dist; } else worker.target = null;
+  }
+
+  const moveSpeed = carrying ? 435 : 405;
+  worker.vx = ix * moveSpeed; worker.vy = iy * moveSpeed;
+  worker.x = Math.max(36, Math.min(W - 36, worker.x + worker.vx * dt));
+  worker.y = Math.max(BELT_BOT + 28, Math.min(H - 32, worker.y + worker.vy * dt));
+  if (ix !== 0 || iy !== 0) { worker.dirX = ix; worker.dirY = iy; worker.walkPhase += dt * 15; }
+
+  if (!carrying) { tryPickup(false); }
+  else {
+    for (const bin of getBins()) {
+      if (worker.x >= bin.x + 12 && worker.x <= bin.x + bin.w - 12 && worker.y >= bin.y + 28) {
+        dropIntoBin(bin);
+        if (!playing) return;
+        break;
+      }
+    }
+  }
+
+  if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+  if (banner.timer > 0) banner.timer = Math.max(0, banner.timer - dt);
+  for (const k of Object.keys(binFlash)) { binFlash[k].timer -= dt; if (binFlash[k].timer <= 0) delete binFlash[k]; }
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= dt; }
+  floaters = floaters.filter(f => f.life > 0);
+  for (const f of floaters) { f.y -= 48 * dt; f.life -= dt; }
+}
+
+function loop(ts){
+  if (!playing) return;
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts;
+  if (!paused) update(dt);
+  draw();
+  if (playing) raf = requestAnimationFrame(loop);
+}
+
+async function startGame(){
+  if (starting) return;
+  starting = true;
+  try {
+    if (playing) {
+      playing = false; cancelAnimationFrame(raf); audio.stopMusic();
+      await window.FinPlayBridge.finishAttempt(score);
+    }
+    const res = await window.FinPlayBridge.beginAttempt();
+    if (!res.ok) return;
+    $('intro').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
+    resetGame(); playing = true; paused = false; lastTs = 0;
+    audio.startMusic();
+    raf = requestAnimationFrame(loop);
+  } finally { starting = false; }
+}
+
+function pauseGame(){
+  if (!playing || paused) return;
+  paused = true; keys = {}; audio.pauseMusic();
+  $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid';
+}
+function resumeGame(){
+  if (!playing || !paused) return;
+  paused = false; lastTs = 0; audio.resumeMusic();
+  $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none';
+}
+function handleActionKey(){
+  if (!playing || paused) return;
+  if (!carrying) tryPickup(true);
+  else {
+    const hit = getBins().find(b => worker.x >= b.x && worker.x <= b.x + b.w && worker.y >= b.y - 38);
+    if (hit) dropIntoBin(hit);
+  }
+}
+
+$('startBtn').onclick = startGame;
+$('playAgainBtn').onclick = startGame;
+$('restartBtn').onclick = startGame;
+$('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+$('resumeBtn').onclick = resumeGame;
+
+function syncMusicBtn(){ $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+syncMusicBtn();
+$('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+
+$('fullscreenBtn').onclick = async () => {
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(_){}
+};
+document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(resizeCanvas, 60); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pauseGame(); });
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (playing) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); }
+    return;
+  }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { handleActionKey(); return; }
+  keys[e.key] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+canvas.addEventListener('pointerdown', e => {
+  if (!playing || paused) return;
+  const r = canvas.getBoundingClientRect();
+  worker.target = { x: (e.clientX - r.left) * W / r.width, y: Math.max(BELT_BOT + 30, Math.min(H - 35, (e.clientY - r.top) * H / r.height)) };
+});
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+resetGame();
+window.FinPlayBridge.init('ledger-factory').then(() => setTimeout(resizeCanvas, 50));
+})();
+</script>
+</body>
+</html>

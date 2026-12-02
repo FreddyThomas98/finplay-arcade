@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Boardroom Blitz | FinPlay Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090e24;--panel:#152049;--line:rgba(139,172,255,.28);
+  --cyan:#22e5d2;--gold:#ffd147;--coral:#ff5e8a;--mint:#34d399;--violet:#a78bfa;--sky:#38bdf8;
+  --ink:#f3f7ff;--muted:#a6b7db;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:#090e24;color:var(--ink);
+  font-family:'Outfit',system-ui,Segoe UI,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.app{
+  flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;
+  padding:8px 12px 10px;gap:7px;overflow:hidden;
+  background:radial-gradient(circle at 14% 12%,rgba(167,139,250,.2),transparent 36%),
+             radial-gradient(circle at 88% 12%,rgba(34,229,210,.18),transparent 36%),
+             linear-gradient(160deg,#090e24 0%,#121a40 60%,#0a102a 100%);
+}
+.hudbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:linear-gradient(135deg,rgba(25,37,84,.95),rgba(15,23,56,.95));
+  border:1px solid rgba(139,172,255,.32);border-radius:16px;padding:7px 14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+.hud-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--violet),var(--coral));
+  display:grid;place-items:center;font-size:21px;
+  box-shadow:0 4px 14px rgba(167,139,250,.4);
+}
+.brand-title{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;font-weight:700;letter-spacing:.3px;margin-right:2px}
+.brand-title span{color:var(--gold)}
+.stat{
+  background:rgba(9,14,36,.72);border:1px solid var(--line);
+  border-radius:11px;padding:4px 10px;min-width:62px;text-align:center;line-height:1.15;
+}
+.stat small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat b{font-family:'Fredoka','Outfit',sans-serif;font-size:17px}
+#scoreVal{color:var(--gold)}
+#livesVal{color:var(--coral);letter-spacing:1px}
+#briefVal{color:var(--cyan)}
+#streakVal{color:var(--mint)}
+.round-pill{
+  font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:99px;
+  background:rgba(255,209,71,.16);border:1px solid rgba(255,209,71,.48);color:var(--gold);
+  white-space:nowrap;text-transform:uppercase;
+}
+.hud-right{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  border:1px solid var(--line);border-radius:10px;padding:7px 10px;
+  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s;
+}
+.icon-btn:hover{background:rgba(167,139,250,.22);border-color:var(--violet)}
+
+.timer-row{flex-shrink:0;display:flex;align-items:center;gap:10px}
+.timer-bar{flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .08s linear}
+.timer-num{font-family:'Fredoka','Outfit',sans-serif;font-size:13px;min-width:44px;text-align:right;color:var(--cyan)}
+
+.question-bar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(20,31,74,.96),rgba(13,20,52,.96));
+  border:1.5px solid rgba(255,209,71,.48);
+  border-radius:15px;padding:10px 18px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:border-color .2s;
+}
+.question-bar.riding{border-color:rgba(34,229,210,.65)}
+.q-badge{
+  font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;white-space:nowrap;
+  background:rgba(255,209,71,.16);border:1px solid rgba(255,209,71,.45);color:var(--gold);
+}
+.question-bar.riding .q-badge{
+  background:rgba(34,229,210,.16);border-color:rgba(34,229,210,.45);color:var(--cyan);
+}
+.q-text{
+  font-family:'Fredoka','Outfit',sans-serif;
+  font-size:clamp(17px,2.1vw,23px);font-weight:700;color:#fff;
+  text-align:center;line-height:1.25;
+}
+
+.stage{
+  flex:1;min-height:0;width:100%;position:relative;
+  border-radius:18px;overflow:hidden;
+  border:1.5px solid rgba(167,139,250,.4);
+  background:#0a0f2b;
+  box-shadow:0 16px 46px rgba(0,0,0,.52);
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+.insight-bar{
+  flex-shrink:0;min-height:36px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:12px;padding:6px 14px;font-size:13px;font-weight:700;
+  background:rgba(9,14,36,.78);border:1px solid var(--line);color:var(--muted);
+  transition:all .2s;
+}
+.insight-bar.good{color:#a7f3d0;border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.16)}
+.insight-bar.bad{color:#fecdd3;border-color:rgba(255,94,138,.6);background:rgba(255,94,138,.16)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(7,11,28,.88);backdrop-filter:blur(8px);
+  display:grid;place-items:center;padding:16px;z-index:80;
+}
+.modal{
+  max-width:540px;width:100%;
+  background:linear-gradient(160deg,#1c295c,#11193b);
+  border:1px solid rgba(255,209,71,.48);border-radius:24px;
+  padding:26px 24px;text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.62);
+}
+.emoji{font-size:48px;line-height:1.1}
+.modal h2{font-family:'Fredoka','Outfit',sans-serif;margin:8px 0 6px;font-size:30px;color:var(--gold)}
+.modal p{font-size:14px;line-height:1.55;color:#c7d6f2;margin:8px 0}
+.round-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
+.rp-box{background:rgba(9,14,36,.72);border:1px solid var(--line);border-radius:13px;padding:10px 8px;font-size:11.5px;color:var(--muted)}
+.rp-box b{display:block;color:#fff;font-size:12.5px;margin:4px 0 2px}
+.rules-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.rules-pills span{font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#e2ecff}
+.primary-btn{
+  margin-top:12px;min-width:210px;border:0;border-radius:14px;padding:13px 24px;
+  font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1f1202;
+  box-shadow:0 4px 0 #b87f0b;transition:transform .12s;
+}
+.primary-btn:active{transform:translateY(2px)}
+.final-score{font-family:'Fredoka','Outfit',sans-serif;font-size:44px;font-weight:700;color:var(--cyan);margin:6px 0}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sum-card{background:rgba(9,14,36,.65);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sum-card small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
+.sum-card b{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;color:#fff}
+
+@media(max-width:900px){
+  .hudbar{padding:6px 10px;gap:6px}
+  .logo,.brand-title,.round-pill{display:none}
+  .stat{min-width:54px;padding:3px 7px}
+  .stat b{font-size:15px}
+  .round-preview{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hudbar">
+    <div class="hud-left">
+      <div class="logo">🛗</div>
+      <div class="brand-title">Boardroom <span>Blitz</span></div>
+      <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+      <div class="stat"><small>Lives</small><b id="livesVal">♥ ♥ ♥</b></div>
+      <div class="stat"><small>Guest</small><b id="briefVal">1 / 18</b></div>
+      <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
+      <span class="round-pill" id="roundPill">ROUND 1 · ACCOUNTING VS FINANCE</span>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause Game (P / Esc)">⏸ Pause</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↻ Restart</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+    </div>
+  </header>
+
+  <div class="timer-row">
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="timer-num" id="timerNum">15.0s</div>
+  </div>
+
+  <div class="question-bar" id="questionBar">
+    <span class="q-badge" id="qBadge">👋 PICK UP PASSENGER</span>
+    <div class="q-text" id="qText">Get ready to pilot the CFO Express Elevator!</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Boardroom Blitz Executive Elevator Game"></canvas>
+  </div>
+
+  <div class="insight-bar" id="insightBar">
+    🛗 Pilot the CFO Express Elevator with ↑ / ↓ (or W / S) to pick up passengers on the Left and deliver them to the right Office Floor on the Right (Space / → / Click)!
+  </div>
+</div>
+
+<!-- INTRO MODAL -->
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="emoji">🛗</div>
+    <h2>Boardroom Blitz</h2>
+    <p>You pilot the <b>CFO Express Elevator</b> inside FinPlay Tower! Pick up waiting passengers on the <b>Left Wing</b> and ride them to the right destination floor on the <b>Right Wing</b> before they lose patience!</p>
+    <div class="round-preview">
+      <div class="rp-box"><span style="font-size:22px">🧭</span><b>Round 1 (6)</b>Accounting vs. Finance Floors</div>
+      <div class="rp-box"><span style="font-size:22px">👥</span><b>Round 2 (7)</b>7 Dept Decisions → Impact Floors</div>
+      <div class="rp-box"><span style="font-size:22px">📊</span><b>Round 3 (5)</b>P&amp;L · Cash Flow · Balance Sheet</div>
+    </div>
+    <div class="rules-pills">
+      <span>⬆️⬇️ / W S: Ride Elevator</span>
+      <span>🚪 Auto-Pickup on Left</span>
+      <span>Space / → / Click Floor: Drop Off!</span>
+      <span>❤️ 3 Lives · Speed Rises</span>
+    </div>
+    <button class="primary-btn" id="startBtn">🚀 Start Elevator Shift</button>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji">⏸️</div>
+    <h2>Elevator Paused</h2>
+    <p>Hold the doors — your tower shift and timer are safely paused.</p>
+    <button class="primary-btn" id="resumeBtn">▶ Resume Shift</button>
+  </div>
+</div>
+
+<!-- GAME OVER / VICTORY MODAL -->
+<div class="overlay" id="endOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">Tower Champion!</h2>
+    <p id="endSubtitle">Every passenger reached the right floor on time!</p>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#ffd147">0</b></div>
+      <div class="sum-card"><small>Delivered</small><b id="sumAcc" style="color:#34d399">0 / 18</b></div>
+      <div class="sum-card"><small>Best Streak</small><b id="sumStreak" style="color:#22e5d2">0</b></div>
+    </div>
+    <p id="endTriesNote" style="font-size:13px;margin:4px 0 6px;"></p>
+    <button class="primary-btn" id="playAgainBtn">🛗 Ride Again</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const state = {
+    slug: 'offline',
+    isAdmin: true,
+    isLocked: false,
+    attemptsUsed: 0,
+    maxAttempts: 999,
+    attemptsLeft: 999,
+    bestScore: 0
+  };
+
+  function storageKey() {
+    return 'finplay_offline_best_' + state.slug;
+  }
+
+  function loadBest() {
+    try {
+      const v = Number(localStorage.getItem(storageKey()) || 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBest(val) {
+    try {
+      localStorage.setItem(storageKey(), String(val));
+    } catch (_) {}
+  }
+
+  function injectStyles() {
+    if (document.getElementById('finplay-offline-style')) return;
+    const style = document.createElement('style');
+    style.id = 'finplay-offline-style';
+    style.textContent = `
+      .fp-topbar {
+        position: sticky; top: 0; z-index: 900; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 7px 16px;
+        background: rgba(10, 15, 38, 0.94);
+        border-bottom: 1px solid rgba(139, 172, 255, 0.25);
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        color: #f3f7ff;
+      }
+      .fp-brand { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; color: #22e5d2; }
+      .fp-brand span { color: #ffd147; }
+      .fp-pills { display: flex; align-items: center; gap: 8px; }
+      .fp-pill {
+        padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+        border: 1px solid rgba(139, 172, 255, 0.3); background: rgba(21, 30, 68, 0.9);
+      }
+      .fp-pill.gold { color: #ffd147; border-color: rgba(255, 209, 71, 0.45); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+      .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+      .fp-toast {
+        position: fixed; bottom: 18px; right: 18px; z-index: 980;
+        background: #17214a; border: 1px solid #22e5d2; color: #fff;
+        padding: 10px 16px; border-radius: 13px;
+        font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; font-size: 13px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderBar() {
+    let bar = document.getElementById('finplay-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'finplay-topbar';
+      bar.className = 'fp-topbar';
+      document.body.prepend(bar);
+    }
+    bar.innerHTML = `
+      <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · 🛗 Boardroom Blitz</div>
+      <div class="fp-pills">
+        <span class="fp-pill ok">⚡ Local Edition</span>
+        <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
+      </div>
+    `;
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'fp-toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function celebrate() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fp-confetti';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399'];
+    const parts = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -15 - Math.random() * 100,
+      w: 8, h: 5,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.25,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let f = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, p.w, p.h);
+        ctx.restore();
+      });
+      if (++f < 95) requestAnimationFrame(tick);
+      else canvas.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.FinPlayBridge = {
+    async init(slug) {
+      state.slug = slug;
+      state.bestScore = loadBest();
+      injectStyles();
+      renderBar();
+      return true;
+    },
+    async beginAttempt() {
+      return { ok: true, attemptsLeft: 999, bestScore: state.bestScore, isAdmin: true };
+    },
+    async finishAttempt(score) {
+      const s = Math.max(0, Math.round(Number(score) || 0));
+      const isNewBest = s > state.bestScore;
+      if (isNewBest) {
+        state.bestScore = s;
+        saveBest(s);
+        renderBar();
+        if (s > 0) {
+          celebrate();
+          toast('🎉 New Personal Best: ' + s.toLocaleString() + '!');
+        }
+      }
+      return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
+    },
+    showLockOverlay() {},
+    getState: () => ({ ...state })
+  };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // Five distinct procedural arcade soundtracks synthesized via Web Audio API (zero external MP3s).
+  // MIDI note helper -> frequency in Hz
+  function midi(n) {
+    return 440 * Math.pow(2, (n - 69) / 12);
+  }
+
+  const TRACKS = {
+    // 1. Flappy Finance — bright, bouncy C-major flight chiptune
+    flappy: {
+      bpm: 132,
+      leadWave: 'triangle',
+      bassWave: 'sine',
+      leadGain: 0.045,
+      bassGain: 0.04,
+      lead: [72, 76, 79, 84, 79, 76, 74, 79, 77, 81, 84, 81, 79, 76, 74, 0,
+             72, 76, 79, 86, 84, 81, 79, 76, 77, 74, 71, 74, 72, 0, 79, 0],
+      bass: [48, 0, 55, 0, 52, 0, 55, 0, 53, 0, 60, 0, 55, 0, 50, 0,
+             48, 0, 55, 0, 57, 0, 52, 0, 53, 0, 55, 0, 48, 0, 55, 0]
+    },
+    // 2. Finance Hangman — quirky detective mystery groove in A minor
+    hangman: {
+      bpm: 106,
+      leadWave: 'sine',
+      bassWave: 'triangle',
+      leadGain: 0.048,
+      bassGain: 0.042,
+      lead: [69, 0, 72, 76, 75, 0, 72, 0, 71, 0, 74, 76, 72, 0, 69, 0,
+             69, 72, 76, 81, 80, 0, 76, 0, 74, 72, 71, 68, 69, 0, 0, 0],
+      bass: [45, 0, 52, 0, 45, 0, 48, 0, 47, 0, 52, 0, 45, 0, 40, 0,
+             45, 0, 52, 0, 44, 0, 52, 0, 50, 0, 47, 0, 45, 0, 45, 0]
+    },
+    // 3. Finance Blaster — high-energy neon synthwave action pulse in E minor
+    blaster: {
+      bpm: 146,
+      leadWave: 'sawtooth',
+      bassWave: 'square',
+      leadGain: 0.026,
+      bassGain: 0.024,
+      lead: [64, 67, 71, 76, 71, 67, 74, 71, 72, 76, 79, 76, 74, 71, 69, 67,
+             64, 71, 76, 79, 78, 76, 74, 71, 72, 74, 76, 74, 71, 67, 64, 0],
+      bass: [40, 40, 52, 40, 40, 40, 50, 40, 48, 48, 60, 48, 47, 47, 55, 47,
+             40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 50, 50, 47, 47, 40, 0]
+    },
+    // 4. Cash Collector — cheerful adventure platformer chiptune in G major
+    collector: {
+      bpm: 138,
+      leadWave: 'square',
+      bassWave: 'triangle',
+      leadGain: 0.025,
+      bassGain: 0.042,
+      lead: [67, 71, 74, 79, 76, 74, 71, 0, 72, 76, 79, 76, 74, 0, 71, 0,
+             67, 71, 74, 81, 79, 76, 74, 71, 72, 74, 76, 78, 79, 0, 0, 0],
+      bass: [43, 0, 50, 0, 47, 0, 50, 0, 48, 0, 55, 0, 50, 0, 50, 0,
+             43, 0, 50, 0, 52, 0, 47, 0, 48, 0, 50, 0, 43, 0, 50, 0]
+    },
+    // 5. Accounting Crossword — calm, crisp Lo-Fi puzzle synth in F major
+    crossword: {
+      bpm: 94,
+      leadWave: 'sine',
+      bassWave: 'sine',
+      leadGain: 0.044,
+      bassGain: 0.036,
+      lead: [65, 69, 72, 77, 76, 72, 69, 0, 67, 70, 74, 79, 77, 74, 70, 0,
+             69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
+      bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0,
+             45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
+    },
+    // 6. Debit Drift — outrun synthwave highway driving groove
+    racer: {
+      bpm: 146,
+      leadWave: 'sawtooth',
+      bassWave: 'triangle',
+      leadGain: 0.022,
+      bassGain: 0.042,
+      lead: [64, 0, 67, 71, 74, 0, 71, 67, 69, 0, 72, 76, 74, 71, 69, 67,
+             64, 67, 71, 76, 79, 0, 76, 74, 72, 0, 71, 67, 69, 0, 64, 0],
+      bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 59, 47,
+             40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 60, 48, 47, 47, 40, 40]
+    },
+    // 7. Ledger Factory — upbeat D-major warehouse chiptune
+    factory: {
+      bpm: 136,
+      leadWave: 'square',
+      bassWave: 'triangle',
+      leadGain: 0.02,
+      bassGain: 0.04,
+      lead: [74, 0, 78, 81, 79, 78, 76, 0, 73, 0, 76, 79, 78, 0, 74, 0,
+             74, 78, 81, 86, 85, 83, 81, 79, 78, 76, 74, 73, 74, 0, 0, 0],
+      bass: [50, 0, 57, 0, 55, 0, 57, 0, 52, 0, 57, 0, 50, 0, 57, 0,
+             50, 0, 57, 0, 55, 0, 59, 0, 57, 0, 52, 0, 50, 0, 57, 0]
+    },
+    // 8. Boardroom Blitz — upbeat F-major elevator jazz-synth
+    tower: {
+      bpm: 128,
+      leadWave: 'triangle',
+      bassWave: 'sine',
+      leadGain: 0.034,
+      bassGain: 0.044,
+      lead: [77, 0, 81, 84, 0, 81, 79, 0, 76, 0, 79, 81, 0, 77, 74, 0,
+             77, 81, 84, 88, 0, 86, 84, 81, 79, 0, 81, 77, 74, 0, 0, 0],
+      bass: [53, 0, 53, 60, 0, 57, 55, 0, 52, 0, 52, 57, 0, 50, 53, 0,
+             53, 0, 60, 0, 58, 0, 62, 0, 55, 0, 60, 0, 50, 0, 53, 0]
+    }
+  };
+
+  class ArcadeAudio {
+    constructor(trackName) {
+      this.trackName = TRACKS[trackName] ? trackName : 'flappy';
+      this.ctx = null;
+      this.muted = localStorage.getItem('finplay_muted') === '1';
+      this.playingMusic = false;
+      this.pausedMusic = false;
+      this.step = 0;
+      this.timer = null;
+    }
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    tone(freq, duration = 0.12, wave = 'sine', vol = 0.04, delay = 0) {
+      if (this.muted || !freq) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_) {}
+    }
+
+    startMusic() {
+      this.playingMusic = true;
+      this.pausedMusic = false;
+      this._scheduleLoop();
+    }
+
+    stopMusic() {
+      this.playingMusic = false;
+      this.pausedMusic = false;
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+
+    pauseMusic() {
+      this.pausedMusic = true;
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+
+    resumeMusic() {
+      if (!this.playingMusic) return;
+      this.pausedMusic = false;
+      this._scheduleLoop();
+    }
+
+    _scheduleLoop() {
+      clearInterval(this.timer);
+      if (this.muted || !this.playingMusic || this.pausedMusic) return;
+      const t = TRACKS[this.trackName];
+      const stepMs = Math.round((60000 / t.bpm) / 2); // eighth notes
+      this.ensureCtx();
+      this.timer = setInterval(() => {
+        if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return;
+        const i = this.step % t.lead.length;
+        const leadNote = t.lead[i];
+        const bassNote = t.bass[i];
+        if (leadNote) this.tone(midi(leadNote), (stepMs / 1000) * 0.9, t.leadWave, t.leadGain);
+        if (bassNote) this.tone(midi(bassNote), (stepMs / 1000) * 1.1, t.bassWave, t.bassGain);
+        this.step++;
+      }, stepMs);
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {}
+      if (this.muted) {
+        clearInterval(this.timer);
+        this.timer = null;
+      } else {
+        this.ensureCtx();
+        this._scheduleLoop();
+        this.sfx('click');
+      }
+      return this.muted;
+    }
+
+    sfx(kind) {
+      if (this.muted) return;
+      switch (kind) {
+        case 'pickup':
+          this.tone(420, 0.06, 'triangle', 0.05, 0);
+          this.tone(580, 0.07, 'triangle', 0.045, 0.04);
+          break;
+        case 'burn':
+          this.tone(240, 0.12, 'sawtooth', 0.05, 0);
+          this.tone(160, 0.18, 'square', 0.045, 0.09);
+          this.tone(110, 0.24, 'sawtooth', 0.05, 0.19);
+          break;
+        case 'ding':
+          this.tone(1046, 0.14, 'sine', 0.055, 0);
+          this.tone(1568, 0.28, 'sine', 0.045, 0.08);
+          break;
+        case 'steer':
+          this.tone(360, 0.045, 'triangle', 0.035);
+          break;
+        case 'bump':
+          this.tone(145, 0.16, 'square', 0.05);
+          this.tone(105, 0.18, 'sawtooth', 0.045, 0.08);
+          break;
+        case 'flap':
+          this.tone(440, 0.05, 'triangle', 0.045);
+          break;
+        case 'jump':
+          this.tone(340, 0.06, 'square', 0.03);
+          this.tone(520, 0.07, 'square', 0.028, 0.04);
+          break;
+        case 'shoot':
+          this.tone(580, 0.05, 'sawtooth', 0.03);
+          this.tone(260, 0.07, 'sawtooth', 0.025, 0.03);
+          break;
+        case 'good':
+          this.tone(660, 0.08, 'triangle', 0.05);
+          this.tone(880, 0.12, 'triangle', 0.05, 0.06);
+          break;
+        case 'levelup':
+          this.tone(523, 0.08, 'triangle', 0.05);
+          this.tone(659, 0.08, 'triangle', 0.05, 0.07);
+          this.tone(784, 0.09, 'triangle', 0.05, 0.14);
+          this.tone(1046, 0.16, 'triangle', 0.055, 0.21);
+          break;
+        case 'bad':
+          this.tone(190, 0.14, 'sawtooth', 0.045);
+          this.tone(140, 0.18, 'sawtooth', 0.04, 0.09);
+          break;
+        case 'hanged':
+          // Dramatic descending cartoon-defeat cadence
+          this.tone(330, 0.18, 'sawtooth', 0.045, 0);
+          this.tone(294, 0.18, 'sawtooth', 0.045, 0.18);
+          this.tone(262, 0.22, 'sawtooth', 0.045, 0.36);
+          this.tone(196, 0.42, 'sawtooth', 0.05, 0.58);
+          break;
+        case 'win':
+          this.tone(523, 0.1, 'triangle', 0.055, 0);
+          this.tone(659, 0.1, 'triangle', 0.055, 0.09);
+          this.tone(784, 0.12, 'triangle', 0.055, 0.18);
+          this.tone(1046, 0.28, 'triangle', 0.06, 0.28);
+          break;
+        default:
+          this.tone(540, 0.05, 'sine', 0.035);
+      }
+    }
+  }
+
+  window.FinPlayAudio = {
+    create: trackName => new ArcadeAudio(trackName)
+  };
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+
+const ROUND1_BANK = [
+  { suit:'#22e5d2', pitch:'Record daily sales invoices & vouchers accurately.', answer:'ACCOUNTING', tip:'Accounting records, classifies, and summarises past transactions.' },
+  { suit:'#ffd147', pitch:'Evaluate future expansion risks & value creation.', answer:'FINANCE', tip:'Finance looks forward — evaluating opportunities, risks, and value creation.' },
+  { suit:'#a78bfa', pitch:'Explain what happened last year with compliant reports.', answer:'ACCOUNTING', tip:'Accounting answers "What happened?" with accuracy and compliance.' },
+  { suit:'#ff5e8a', pitch:'Decide what we should do next & where to invest funds.', answer:'FINANCE', tip:'Finance uses data to answer "What should we do next?"' },
+  { suit:'#34d399', pitch:'Analyse statements to compare business alternatives.', answer:'FINANCE', tip:'Accounting prepares statements; Finance analyses them for decisions.' },
+  { suit:'#38bdf8', pitch:'Ensure bookkeeping obeys exact accounting rules.', answer:'ACCOUNTING', tip:'Accuracy and regulatory compliance are core pillars of Accounting.' },
+  { suit:'#fb923c', pitch:'Plan capital allocation to build long-term wealth.', answer:'FINANCE', tip:'Planning and long-term wealth creation sit at the heart of Finance.' },
+  { suit:'#60a5fa', pitch:'Summarise last quarter receipts into formal statements.', answer:'ACCOUNTING', tip:'Summarising & reporting historical records is Accounting.' }
+];
+
+const ROUND2_BANK = [
+  {
+    suit:'#ff5e8a',
+    pitch:'Offer extra customer discounts to close deals faster!',
+    floors:[
+      { icon:'📉', title:'Lower Revenue & Margin', sub:'Profit per sale shrinks', correct:true, color:'#ff5e8a' },
+      { icon:'📦', title:'Higher Inventory Stock', sub:'More goods in warehouse', correct:false, color:'#38bdf8' },
+      { icon:'✂️', title:'Lower Operating Costs', sub:'Day-to-day bills fall', correct:false, color:'#34d399' }
+    ],
+    tip:'Sales discounts reduce revenue per unit and squeeze profit margins.'
+  },
+  {
+    suit:'#a78bfa',
+    pitch:'Launch a big nationwide advertising campaign!',
+    floors:[
+      { icon:'📣', title:'Higher Expense → Future Sales', sub:'Upfront spend for growth', correct:true, color:'#a78bfa' },
+      { icon:'🏦', title:'Instant Debt Reduction', sub:'Loans disappear today', correct:false, color:'#22e5d2' },
+      { icon:'🧊', title:'Zero Financial Effect', sub:'No impact on profit', correct:false, color:'#ffd147' }
+    ],
+    tip:'Ad campaigns increase expenses now aiming for potential future revenue.'
+  },
+  {
+    suit:'#38bdf8',
+    pitch:'Recruit 10 additional full-time employees!',
+    floors:[
+      { icon:'💼', title:'Higher Salary & Staff Costs', sub:'Payroll expenses rise', correct:true, color:'#ffd147' },
+      { icon:'📉', title:'Lower Selling Price', sub:'Products get cheaper', correct:false, color:'#ff5e8a' },
+      { icon:'💵', title:'Instant Cash Inflow', sub:'Cash enters bank now', correct:false, color:'#34d399' }
+    ],
+    tip:'Recruiting staff increases recurring salary and employee-related costs.'
+  },
+  {
+    suit:'#ffd147',
+    pitch:'Expand factory floor to increase production capacity!',
+    floors:[
+      { icon:'🏗️', title:'Higher Investment & Running Cost', sub:'More machines + upkeep', correct:true, color:'#fb923c' },
+      { icon:'📦', title:'Fewer Raw Materials', sub:'Less material needed', correct:false, color:'#38bdf8' },
+      { icon:'⚡', title:'Faster Customer Cash', sub:'Invoices paid quicker', correct:false, color:'#34d399' }
+    ],
+    tip:'Expanding production capacity requires higher investment and operating costs.'
+  },
+  {
+    suit:'#fb923c',
+    pitch:'Buy raw materials in massive bulk for a discount!',
+    floors:[
+      { icon:'⚖️', title:'Cost Savings, Higher Inventory', sub:'Cheaper unit, cash tied up', correct:true, color:'#22e5d2' },
+      { icon:'📉', title:'Lower Sales Revenue', sub:'Customers pay less', correct:false, color:'#ff5e8a' },
+      { icon:'💼', title:'Higher Staff Payroll', sub:'More HR salary bills', correct:false, color:'#a78bfa' }
+    ],
+    tip:'Bulk buying lowers unit cost, but ties up cash in higher inventory investment!'
+  },
+  {
+    suit:'#34d399',
+    pitch:'Streamline workflow & improve process efficiency!',
+    floors:[
+      { icon:'✂️', title:'Reduced Operating Costs', sub:'Leaner operations save cash', correct:true, color:'#34d399' },
+      { icon:'🏦', title:'Higher Bank Borrowing', sub:'Forces taking a new loan', correct:false, color:'#ff5e8a' },
+      { icon:'📉', title:'Lower Product Demand', sub:'Customers buy less', correct:false, color:'#ffd147' }
+    ],
+    tip:'Improving process efficiency removes waste and reduces operating costs.'
+  },
+  {
+    suit:'#22e5d2',
+    pitch:'Implement company-wide workflow automation!',
+    floors:[
+      { icon:'⏳', title:'Upfront Cost → Long-Term Savings', sub:'Invest now, save later', correct:true, color:'#38bdf8' },
+      { icon:'📦', title:'Higher Warehouse Rent', sub:'Needs extra storage', correct:false, color:'#ffd147' },
+      { icon:'📉', title:'Permanent Profit Drop', sub:'Hurts margin forever', correct:false, color:'#ff5e8a' }
+    ],
+    tip:'IT automation needs upfront investment now to unlock long-term savings.'
+  }
+];
+
+const ROUND3_BANK = [
+  { suit:'#ffd147', pitch:'Is our business actually profitable this quarter?', answer:'PNL', tip:'Profitability is evaluated through the Profit & Loss Statement.' },
+  { suit:'#22e5d2', pitch:'Do we have enough cash to pay salaries & suppliers?', answer:'CASHFLOW', tip:'Cash sufficiency is evaluated through the Cash Flow Statement.' },
+  { suit:'#a78bfa', pitch:'Is the business financially strong — what it owns vs owes?', answer:'BALANCE', tip:'Financial strength, assets & debt are shown on the Balance Sheet.' },
+  { suit:'#ff5e8a', pitch:'High profit on paper, yet empty bank from unpaid invoices!', answer:'CASHFLOW', tip:'Profit ≠ Cash! Check the Cash Flow Statement when customers delay payment.' },
+  { suit:'#34d399', pitch:'Check our total borrowing, equity & financial position.', answer:'BALANCE', tip:'Debt load and financial position are evaluated via the Balance Sheet.' }
+];
+
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const stageEl = $('stage');
+const ctx = canvas.getContext('2d');
+const audio = window.FinPlayAudio.create('tower');
+
+const H = 560;
+let W = 1140;
+
+let queue = [], idx = 0;
+let score = 0, lives = 3, streak = 0, bestStreak = 0, correctCount = 0;
+let playing = false, paused = false, starting = false, raf = 0, lastTs = 0, frame = 0;
+let timeLimit = 15, timeLeft = 15;
+let keys = {};
+let phase = 'pickup', phaseTimer = 0, shakeTimer = 0, splashInfo = null;
+let floorYs = [], destFloors = [];
+let cab = { y: 280, vy: 0, targetY: null, autoDeliverFloor: null, doorL: 0, doorR: 0 };
+let guest = { floorIdx: 0, x: 120, y: 280, state: 'waiting', walkPhase: 0, happy: null, targetFloorIdx: null };
+let particles = [], floaters = [];
+let stars = Array.from({length: 30}, (_, i) => ({ x: (i*83)%1500, y: 18+((i*47)%220), r: i%3===0?1.8:1.1 }));
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQueue(){
+  const r1 = shuffle(ROUND1_BANK).slice(0, 6).map(x => ({ ...x, round: 1, limit: 15 }));
+  const r2 = shuffle(ROUND2_BANK).map(x => ({ ...x, round: 2, limit: 17 }));
+  const r3 = shuffle(ROUND3_BANK).map(x => ({ ...x, round: 3, limit: 13 }));
+  return [...r1, ...r2, ...r3];
+}
+
+function layoutMetrics(){
+  const shaftW = 136;
+  const shaftX = Math.round(W * 0.28) - shaftW / 2;
+  const leftW = shaftX - 22;
+  const rightX = shaftX + shaftW + 14;
+  const rightW = W - rightX - 18;
+  return { shaftX, shaftW, leftW, rightX, rightW };
+}
+
+function computeFloors(count){
+  const topPad = 42, botPad = 24, fh = (H - topPad - botPad) / count;
+  floorYs = Array.from({ length: count }, (_, i) => topPad + fh * (i + 0.5));
+  return fh;
+}
+
+function resizeCanvas(){
+  const r = stageEl.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  W = Math.round(Math.max(820, Math.min(1440, H * (r.width / r.height))));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function spawnParticles(x, y, color, count=22){
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 5.2;
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 1, r: 2.5+Math.random()*3.8, life: 0.7, maxLife: 0.7, color });
+  }
+}
+function spawnFloater(x, y, text, color){ floaters.push({ x, y, text, color, life: 1.15, maxLife: 1.15 }); }
+function setInsight(text, cls=''){ const el = $('insightBar'); el.className = 'insight-bar' + (cls ? ' ' + cls : ''); el.textContent = text; }
+
+function updateHud(){
+  const cur = queue[Math.min(idx, queue.length - 1)];
+  $('scoreVal').textContent = score.toLocaleString();
+  $('livesVal').textContent = '♥ '.repeat(Math.max(0, lives)).trim() || '—';
+  $('briefVal').textContent = Math.min(idx + 1, queue.length) + ' / ' + queue.length;
+  $('streakVal').textContent = streak >= 3 ? streak + ' 🔥' : String(streak);
+  if (cur) {
+    $('roundPill').textContent = { 1:'ROUND 1 · ACCOUNTING VS FINANCE', 2:'ROUND 2 · 7 DEPT DECISIONS', 3:'ROUND 3 · 3 FINANCIAL STATEMENTS' }[cur.round];
+  }
+}
+
+function updateTimerUi(){
+  const pct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+  $('timerFill').style.width = pct + '%';
+  $('timerFill').style.background = timeLeft <= 3.5 ? 'linear-gradient(90deg,#ff3b5c,#ff8a5b)' : 'linear-gradient(90deg,#22e5d2,#ffd147)';
+  $('timerNum').textContent = Math.max(0, timeLeft).toFixed(1) + 's';
+  $('timerNum').style.color = timeLeft <= 3.5 ? '#ff5e8a' : '#22e5d2';
+}
+
+function nearestFloorIndex(y){
+  let best = 0, bestD = Infinity;
+  floorYs.forEach((fy, i) => { const d = Math.abs(y - fy); if (d < bestD) { bestD = d; best = i; } });
+  return best;
+}
+
+function setupGuest(){
+  if (idx >= queue.length) { endGame(true); return; }
+  const item = queue[idx];
+  timeLimit = item.limit; timeLeft = item.limit;
+
+  if (item.round === 1) {
+    computeFloors(2);
+    destFloors = [
+      { key:'FINANCE',    icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#ffd147', correct: item.answer === 'FINANCE',    flash: null },
+      { key:'ACCOUNTING', icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#22e5d2', correct: item.answer === 'ACCOUNTING', flash: null }
+    ];
+  } else if (item.round === 2) {
+    computeFloors(3);
+    destFloors = shuffle(item.floors).map(f => ({ ...f, flash: null }));
+  } else {
+    computeFloors(3);
+    destFloors = [
+      { key:'PNL',      icon:'📊', title:'PROFIT & LOSS', sub:'Revenues, Costs & Profit', color:'#34d399', correct: item.answer === 'PNL',      flash: null },
+      { key:'CASHFLOW', icon:'💵', title:'CASH FLOW',     sub:'Cash Inflows & Outflows',  color:'#22e5d2', correct: item.answer === 'CASHFLOW', flash: null },
+      { key:'BALANCE',  icon:'🏛️', title:'BALANCE SHEET', sub:'Assets, Debt & Strength',  color:'#a78bfa', correct: item.answer === 'BALANCE',  flash: null }
+    ];
+  }
+
+  let waitFloor = Math.floor(Math.random() * floorYs.length);
+  const nearestCab = nearestFloorIndex(cab.y);
+  if (floorYs.length > 1 && waitFloor === nearestCab) waitFloor = (waitFloor + 1) % floorYs.length;
+
+  const m = layoutMetrics();
+  guest = { floorIdx: waitFloor, x: m.shaftX - 42, y: floorYs[waitFloor], state: 'waiting', walkPhase: 0, happy: null, targetFloorIdx: null };
+  cab.targetY = null; cab.autoDeliverFloor = null; cab.doorL = 0; cab.doorR = 0;
+  phase = 'pickup';
+  $('questionBar').classList.remove('riding');
+  $('qBadge').textContent = '👋 PICK UP · FLOOR ' + (floorYs.length - waitFloor);
+  $('qText').textContent = item.pitch;
+  setInsight(`👋 Passenger waiting on Left Floor ${floorYs.length - waitFloor}! Ride ↑/↓ (or click them) to pick up!`);
+  updateHud();
+  updateTimerUi();
+}
+
+function triggerRoundSplash(roundNum){
+  const map = {
+    1: { e:'🧭', t:'ROUND 1: ACCOUNTING VS. FINANCE', d:'Pick up each passenger on the Left and deliver them to Floor 2 (Finance) or Floor 1 (Accounting)!' },
+    2: { e:'🏢', t:'ROUND 2: 7 DEPARTMENT DECISIONS', d:'3 Financial Impact floors open! Read each decision and drop the passenger on the true impact floor.' },
+    3: { e:'📊', t:'ROUND 3: THE 3 FINANCIAL STATEMENTS', d:'Express finale! Route urgent board questions to Profit & Loss, Cash Flow, or Balance Sheet!' }
+  };
+  splashInfo = map[roundNum];
+  phase = 'splash';
+  phaseTimer = 1.65;
+  audio.sfx('ding');
+}
+
+function deliverAtFloor(fIdx){
+  if (phase !== 'riding' || !destFloors[fIdx]) return;
+  const item = queue[idx], fl = destFloors[fIdx], m = layoutMetrics();
+  cab.y = floorYs[fIdx]; cab.vy = 0; cab.targetY = null; cab.autoDeliverFloor = null; cab.doorR = 1;
+  guest.targetFloorIdx = fIdx; guest.y = floorYs[fIdx]; guest.x = m.shaftX + m.shaftW / 2; guest.state = 'exiting';
+  phase = 'exiting';
+
+  if (fl.correct) {
+    fl.flash = 'good'; guest.happy = true; correctCount++; streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    const bonus = streak >= 3 ? 25 : 0;
+    score += 100 + bonus;
+    audio.sfx('good');
+    spawnParticles(m.rightX + 90, floorYs[fIdx], '#34d399', 26);
+    spawnFloater(m.shaftX + m.shaftW / 2, cab.y - 48, bonus ? '+125 🔥' : '+100!', '#34d399');
+    setInsight('✅ Delivered! ' + item.tip, 'good');
+    phaseTimer = 1.25;
+  } else {
+    fl.flash = 'bad'; destFloors.forEach(df => { if (df.correct) df.flash = 'good'; });
+    guest.happy = false; streak = 0; lives = Math.max(0, lives - 1); shakeTimer = 0.4;
+    audio.sfx('bad');
+    spawnParticles(m.rightX + 90, floorYs[fIdx], '#ff5e8a', 24);
+    spawnFloater(m.shaftX + m.shaftW / 2, cab.y - 48, '❌ WRONG FLOOR! −1 ♥', '#ff5e8a');
+    setInsight('❌ Wrong floor! CFO Takeaway: ' + item.tip, 'bad');
+    phaseTimer = 2.2;
+  }
+  updateHud();
+}
+
+function handleTimeout(){
+  const item = queue[idx], m = layoutMetrics();
+  phase = 'exiting'; guest.happy = false;
+  destFloors.forEach(df => { if (df.correct) df.flash = 'good'; });
+  streak = 0; lives = Math.max(0, lives - 1); shakeTimer = 0.4;
+  audio.sfx('bad');
+  spawnFloater(m.shaftX + m.shaftW / 2, cab.y - 48, '⏱️ TOO SLOW! −1 ♥', '#ff5e8a');
+  setInsight('⏱️ Time ran out! CFO Takeaway: ' + item.tip, 'bad');
+  updateHud();
+  phaseTimer = 2.0;
+}
+
+async function endGame(won){
+  if (!playing) return;
+  playing = false; paused = false;
+  cancelAnimationFrame(raf);
+  audio.stopMusic();
+  audio.sfx(won ? 'win' : 'bad');
+
+  const res = await window.FinPlayBridge.finishAttempt(score);
+  const st = window.FinPlayBridge.getState();
+  const rem = res.attemptsLeft ?? st.attemptsLeft;
+  const canAgain = st.isAdmin || rem > 0;
+
+  $('endEmoji').textContent = won || res.isNewBest ? '🏆' : '🛗';
+  $('endTitle').textContent = won ? 'Tower Champion!' : (res.isNewBest ? 'New Personal Best!' : 'Shift Over — Out of Lives!');
+  $('endSubtitle').textContent = won
+    ? 'Incredible dispatching! Every single Chapter 1 passenger reached the right floor!'
+    : 'You ran out of lives — review the CFO takeaways and pilot the elevator again!';
+  $('finalScore').textContent = score.toLocaleString() + ' pts';
+  $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+  $('sumAcc').textContent = correctCount + ' / ' + queue.length;
+  $('sumStreak').textContent = String(bestStreak);
+  $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+
+  const btn = $('playAgainBtn');
+  if (!canAgain) {
+    btn.textContent = '🕹️ Back to Arcade Hub';
+    btn.onclick = () => { location.href = '/'; };
+  } else {
+    btn.textContent = st.isAdmin ? '🛗 Ride Again' : '🛗 Ride Again (' + rem + ' left)';
+    btn.onclick = startGame;
+  }
+  $('endOverlay').style.display = 'grid';
+}
+
+function drawExecutiveChar(x, y, suitColor, walkPhase=0, mood=null){
+  const bob = Math.abs(Math.sin(walkPhase)) * 3;
+  ctx.save(); ctx.translate(x, y - bob);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 26 + bob, 14, 5, 0, 0, Math.PI*2); ctx.fill();
+  const step = Math.sin(walkPhase) * 5;
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+  ctx.moveTo(-4, 12); ctx.lineTo(-5 - step, 24); ctx.moveTo(4, 12); ctx.lineTo(5 + step, 24); ctx.stroke();
+  ctx.fillStyle = suitColor; ctx.beginPath(); ctx.roundRect(-11, -6, 22, 21, 6); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-4,-6); ctx.lineTo(4,-6); ctx.lineTo(0,3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ff5e8a'; ctx.fillRect(-1.5, -3, 3, 12);
+  ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(10, 6, 12, 9, 2); ctx.fill();
+  ctx.strokeStyle = '#ffd147'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#ffd1a8'; ctx.beginPath(); ctx.arc(0, -16, 11, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(0, -19, 11, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4, -15, 1.8, 0, Math.PI*2); ctx.arc(4, -15, 1.8, 0, Math.PI*2); ctx.fill();
+  if (mood === true) { ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -13, 4.5, 0.1*Math.PI, 0.9*Math.PI); ctx.stroke(); }
+  else if (mood === false) { ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -9, 4, 1.15*Math.PI, 1.85*Math.PI); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawTower(){
+  const m = layoutMetrics(), count = floorYs.length || 2, fh = (H - 66) / count;
+  const item = queue[Math.min(idx, queue.length - 1)];
+
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#0a0f2c'); sky.addColorStop(1, '#182458');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(220,236,255,0.35)';
+  for (const s of stars) { ctx.beginPath(); ctx.arc(s.x % W, s.y, s.r, 0, Math.PI*2); ctx.fill(); }
+
+  ctx.fillStyle = '#1d2b63'; ctx.fillRect(10, 8, W - 20, 26);
+  ctx.strokeStyle = 'rgba(167,139,250,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(10, 8, W - 20, 26);
+  ctx.fillStyle = '#ffd147'; ctx.font = '800 12px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏢 FINPLAY EXECUTIVE TOWER — CHAPTER 1 DISPATCH', W / 2, 21);
+
+  for (let i = 0; i < count; i++) {
+    const fy = floorYs[i], topY = fy - fh / 2 + 4, bh = fh - 8;
+    const isWaitFloor = phase === 'pickup' && guest.floorIdx === i;
+    ctx.fillStyle = isWaitFloor ? 'rgba(255,209,71,0.14)' : 'rgba(20,30,68,0.85)';
+    ctx.beginPath(); ctx.roundRect(14, topY, m.leftW, bh, 14); ctx.fill();
+    ctx.strokeStyle = isWaitFloor ? '#ffd147' : 'rgba(139,172,255,0.22)'; ctx.lineWidth = isWaitFloor ? 2.5 : 1.5; ctx.stroke();
+    ctx.fillStyle = '#253573'; ctx.fillRect(16, topY + bh - 12, m.leftW - 4, 10);
+    ctx.fillStyle = isWaitFloor ? '#ffd147' : 'rgba(166,183,219,0.5)';
+    ctx.font = '800 11px Outfit,Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('LOBBY L' + (count - i), 26, topY + 10);
+    if (isWaitFloor) {
+      const pulse = 0.6 + 0.4 * Math.sin(frame * 0.18);
+      ctx.save(); ctx.globalAlpha = pulse; ctx.fillStyle = '#ffd147';
+      ctx.font = '900 12px Outfit,Arial'; ctx.textAlign = 'right';
+      ctx.fillText('👋 PICK UP ▶', m.shaftX - 20, topY + 10); ctx.restore();
+    }
+  }
+
+  ctx.fillStyle = '#070b22'; ctx.fillRect(m.shaftX, 34, m.shaftW, H - 46);
+  ctx.strokeStyle = 'rgba(34,229,210,0.45)'; ctx.lineWidth = 2.5; ctx.strokeRect(m.shaftX, 34, m.shaftW, H - 46);
+  ctx.fillStyle = 'rgba(139,172,255,0.22)';
+  ctx.fillRect(m.shaftX + 12, 36, 4, H - 50); ctx.fillRect(m.shaftX + m.shaftW - 16, 36, 4, H - 50);
+  ctx.fillStyle = 'rgba(100,116,139,0.4)';
+  ctx.fillRect(m.shaftX + m.shaftW - 28, Math.max(46, Math.min(H - 56, H - cab.y)), 10, 42);
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(m.shaftX + m.shaftW / 2, 34); ctx.lineTo(m.shaftX + m.shaftW / 2, cab.y - 46); ctx.stroke();
+
+  const alignedFloor = nearestFloorIndex(cab.y), cabAligned = Math.abs(cab.y - floorYs[alignedFloor]) < 26;
+  destFloors.forEach((fl, i) => {
+    const fy = floorYs[i], topY = fy - fh / 2 + 4, bh = fh - 8;
+    const isTargetHover = phase === 'riding' && cabAligned && alignedFloor === i;
+    ctx.save();
+    let fill = 'rgba(22,33,74,0.9)', border = fl.color;
+    if (fl.flash === 'good') { fill = 'rgba(16,185,129,0.34)'; border = '#34d399'; }
+    else if (fl.flash === 'bad') { fill = 'rgba(255,59,92,0.34)'; border = '#ff5e8a'; }
+    else if (isTargetHover) { fill = 'rgba(42,61,126,0.96)'; ctx.shadowColor = fl.color; ctx.shadowBlur = 18; }
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(m.rightX, topY, m.rightW, bh, 14); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = border; ctx.lineWidth = isTargetHover || fl.flash ? 3.5 : 2; ctx.stroke();
+    ctx.fillStyle = '#253573'; ctx.fillRect(m.rightX + 2, topY + bh - 12, m.rightW - 4, 10);
+    ctx.fillStyle = 'rgba(10,16,42,0.85)'; ctx.fillRect(m.rightX + 4, fy - 28, 12, 58);
+    ctx.fillStyle = border; ctx.font = '800 10px Outfit,Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('FLOOR ' + (count - i), m.rightX + 24, topY + 11);
+    if (isTargetHover) {
+      ctx.fillStyle = '#ffd147'; ctx.font = '900 11px Outfit,Arial'; ctx.textAlign = 'right';
+      ctx.fillText('🚪 PRESS SPACE / CLICK TO DROP!', m.rightX + m.rightW - 14, topY + 11);
+    }
+    const textX = m.rightX + 76;
+    ctx.font = '32px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(fl.icon, m.rightX + 46, fy + 2);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + (count === 2 ? '23px' : '18px') + ' Fredoka,Outfit,Arial';
+    ctx.textAlign = 'left'; ctx.fillText(fl.title, textX, fy - 7, m.rightW - 92);
+    ctx.fillStyle = '#b9cbe8'; ctx.font = '600 12.5px Outfit,Arial'; ctx.fillText(fl.sub, textX, fy + 16, m.rightW - 92);
+    ctx.restore();
+  });
+
+  const cabW = m.shaftW - 20, cabH = 92, cabX = m.shaftX + 10, cabTop = cab.y - cabH / 2;
+  ctx.save();
+  ctx.shadowColor = phase === 'riding' ? 'rgba(34,229,210,0.45)' : 'rgba(255,209,71,0.35)'; ctx.shadowBlur = 16;
+  ctx.fillStyle = '#18275c'; ctx.beginPath(); ctx.roundRect(cabX, cabTop, cabW, cabH, 12); ctx.fill();
+  ctx.shadowBlur = 0;
+  const glass = ctx.createLinearGradient(cabX, cabTop, cabX, cabTop + cabH);
+  glass.addColorStop(0, 'rgba(34,229,210,0.22)'); glass.addColorStop(1, 'rgba(15,23,56,0.92)');
+  ctx.fillStyle = glass; ctx.beginPath(); ctx.roundRect(cabX + 6, cabTop + 14, cabW - 12, cabH - 22, 7); ctx.fill();
+  ctx.fillStyle = '#0d1433'; ctx.fillRect(cabX + 18, cabTop + 2, cabW - 36, 11);
+  ctx.fillStyle = '#ffd147'; ctx.font = '900 9px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(phase === 'riding' ? 'EXPRESS ● CARRYING' : 'CFO EXPRESS', cabX + cabW / 2, cabTop + 7.5);
+  if (item && guest.state === 'riding') drawExecutiveChar(cabX + cabW / 2, cab.y + 12, item.suit, 0, null);
+  ctx.fillStyle = cab.doorL > 0.2 ? '#34d399' : '#64748b'; ctx.fillRect(cabX + 1, cabTop + 16, 4, (cabH - 24) * (1 - cab.doorL * 0.85));
+  ctx.fillStyle = cab.doorR > 0.2 ? '#34d399' : '#64748b'; ctx.fillRect(cabX + cabW - 5, cabTop + 16, 4, (cabH - 24) * (1 - cab.doorR * 0.85));
+  ctx.strokeStyle = phase === 'riding' ? '#22e5d2' : '#ffd147'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.roundRect(cabX, cabTop, cabW, cabH, 12); ctx.stroke();
+  ctx.restore();
+
+  if (item && (guest.state === 'waiting' || guest.state === 'boarding' || guest.state === 'exiting')) {
+    drawExecutiveChar(guest.x, guest.y + 10, item.suit, guest.walkPhase, guest.happy);
+  }
+
+  for (const p of particles) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  for (const f of floaters) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife); ctx.font = '800 22px Fredoka,Outfit,Arial';
+    ctx.textAlign = 'center'; ctx.fillStyle = f.color; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 10;
+    ctx.fillText(f.text, f.x, f.y); ctx.restore();
+  }
+
+  if (phase === 'splash' && splashInfo) {
+    ctx.save(); ctx.fillStyle = 'rgba(8,13,34,0.88)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '56px Outfit,Arial'; ctx.fillText(splashInfo.e, W / 2, H / 2 - 58);
+    ctx.fillStyle = '#ffd147'; ctx.font = '800 30px Fredoka,Outfit,Arial'; ctx.fillText(splashInfo.t, W / 2, H / 2);
+    ctx.fillStyle = '#c7d6f2'; ctx.font = '600 16px Outfit,Arial'; ctx.fillText(splashInfo.d, W / 2, H / 2 + 40);
+    ctx.restore();
+  }
+}
+
+function draw(){
+  ctx.save();
+  if (shakeTimer > 0) { const mag = shakeTimer * 22; ctx.translate((Math.random()-.5)*mag, (Math.random()-.5)*mag); }
+  drawTower();
+  ctx.restore();
+}
+
+function update(dt){
+  frame++;
+  const m = layoutMetrics();
+  if (phase === 'splash') { phaseTimer -= dt; if (phaseTimer <= 0) setupGuest(); return; }
+
+  if (phase === 'pickup' || phase === 'riding') {
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; updateTimerUi(); handleTimeout(); return; }
+    updateTimerUi();
+
+    let dir = 0;
+    if (keys.ArrowUp || keys.w || keys.W) dir -= 1;
+    if (keys.ArrowDown || keys.s || keys.S) dir += 1;
+
+    const cabSpeed = 390;
+    if (dir !== 0) { cab.targetY = null; cab.autoDeliverFloor = null; cab.vy = dir * cabSpeed; cab.y += cab.vy * dt; }
+    else if (cab.targetY !== null) {
+      const dy = cab.targetY - cab.y;
+      if (Math.abs(dy) <= cabSpeed * dt + 3) {
+        cab.y = cab.targetY; cab.vy = 0; cab.targetY = null;
+        if (phase === 'riding' && cab.autoDeliverFloor !== null) { deliverAtFloor(cab.autoDeliverFloor); return; }
+      } else { cab.vy = Math.sign(dy) * cabSpeed; cab.y += cab.vy * dt; }
+    } else {
+      const nf = floorYs[nearestFloorIndex(cab.y)];
+      if (nf !== undefined && Math.abs(nf - cab.y) < 34) cab.y += (nf - cab.y) * Math.min(1, dt * 12);
+      cab.vy = 0;
+    }
+    cab.y = Math.max(floorYs[0] ?? 90, Math.min(floorYs[floorYs.length - 1] ?? (H - 90), cab.y));
+  }
+
+  if (phase === 'pickup') {
+    const waitY = floorYs[guest.floorIdx];
+    guest.walkPhase += dt * 4;
+    if (Math.abs(cab.y - waitY) < 20) {
+      cab.y = waitY; cab.vy = 0; cab.targetY = null; cab.doorL = 1;
+      guest.state = 'boarding'; phase = 'boarding'; audio.sfx('ding');
+      $('questionBar').classList.add('riding');
+      $('qBadge').textContent = '🛗 DELIVER TO RIGHT FLOOR';
+      setInsight('🛗 Passenger boarded! Ride to the matching Right Floor & press Space / → (or click the floor)!');
+    }
+  } else if (phase === 'boarding') {
+    const targetX = m.shaftX + m.shaftW / 2;
+    guest.walkPhase += dt * 14;
+    guest.x += (targetX - guest.x) * Math.min(1, dt * 12) + 80 * dt;
+    if (guest.x >= targetX - 4) { guest.x = targetX; guest.state = 'riding'; cab.doorL = 0; phase = 'riding'; }
+  } else if (phase === 'exiting') {
+    phaseTimer -= dt;
+    if (guest.state === 'exiting') { guest.walkPhase += dt * 13; guest.x = Math.min(m.rightX + 95, guest.x + 155 * dt); }
+    if (phaseTimer <= 0) {
+      if (lives <= 0) { endGame(false); return; }
+      const prevRound = queue[idx].round; idx++;
+      if (idx >= queue.length) { endGame(true); return; }
+      if (queue[idx].round !== prevRound) triggerRoundSplash(queue[idx].round);
+      else setupGuest();
+    }
+  }
+
+  if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= dt; }
+  floaters = floaters.filter(f => f.life > 0);
+  for (const f of floaters) { f.y -= 44 * dt; f.life -= dt; }
+}
+
+function loop(ts){
+  if (!playing) return;
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts;
+  if (!paused) update(dt);
+  draw();
+  if (playing) raf = requestAnimationFrame(loop);
+}
+
+async function startGame(){
+  if (starting) return;
+  starting = true;
+  try {
+    if (playing) {
+      playing = false; cancelAnimationFrame(raf); audio.stopMusic();
+      await window.FinPlayBridge.finishAttempt(score);
+    }
+    const res = await window.FinPlayBridge.beginAttempt();
+    if (!res.ok) return;
+    queue = buildQueue(); idx = 0; score = 0; lives = 3; streak = 0; bestStreak = 0; correctCount = 0;
+    playing = true; paused = false; keys = {}; particles = []; floaters = []; shakeTimer = 0;
+    computeFloors(2);
+    cab = { y: floorYs[1], vy: 0, targetY: null, autoDeliverFloor: null, doorL: 0, doorR: 0 };
+    $('intro').style.display = 'none'; $('endOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
+    updateHud(); audio.startMusic(); triggerRoundSplash(1);
+    lastTs = 0; raf = requestAnimationFrame(loop);
+  } finally { starting = false; }
+}
+
+function pauseGame(){
+  if (!playing || paused) return;
+  paused = true; keys = {}; audio.pauseMusic();
+  $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid';
+}
+function resumeGame(){
+  if (!playing || !paused) return;
+  paused = false; lastTs = 0; audio.resumeMusic();
+  $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none';
+}
+
+$('startBtn').onclick = startGame;
+$('playAgainBtn').onclick = startGame;
+$('restartBtn').onclick = startGame;
+$('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+$('resumeBtn').onclick = resumeGame;
+
+function syncMusicBtn(){ $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+syncMusicBtn();
+$('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+
+$('fullscreenBtn').onclick = async () => {
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(_){}
+};
+document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(resizeCanvas, 60); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pauseGame(); });
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (playing) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); }
+    return;
+  }
+  if (['ArrowUp','ArrowDown','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if (!playing || paused) return;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    if (phase === 'riding') {
+      const fIdx = nearestFloorIndex(cab.y);
+      if (Math.abs(cab.y - floorYs[fIdx]) < 42) deliverAtFloor(fIdx);
+    }
+    return;
+  }
+  keys[e.key] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+canvas.addEventListener('pointerdown', e => {
+  if (!playing || paused || (phase !== 'pickup' && phase !== 'riding')) return;
+  const r = canvas.getBoundingClientRect();
+  const cx = (e.clientX - r.left) * W / r.width;
+  const cy = (e.clientY - r.top) * H / r.height;
+  const m = layoutMetrics();
+  const fIdx = nearestFloorIndex(cy);
+  if (phase === 'pickup' && cx < m.rightX) { cab.targetY = floorYs[guest.floorIdx]; cab.autoDeliverFloor = null; }
+  else if (phase === 'riding' && cx >= m.shaftX) { cab.targetY = floorYs[fIdx]; cab.autoDeliverFloor = fIdx; }
+});
+
+window.addEventListener('resize', resizeCanvas);
+computeFloors(2);
+resizeCanvas();
+window.FinPlayBridge.init('boardroom-blitz').then(() => setTimeout(resizeCanvas, 50));
+})();
+</script>
+</body>
+</html>

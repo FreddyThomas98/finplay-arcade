@@ -72,6 +72,30 @@ const GAMES = [
     description: 'Steer down the neon highway, dodge road bumps, and pass 25 Debit/Credit gates!',
     rules: '25 gates · +100 per right gate · 3 lives · Speed & bumps rise',
     url: '/games/debit-drift.html'
+  },
+  {
+    slug: 'ledger-factory',
+    title: 'Ledger Factory',
+    shortTitle: 'Factory',
+    icon: '🏭',
+    accent: '#34d399',
+    accent2: '#22e5d2',
+    category: 'Warehouse Sorter',
+    description: 'Walk the warehouse floor, grab crates off the belt, and drop into Assets, Liabilities, Income & Expenses!',
+    rules: '28 packages · Arrow keys · +100/drop · 3 lives · Speed rises',
+    url: '/games/ledger-factory.html'
+  },
+  {
+    slug: 'boardroom-blitz',
+    title: 'Boardroom Blitz',
+    shortTitle: 'Boardroom',
+    icon: '🛗',
+    accent: '#a78bfa',
+    accent2: '#ff5e8a',
+    category: 'Executive Elevator',
+    description: 'Pilot the CFO Express Elevator across 3 Chapter 1 rounds — pick up passengers and deliver to the right floor!',
+    rules: '18 guests · 3 rounds · ↑/↓ + Space or Click · 3 lives',
+    url: '/games/boardroom-blitz.html'
   }
 ];
 

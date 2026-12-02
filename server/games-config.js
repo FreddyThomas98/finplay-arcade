@@ -87,14 +87,14 @@ const GAMES = [
   },
   {
     slug: 'boardroom-blitz',
-    title: 'Boardroom Blitz',
-    shortTitle: 'Boardroom',
-    icon: '🛗',
-    accent: '#a78bfa',
-    accent2: '#ff5e8a',
-    category: 'Executive Elevator',
-    description: 'Pilot the CFO Express Elevator across 3 Chapter 1 rounds — pick up passengers and deliver to the right floor!',
-    rules: '18 guests · 3 rounds · ↑/↓ + Space or Click · 3 lives',
+    title: 'Boardroom Hoops',
+    shortTitle: 'Hoops',
+    icon: '🏀',
+    accent: '#ff7b29',
+    accent2: '#ffd147',
+    category: 'Basketball Shootout',
+    description: 'Dribble across the 3-point arc, charge the swish meter, and sink Chapter 1 shots across 3 quarters!',
+    rules: '18 shots · 3 quarters · +125 swish · Swaying hoops & blocker bot · 3 lives',
     url: '/games/boardroom-blitz.html'
   }
 ];

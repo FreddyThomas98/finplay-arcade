@@ -92,17 +92,17 @@
       bass: [50, 0, 57, 0, 55, 0, 57, 0, 52, 0, 57, 0, 50, 0, 57, 0,
              50, 0, 57, 0, 55, 0, 59, 0, 57, 0, 52, 0, 50, 0, 57, 0]
     },
-    // 8. Boardroom Blitz — upbeat F-major elevator jazz-synth
-    tower: {
-      bpm: 128,
-      leadWave: 'triangle',
-      bassWave: 'sine',
-      leadGain: 0.034,
+    // 8. Boardroom Hoops — upbeat stadium organ & bass arena groove in A minor / C major
+    hoops: {
+      bpm: 152,
+      leadWave: 'square',
+      bassWave: 'triangle',
+      leadGain: 0.02,
       bassGain: 0.044,
-      lead: [77, 0, 81, 84, 0, 81, 79, 0, 76, 0, 79, 81, 0, 77, 74, 0,
-             77, 81, 84, 88, 0, 86, 84, 81, 79, 0, 81, 77, 74, 0, 0, 0],
-      bass: [53, 0, 53, 60, 0, 57, 55, 0, 52, 0, 52, 57, 0, 50, 53, 0,
-             53, 0, 60, 0, 58, 0, 62, 0, 55, 0, 60, 0, 50, 0, 53, 0]
+      lead: [69, 0, 72, 0, 74, 0, 72, 69, 67, 0, 69, 0, 72, 0, 76, 0,
+             69, 0, 72, 74, 76, 0, 74, 72, 69, 0, 72, 0, 69, 0, 0, 0],
+      bass: [45, 45, 48, 50, 45, 45, 52, 50, 43, 43, 45, 48, 50, 48, 45, 43,
+             45, 45, 48, 50, 52, 52, 50, 48, 45, 45, 43, 43, 45, 0, 45, 0]
     }
   };
 
@@ -146,6 +146,28 @@
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + duration + 0.02);
+      } catch (_) {}
+    }
+
+    noise(duration = 0.14, vol = 0.05, freq = 2400, delay = 0) {
+      if (this.muted) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * duration)), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.value = freq;
+        const gain = ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(filt);
+        filt.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(ctx.currentTime + delay);
       } catch (_) {}
     }
 
@@ -220,6 +242,34 @@
         case 'ding':
           this.tone(1046, 0.14, 'sine', 0.055, 0);
           this.tone(1568, 0.28, 'sine', 0.045, 0.08);
+          break;
+        case 'dribble':
+          this.tone(130, 0.06, 'sine', 0.045, 0);
+          this.tone(72, 0.05, 'sine', 0.035, 0.02);
+          break;
+        case 'swish':
+          this.noise(0.18, 0.085, 3200, 0);
+          this.tone(587.3, 0.12, 'triangle', 0.065, 0.02);
+          this.tone(784, 0.14, 'triangle', 0.07, 0.09);
+          this.tone(1046.5, 0.22, 'sine', 0.075, 0.17);
+          break;
+        case 'bucket':
+          this.tone(320, 0.06, 'square', 0.04, 0);
+          this.noise(0.13, 0.055, 2600, 0.07);
+          this.tone(523.2, 0.12, 'triangle', 0.06, 0.1);
+          this.tone(784, 0.18, 'triangle', 0.065, 0.18);
+          break;
+        case 'rim':
+          this.tone(360, 0.08, 'sawtooth', 0.055, 0);
+          this.tone(240, 0.11, 'square', 0.045, 0.06);
+          break;
+        case 'block':
+          this.tone(210, 0.11, 'sawtooth', 0.065, 0);
+          this.noise(0.12, 0.07, 900, 0);
+          break;
+        case 'whistle':
+          this.tone(2100, 0.14, 'sine', 0.038, 0);
+          this.tone(2450, 0.14, 'sine', 0.036, 0.13);
           break;
         case 'steer':
           this.tone(360, 0.045, 'triangle', 0.035);

@@ -17,7 +17,7 @@ const GAME_FILES = [
   { src: 'accounting-crossword.html', out: '5-accounting-crossword.html', title: '🧩 Accounting Crossword' },
   { src: 'debit-drift.html', out: '6-debit-drift-racer.html', title: '🏎️ Debit Drift' },
   { src: 'ledger-factory.html', out: '7-ledger-factory.html', title: '🏭 Ledger Factory' },
-  { src: 'boardroom-blitz.html', out: '8-boardroom-blitz.html', title: '🛗 Boardroom Blitz' }
+  { src: 'boardroom-blitz.html', out: '8-boardroom-hoops.html', title: '🏀 Boardroom Hoops' }
 ];
 
 function buildOfflineBridgeScript(gameTitle) {

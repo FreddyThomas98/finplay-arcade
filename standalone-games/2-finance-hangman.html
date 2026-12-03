@@ -127,18 +127,38 @@ button{font:inherit}
 }
 .drawing svg{width:min(100%,310px);max-height:100%;height:auto}
 .gallows{stroke:#7c97cf;stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rope{stroke:#ffd147;stroke-width:4;fill:none;stroke-linecap:round;transition:all .3s}
+.ground-track{stroke:rgba(124,151,207,.35);stroke-width:4;stroke-dasharray:6 6;fill:none;stroke-linecap:round}
+.rope{stroke:#ffd147;stroke-width:4;fill:none;stroke-linecap:round;transition:all .25s}
+.rope-top{transform-origin:190px 20px}
+.rope-bot{transform-origin:190px 35px}
 .person{stroke:#ffd147;stroke-width:5.5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s,stroke .25s}
 .person.show{opacity:1;filter:drop-shadow(0 0 6px rgba(255,209,71,.45))}
-.hanged-group{transform-origin:190px 44px}
+.hanged-group{transform-origin:190px 20px}
+.runner-body{transform-origin:190px 142px}
+.limb-l,.limb-r,.arm-l,.arm-r{transform-origin:190px 142px}
+.arm-l,.arm-r{transform-origin:190px 100px}
+.snip-fx{opacity:0;pointer-events:none}
+.escape-lines{opacity:0;stroke:#22e5d2;stroke-width:3;stroke-linecap:round}
+
+/* Hanged Loss State */
 .drawing.hanged-state .person.show{stroke:#ff5e8a;filter:drop-shadow(0 0 8px rgba(255,94,138,.65))}
 .drawing.hanged-state .hanged-group{
   animation:hangDropSwing 1.85s ease-in-out infinite;
 }
-.drawing.saved-state .person.show{stroke:#34d399;filter:drop-shadow(0 0 8px rgba(52,211,153,.65))}
-.drawing.saved-state .hanged-group{
-  animation:rescueBounce .55s ease-in-out infinite alternate;
-}
+
+/* Rope-Cut & Escape Win State! */
+.drawing.saved-state .person.show{stroke:#34d399;filter:drop-shadow(0 0 8px rgba(52,211,153,.7))}
+.drawing.saved-state #p0{opacity:0 !important}
+.drawing.saved-state .rope-top{animation:ropeRecoil .45s ease-out .18s forwards}
+.drawing.saved-state .rope-bot{animation:ropeDrop .55s ease-in .18s forwards}
+.drawing.saved-state .snip-fx{animation:scissorsSnip .65s ease-out forwards}
+.drawing.saved-state .runner-body{animation:cutDropAndEscape 2.15s cubic-bezier(.3,.05,.25,1) forwards}
+.drawing.saved-state .limb-l{animation:runLegL .22s ease-in-out .62s infinite alternate}
+.drawing.saved-state .limb-r{animation:runLegR .22s ease-in-out .62s infinite alternate}
+.drawing.saved-state .arm-l{animation:cheerArmL .24s ease-in-out .55s infinite alternate}
+.drawing.saved-state .arm-r{animation:cheerArmR .24s ease-in-out .55s infinite alternate}
+.drawing.saved-state .escape-lines{animation:speedLines 1.2s ease-out .72s forwards}
+
 .face-dead,.face-happy{opacity:0;transition:opacity .2s}
 .drawing.hanged-state .face-dead{opacity:1}
 .drawing.saved-state .face-happy{opacity:1}
@@ -162,9 +182,51 @@ button{font:inherit}
   78%{transform:translateY(8px) rotate(-6deg)}
   100%{transform:translateY(8px) rotate(0deg)}
 }
-@keyframes rescueBounce{
-  from{transform:translateY(0)}
-  to{transform:translateY(-8px)}
+@keyframes scissorsSnip{
+  0%{opacity:0;transform:translate(-34px,0) scale(.85)}
+  25%{opacity:1;transform:translate(-4px,0) scale(1.15)}
+  48%{opacity:1;transform:translate(2px,0) scale(.95)}
+  75%{opacity:1;transform:translate(10px,-4px) scale(1.05)}
+  100%{opacity:0;transform:translate(22px,-8px) scale(.8)}
+}
+@keyframes ropeRecoil{
+  0%{transform:scaleY(1) rotate(0deg)}
+  40%{transform:scaleY(.62) rotate(-14deg)}
+  75%{transform:scaleY(.72) rotate(9deg)}
+  100%{transform:scaleY(.7) rotate(0deg)}
+}
+@keyframes ropeDrop{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translate(10px,46px) rotate(36deg)}
+}
+@keyframes cutDropAndEscape{
+  0%{transform:translate(0,0)}
+  18%{transform:translate(0,0)}
+  33%{transform:translate(0,27px)}
+  38%{transform:translate(4px,21px)}
+  44%{transform:translate(10px,27px)}
+  100%{transform:translate(168px,27px)}
+}
+@keyframes runLegL{
+  from{transform:rotate(-24deg)}
+  to{transform:rotate(28deg)}
+}
+@keyframes runLegR{
+  from{transform:rotate(28deg)}
+  to{transform:rotate(-24deg)}
+}
+@keyframes cheerArmL{
+  from{transform:rotate(32deg)}
+  to{transform:rotate(64deg)}
+}
+@keyframes cheerArmR{
+  from{transform:rotate(-64deg)}
+  to{transform:rotate(-28deg)}
+}
+@keyframes speedLines{
+  0%{opacity:0;transform:translateX(0)}
+  25%{opacity:.9;transform:translateX(12px)}
+  100%{opacity:0;transform:translateX(85px)}
 }
 .livesline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
 .lifeicons{color:var(--red);letter-spacing:3px;font-size:17px}
@@ -203,7 +265,7 @@ button{font:inherit}
       <div class="stat"><small>Score</small><strong id="score">0</strong></div>
       <div class="stat"><small>Level</small><strong id="level">1 / 5</strong></div>
       <div class="stat"><small>Streak</small><strong id="streak">0</strong></div>
-      <div class="stat"><small>Diff</small><strong id="difficulty">Easy</strong></div>
+      <div class="stat"><small>Diff</small><strong id="difficulty">Medium</strong></div>
       <div class="stat"><small>Hints</small><strong id="hints">2</strong></div>
     </div>
     <div class="hud-controls">
@@ -247,34 +309,55 @@ button{font:inherit}
       <div class="drawing" id="drawingBox">
         <div class="status-stamp" id="statusStamp">💀 HANGED!</div>
         <svg viewBox="0 0 300 225" role="img" aria-label="Hangman progress drawing">
-          <!-- Gallows Frame -->
+          <!-- Gallows Frame & Escape Floor -->
           <path class="gallows" d="M36 205 H182 M74 205 V20 H190"/>
+          <path class="ground-track" d="M188 205 H292"/>
           <path class="gallows" d="M74 52 L106 20" stroke-width="5"/>
-          <!-- Animated Hanged Character Group pivoting from rope top (190, 20->46) -->
+          <!-- Animated Hanged Character Group pivoting from rope top (190, 20) -->
           <g class="hanged-group" id="hangedGroup">
-            <line class="rope" x1="190" y1="20" x2="190" y2="50"/>
-            <!-- Noose collar -->
-            <ellipse class="person" id="p0" cx="190" cy="86" rx="7" ry="3" stroke-width="3"/>
-            <!-- Head -->
-            <circle class="person" id="p1" cx="190" cy="68" r="18"/>
-            <!-- Dead Face (X X eyes + dizzy mouth) -->
-            <g class="face-dead" stroke="#ff5e8a" stroke-width="2.6" stroke-linecap="round" fill="none">
-              <path d="M180 62 L186 68 M186 62 L180 68"/>
-              <path d="M194 62 L200 68 M200 62 L194 68"/>
-              <path d="M183 76 Q187 72 190 76 T197 76"/>
+            <!-- Split Rope so scissors can cleanly cut it in two! -->
+            <line class="rope rope-top" x1="190" y1="20" x2="190" y2="35"/>
+            <line class="rope rope-bot" x1="190" y1="35" x2="190" y2="50"/>
+            <!-- Animated Scissors & Spark Flash on Rope Cut -->
+            <g class="snip-fx">
+              <text x="176" y="42" font-size="24">✂️</text>
+              <g stroke="#ffd147" stroke-width="2.5" stroke-linecap="round">
+                <line x1="198" y1="26" x2="208" y2="21"/>
+                <line x1="200" y1="35" x2="212" y2="35"/>
+                <line x1="198" y1="44" x2="208" y2="49"/>
+              </g>
             </g>
-            <!-- Happy Saved Face -->
-            <g class="face-happy" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" fill="none">
-              <circle cx="183" cy="64" r="1.8" fill="#34d399"/>
-              <circle cx="197" cy="64" r="1.8" fill="#34d399"/>
-              <path d="M182 72 Q190 80 198 72"/>
+            <!-- Escape Motion Speed Lines -->
+            <g class="escape-lines">
+              <line x1="145" y1="126" x2="168" y2="126"/>
+              <line x1="136" y1="144" x2="164" y2="144"/>
+              <line x1="148" y1="162" x2="168" y2="162"/>
             </g>
-            <!-- Body & Limbs -->
-            <path class="person" id="p2" d="M190 86 V142"/>
-            <path class="person" id="p3" d="M190 100 L162 124"/>
-            <path class="person" id="p4" d="M190 100 L218 124"/>
-            <path class="person" id="p5" d="M190 142 L166 178"/>
-            <path class="person" id="p6" d="M190 142 L214 178"/>
+            <!-- Stickman Body (drops to ground & sprints away on win!) -->
+            <g class="runner-body" id="runnerBody">
+              <!-- Noose collar -->
+              <ellipse class="person" id="p0" cx="190" cy="86" rx="7" ry="3" stroke-width="3"/>
+              <!-- Head -->
+              <circle class="person" id="p1" cx="190" cy="68" r="18"/>
+              <!-- Dead Face (X X eyes + dizzy mouth) -->
+              <g class="face-dead" stroke="#ff5e8a" stroke-width="2.6" stroke-linecap="round" fill="none">
+                <path d="M180 62 L186 68 M186 62 L180 68"/>
+                <path d="M194 62 L200 68 M200 62 L194 68"/>
+                <path d="M183 76 Q187 72 190 76 T197 76"/>
+              </g>
+              <!-- Happy Saved Face -->
+              <g class="face-happy" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" fill="none">
+                <circle cx="183" cy="64" r="1.8" fill="#34d399"/>
+                <circle cx="197" cy="64" r="1.8" fill="#34d399"/>
+                <path d="M182 72 Q190 80 198 72"/>
+              </g>
+              <!-- Body & Animated Limbs -->
+              <path class="person" id="p2" d="M190 86 V142"/>
+              <path class="person arm-l" id="p3" d="M190 100 L162 124"/>
+              <path class="person arm-r" id="p4" d="M190 100 L218 124"/>
+              <path class="person limb-l" id="p5" d="M190 142 L166 178"/>
+              <path class="person limb-r" id="p6" d="M190 142 L214 178"/>
+            </g>
           </g>
         </svg>
       </div>
@@ -846,36 +929,41 @@ const audio = window.FinPlayAudio.create('hangman');
 
 const levelQuestions = [
  [
-  ['CAPITAL','Money invested by the owner into the business.','BASIC ACCOUNTING','definition'],
-  ['ASSETS','Resources owned or controlled by a business.','BASIC ACCOUNTING','definition'],
-  ['LEDGER','The book where individual accounts are maintained.','BOOKS OF ACCOUNT','definition']
+  ['REVENUE','Total income earned by a business from selling goods or services.','INCOME STATEMENT','definition'],
+  ['INVOICE','A formal bill sent to a customer requesting payment for goods or services.','SOURCE DOCUMENTS','definition'],
+  ['BALANCE','The remaining amount in an account after recording debits and credits.','LEDGER ACCOUNTS','definition'],
+  ['JOURNAL','The primary book where daily business transactions are first recorded.','BOOKS OF ACCOUNT','definition']
  ],
  [
-  ['CREDITORS','People or businesses to whom the business owes money.','CURRENT LIABILITIES','definition'],
-  ['DRAWINGS','Cash or goods taken by the owner for personal use.','OWNER’S EQUITY','definition'],
-  ['DEBTORS','Customers who owe money to the business.','CURRENT ASSETS','definition']
+  ['CREDITORS','Suppliers or businesses to whom the company owes money.','CURRENT LIABILITIES','definition'],
+  ['DEBTORS','Customers who bought on credit and owe money to the business.','CURRENT ASSETS','definition'],
+  ['INVENTORY','Unsold raw materials or finished goods held by a business for sale.','CURRENT ASSETS','definition'],
+  ['DRAWINGS','Cash or goods taken by the business owner for personal use.','OWNER’S EQUITY','definition']
  ],
  [
-  ['DEPRECIATION','The gradual allocation of an asset’s depreciable amount over its useful life.','NON-CURRENT ASSETS','definition'],
-  ['ACCRUALS','Expenses incurred but not yet paid, or income earned but not yet received.','YEAR-END ADJUSTMENTS','definition'],
-  ['AMORTISATION','Systematic allocation of an intangible asset’s cost over its useful life.','INTANGIBLE ASSETS','definition']
+  ['CASH FLOW','The net movement of money coming into and going out of a business.','LIQUIDITY','definition'],
+  ['OVERHEAD','Ongoing indirect business costs like rent, utilities, and office bills.','COST CONTROL','definition'],
+  ['DIVIDEND','A share of company profits distributed to shareholders.','SHAREHOLDERS','definition'],
+  ['DISCOUNT','A price reduction allowed on a sale or early payment of an invoice.','SALES & PURCHASES','definition']
  ],
  [
-  ['RECONCILIATION','The process of comparing two records and explaining differences.','CONTROL PROCEDURES','definition'],
-  ['CONTINGENT LIABILITY','A possible obligation dependent on uncertain future events.','FINANCIAL REPORTING','definition'],
-  ['IMPAIRMENT LOSS','The amount by which an asset’s carrying value exceeds its recoverable amount.','ASSET VALUATION','definition']
+  ['DEPRECIATION','The gradual drop in a fixed asset’s value over its useful life.','FIXED ASSETS','definition'],
+  ['ACCRUALS','Expenses incurred but not yet paid, or income earned not yet received.','ADJUSTMENTS','definition'],
+  ['LIQUIDITY','How quickly a business can convert its assets into ready cash.','FINANCIAL HEALTH','definition'],
+  ['GROSS PROFIT','Sales revenue minus the direct cost of goods sold.','PROFITABILITY','definition']
  ],
  [
-  ['CONSOLIDATED FINANCIAL STATEMENTS','Statements presenting a parent and its subsidiaries as one economic entity.','GROUP ACCOUNTING','category'],
-  ['CASH GENERATING UNIT','The smallest identifiable group of assets generating largely independent cash inflows.','IMPAIRMENT','category'],
-  ['EFFECTIVE INTEREST METHOD','A method used to calculate amortised cost and allocate interest over time.','FINANCIAL INSTRUMENTS','category']
+  ['BREAK EVEN','The exact sales point where total revenue equals total costs (zero profit or loss).','COST & VOLUME','definition'],
+  ['TRIAL BALANCE','A summary list of all ledger balances checked to verify debits equal credits.','BOOKKEEPING','definition'],
+  ['WORKING CAPITAL','Current assets minus current liabilities used to run daily operations.','CASH MANAGEMENT','definition'],
+  ['NET PROFIT','The final bottom-line earnings left after deducting all expenses and tax.','PROFITABILITY','definition']
  ]
 ];
 
 let level=1,score=0,streak=0,bestStreak=0,wrong=0,maxWrong=6,answer='',used=new Set(),hintCount=0,locked=false,starting=false,playing=false,paused=false,nextTimer=0;
 
-function difficulty(l){return ['Easy','Moderate','Challenging','Hard','Expert'][Math.min(4,l-1)]}
-function maxAttempts(l){return l<=2?6:l===3?5:4}
+function difficulty(l){return ['Medium','Medium','Medium','Medium+','Medium+'][Math.min(4,l-1)]}
+function maxAttempts(l){return l<=2?6:5}
 function currentData(l){
  const options = levelQuestions[l-1];
  return options[Math.floor(Math.random()*options.length)];
@@ -940,11 +1028,14 @@ function finish(correct){
  if(correct){
   const bonus=wrong===0?50:0;
   score+=100+bonus;streak++;if(streak>bestStreak)bestStreak=streak;
-  box.classList.add('saved-state');
-  $('statusStamp').textContent='🎉 SAVED!';
   revealHangman(true);
+  // Trigger clean restart of rope-cut + escape animation
+  box.classList.remove('saved-state');
+  void box.offsetWidth;
+  box.classList.add('saved-state');
+  $('statusStamp').textContent='✂️ ROPE CUT — ESCAPED!';
   audio.sfx('good');
-  setFeedback('Correct! '+answer+' — +'+(100+bonus)+' points'+(bonus?' (no-mistake bonus!)':''),'good');
+  setFeedback('✂️ Rope cut — he escaped! '+answer+' — +'+(100+bonus)+' points'+(bonus?' (no-mistake bonus!)':''),'good');
  }else{
   streak=0;
   // Reveal full hanged stickman and trigger dramatic pendulum hanging animation!
@@ -956,7 +1047,7 @@ function finish(correct){
   setFeedback('Out of attempts — fully hanged! The answer was: '+answer,'bad');
  }
  updateHud();
- scheduleNext(correct ? 1600 : 2700);
+ scheduleNext(correct ? 2350 : 2700);
 }
 function scheduleNext(ms){
  clearTimeout(nextTimer);

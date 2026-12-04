@@ -8,9 +8,12 @@
   let avatars = ['🦊', '🚀', '🦁', '🐼', '⚡', '👾', '🦄', '🐯', '🐙', '🦅', '🐸', '🤖'];
   let selectedAvatar = avatars[0];
   let activeView = 'hub';
+  let activeAdminTab = 'games';
   let leaderboardData = null;
   let activeBoardFilter = 'overall';
   let adminData = null;
+  let answerKeyData = null;
+  let activeAkFilter = 'all';
   let boardPollTimer = null;
 
   function esc(str) {
@@ -34,16 +37,16 @@
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399', '#38bdf8'];
-    const pieces = Array.from({ length: 85 }, () => ({
+    const colors = ['#f59e0b', '#14b8a6', '#6366f1', '#10b981', '#f43f5e'];
+    const pieces = Array.from({ length: 75 }, () => ({
       x: Math.random() * canvas.width,
-      y: -20 - Math.random() * 140,
-      w: 7 + Math.random() * 7,
-      h: 5 + Math.random() * 5,
-      vx: (Math.random() - 0.5) * 5,
-      vy: 3 + Math.random() * 5,
+      y: -20 - Math.random() * 120,
+      w: 7 + Math.random() * 6,
+      h: 5 + Math.random() * 4,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 3 + Math.random() * 4.5,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.25,
+      vrot: (Math.random() - 0.5) * 0.22,
       color: colors[Math.floor(Math.random() * colors.length)]
     }));
     let frames = 0;
@@ -61,19 +64,19 @@
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       });
-      if (++frames < 110) requestAnimationFrame(step);
+      if (++frames < 105) requestAnimationFrame(step);
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     requestAnimationFrame(step);
   }
 
   function getTitleBadge(score, isAdmin) {
-    if (isAdmin) return '👑 Arcade Host & Admin';
-    if (score >= 4500) return '🔥 Finance Legend';
-    if (score >= 2800) return '💎 Balance Boss';
-    if (score >= 1400) return '⚡ Cash Captain';
-    if (score >= 400) return '📈 Ledger Explorer';
-    return '⭐ Coin Rookie';
+    if (isAdmin) return 'Instructor & Admin';
+    if (score >= 8000) return 'Finance Legend';
+    if (score >= 5000) return 'Balance Boss';
+    if (score >= 2500) return 'Cash Captain';
+    if (score >= 800) return 'Ledger Explorer';
+    return 'Coin Rookie';
   }
 
   // Modal Helper
@@ -151,7 +154,7 @@
     $('authError').classList.add('hidden');
     const btn = $('loginSubmit');
     btn.disabled = true;
-    btn.textContent = 'Logging in...';
+    btn.textContent = 'Signing in...';
     try {
       const res = await API.post('/api/auth/login', {
         email: $('loginEmail').value.trim(),
@@ -164,7 +167,7 @@
       showAuthError(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '🚀 Enter FinPlay Arcade';
+      btn.textContent = 'Enter FinPlay Arcade';
     }
   });
 
@@ -184,38 +187,38 @@
       currentUser = res.user;
       enterPortal();
       launchConfetti();
-      showToast(`Welcome to FinPlay Arcade, ${currentUser.fullName}! 🎉`);
+      showToast(`Welcome to FinPlay Arcade, ${currentUser.fullName}!`);
     } catch (err) {
       showAuthError(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '✨ Create Account & Start Playing';
+      btn.textContent = 'Create Account & Start';
     }
   });
 
   $('logoutBtn').onclick = async () => {
     await API.post('/api/auth/logout', {}).catch(() => {});
     currentUser = null;
+    answerKeyData = null;
     clearInterval(boardPollTimer);
     $('appShell').classList.add('hidden');
     $('authView').classList.remove('hidden');
     $('loginPassword').value = '';
     setAuthMode('login');
-    showToast('Logged out successfully.');
+    showToast('Logged out.');
   };
 
-  // Avatar switcher for logged-in user
   $('userPill').onclick = () => {
     if (!currentUser || currentUser.role === 'admin') return;
-    const grid = `<div class="avatar-picker" id="modalAvatarPicker" style="margin:14px 0 18px;">${avatars
+    const grid = `<div class="avatar-picker" id="modalAvatarPicker" style="margin:12px 0 18px;">${avatars
       .map(
         av =>
           `<button type="button" class="avatar-opt ${av === currentUser.avatar ? 'selected' : ''}" data-av="${av}">${av}</button>`
       )
       .join('')}</div>`;
     openModal({
-      title: 'Switch Your Arcade Avatar',
-      message: 'Pick your favorite mascot for the Toppers Podium!',
+      title: 'Choose Your Avatar',
+      message: 'Pick your avatar for the class scorecard.',
       extraHtml: grid,
       actions: [{ label: 'Close', className: 'btn btn-ghost' }]
     });
@@ -226,7 +229,7 @@
           currentUser = res.user;
           updateNavUser();
           closeModal();
-          showToast('Avatar updated!');
+          showToast('Avatar updated.');
           if (activeView === 'hub') loadHub();
           if (activeView === 'scorecard') loadLeaderboard();
         } catch (err) {
@@ -241,7 +244,7 @@
     $('navName').textContent = currentUser.fullName;
     $('navRole').textContent = currentUser.role === 'admin' ? 'Admin' : currentUser.email;
     $('bannerAvatar').textContent = currentUser.avatar;
-    $('bannerGreeting').textContent = `Hey ${currentUser.fullName.split(' ')[0]}! Ready to play?`;
+    $('bannerGreeting').textContent = `Welcome, ${currentUser.fullName.split(' ')[0]}`;
     if (currentUser.role === 'admin') {
       $('navAdminTab').classList.remove('hidden');
     } else {
@@ -271,6 +274,7 @@
       }, 20000);
     } else if (view === 'admin') {
       loadAdmin();
+      if (activeAdminTab === 'answerkey') loadAnswerKey();
     }
   }
 
@@ -295,62 +299,58 @@
       $('kpiGames').textContent = `${s.gamesCompleted} / ${data.games.length}`;
       $('bannerBadge').textContent = getTitleBadge(s.totalScore, isAdmin);
       $('hubSubtitle').textContent = isAdmin
-        ? `Admin preview mode active — you can test all ${data.games.length} games freely without affecting the student leaderboard.`
-        : `Each game gives you ${data.defaultMaxAttempts} tries initially. Your best score counts toward the Champions Podium!`;
+        ? `Admin preview mode — test all ${data.games.length} games freely (hidden games are marked below).`
+        : data.defaultMaxAttempts === 1
+        ? 'You have 1 scored attempt per game. Try the built-in interactive demo first, then make your run count!'
+        : `Each game gives you ${data.defaultMaxAttempts} attempts. Your best score counts toward the class Scorecard.`;
 
       const grid = $('gamesGrid');
       grid.innerHTML = '';
 
-      data.games.forEach(g => {
-        const adminLocked = Boolean(g.isLocked);
-        const lockedByAdmin = !isAdmin && adminLocked;
+      if (!data.games.length) {
+        grid.innerHTML = `
+          <div class="card-panel empty-state" style="grid-column:1/-1;margin:0;">
+            <div style="font-size:34px;margin-bottom:8px;">⏳</div>
+            <strong>No games are currently open.</strong><br>
+            Your instructor will unlock games as each session starts — click Refresh shortly.
+          </div>`;
+        return;
+      }
+
+      data.games.forEach((g, idx) => {
+        const adminHidden = isAdmin && Boolean(g.isLocked);
         const outOfTries = !isAdmin && g.attemptsLeft <= 0;
-        const triesClass = isAdmin
-          ? 'tries-ok'
-          : g.attemptsLeft === 0
-          ? 'tries-out'
-          : g.attemptsLeft === 1
-          ? 'tries-low'
-          : 'tries-ok';
-        const triesText = isAdmin
-          ? (adminLocked ? '🔒 Locked (Preview)' : 'Unlimited')
-          : `${g.attemptsLeft} / ${g.maxAttempts} left`;
+        const numLabel = String(idx + 1).padStart(2, '0');
+
+        const statusPill = isAdmin
+          ? adminHidden
+            ? '<span class="status-pill locked">Hidden from Students</span>'
+            : '<span class="status-pill ready">Visible · Preview</span>'
+          : outOfTries
+          ? '<span class="status-pill done">Completed ✓</span>'
+          : `<span class="status-pill ready">${g.attemptsLeft} ${g.attemptsLeft === 1 ? 'try' : 'tries'} left</span>`;
+
+        const actionBtn = outOfTries
+          ? `<button class="btn btn-ghost play-btn" disabled>Attempt Completed</button>`
+          : `<a class="btn btn-primary play-btn" href="${g.url}">▶ Play ${esc(g.title)}${adminHidden ? ' (Preview)' : ''}</a>`;
 
         const card = document.createElement('article');
-        card.className = 'game-card' + (lockedByAdmin ? ' is-locked' : '');
-        card.style.setProperty('--card-accent', g.accent);
-        card.style.setProperty('--card-accent2', g.accent2);
-
-        const playActionHtml = lockedByAdmin
-          ? `<button class="btn btn-ghost play-btn" disabled>🔒 Locked by Admin — Coming Soon</button>`
-          : outOfTries
-          ? `<button class="btn btn-ghost play-btn" disabled>🔒 0 Tries Left — Ask Admin to Reset</button>`
-          : `<a class="btn btn-primary play-btn" href="${g.url}">▶ Play ${esc(g.shortTitle)}${isAdmin && adminLocked ? ' (Locked)' : ''}</a>`;
-
+        card.className = 'game-card';
         card.innerHTML = `
           <div>
-            <div class="game-top">
+            <div class="game-card-top">
               <div class="game-icon">${g.icon}</div>
-              <span class="game-cat">${adminLocked ? '🔒 Locked' : esc(g.category)}</span>
+              <span class="game-cat ${adminHidden ? 'is-hidden' : ''}">${numLabel} · ${adminHidden ? 'Hidden' : esc(g.category)}</span>
             </div>
             <h3 class="game-title">${esc(g.title)}</h3>
             <p class="game-desc">${esc(g.description)}</p>
-            <div class="game-rules">${esc(g.rules)}</div>
           </div>
-          <div>
-            <div class="game-metrics">
-              <div class="metric-box">
-                <small>Best Score</small>
-                <b style="color:var(--gold)">${g.bestScore.toLocaleString()}</b>
-              </div>
-              <div class="metric-box">
-                <small>Attempts Left</small>
-                <b class="${triesClass}">${triesText}</b>
-              </div>
+          <div class="game-footer">
+            <div class="game-meta-row">
+              <span class="meta-score">Best: <b>${g.bestScore.toLocaleString()}</b></span>
+              ${statusPill}
             </div>
-            <div style="margin-top:12px;">
-              ${playActionHtml}
-            </div>
+            ${actionBtn}
           </div>
         `;
         grid.appendChild(card);
@@ -363,13 +363,19 @@
 
   $('refreshHubBtn').onclick = () => {
     loadHub();
-    showToast('Arcade hub refreshed!');
+    showToast('Games refreshed.');
   };
 
   // === SCORECARD VIEW ===
   async function loadLeaderboard(silent = false) {
     try {
       leaderboardData = await API.get('/api/leaderboard');
+      if (
+        activeBoardFilter !== 'overall' &&
+        !leaderboardData.games.some(g => g.slug === activeBoardFilter)
+      ) {
+        activeBoardFilter = 'overall';
+      }
       renderBoardFilters();
       renderScorecard();
     } catch (err) {
@@ -381,8 +387,8 @@
     const wrap = $('boardFilters');
     wrap.innerHTML = '';
     const items = [
-      { key: 'overall', label: '🏆 Overall Toppers' },
-      ...leaderboardData.games.map(g => ({ key: g.slug, label: `${g.icon} ${g.shortTitle}` }))
+      { key: 'overall', label: '🏆 Overall' },
+      ...leaderboardData.games.map(g => ({ key: g.slug, label: `${g.icon} ${g.title}` }))
     ];
     items.forEach(item => {
       const btn = document.createElement('button');
@@ -401,13 +407,11 @@
     const wrap = $('podiumWrap');
     if (!topThree.length) {
       wrap.innerHTML = `<div class="card-panel empty-state" style="grid-column:1/-1;margin:0;">
-        <div style="font-size:40px;margin-bottom:8px;">🏆</div>
-        <b>No scores on the board yet!</b><br>Play any finance game to claim the #1 Champion spot.
+        <strong>No scores recorded yet.</strong><br>Complete any game to claim the #1 spot on the podium.
       </div>`;
       return;
     }
 
-    // Visual order: #2 left, #1 center, #3 right
     const order = [topThree[1], topThree[0], topThree[2]].filter(Boolean);
     const medals = { 1: '👑', 2: '🥈', 3: '🥉' };
 
@@ -415,8 +419,8 @@
       .map(entry => {
         const scoreVal = isOverall ? entry.totalScore : entry.bestScore;
         const subText = isOverall
-          ? `${entry.gamesPlayed} / ${leaderboardData.games.length} games played`
-          : `${entry.attemptsUsed} / ${entry.maxAttempts} tries used`;
+          ? `${entry.gamesPlayed} games completed`
+          : `${entry.attemptsUsed} / ${entry.maxAttempts} attempt${entry.maxAttempts === 1 ? '' : 's'}`;
         return `
           <div class="podium-card rank-${entry.rank}">
             <div class="podium-medal">${medals[entry.rank] || '#' + entry.rank}</div>
@@ -441,12 +445,12 @@
       const topPlayed = list.filter(s => s.totalScore > 0 || s.gamesPlayed > 0).slice(0, 3);
       renderPodium(topPlayed, true);
 
-      $('boardTableTitle').textContent = `Overall Champions (${list.length} students · ${leaderboardData.stats.totalPlays} total plays)`;
+      $('boardTableTitle').textContent = `Overall Standings (${list.length} students · ${leaderboardData.stats.totalPlays} plays)`;
       $('boardHead').innerHTML = `
         <tr>
           <th>Rank</th>
           <th>Student</th>
-          <th>Total Best</th>
+          <th>Total</th>
           ${leaderboardData.games.map(g => `<th>${g.icon} ${esc(g.shortTitle)}</th>`).join('')}
         </tr>
       `;
@@ -485,14 +489,14 @@
         <tr>
           <th>Rank</th>
           <th>Student</th>
-          <th>Best Score</th>
-          <th>Attempts Used</th>
+          <th>Score</th>
+          <th>Attempts</th>
         </tr>
       `;
 
       const filtered = list.filter(s => !q || s.fullName.toLowerCase().includes(q));
       if (!filtered.length) {
-        $('boardBody').innerHTML = `<tr><td colspan="4" class="empty-state">Nobody has played ${esc(gameInfo.title)} yet. Be the first!</td></tr>`;
+        $('boardBody').innerHTML = `<tr><td colspan="4" class="empty-state">No scores recorded for ${esc(gameInfo.title)} yet.</td></tr>`;
         return;
       }
 
@@ -520,8 +524,24 @@
   $('boardSearch').addEventListener('input', renderScorecard);
   $('refreshBoardBtn').onclick = () => {
     loadLeaderboard();
-    showToast('Scorecard refreshed!');
+    showToast('Scorecard refreshed.');
   };
+
+  // === ADMIN SUB-TABS ===
+  function switchAdminTab(tab) {
+    activeAdminTab = tab;
+    document.querySelectorAll('.admin-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.admintab === tab);
+    });
+    $('adminPanelGames').classList.toggle('hidden', tab !== 'games');
+    $('adminPanelStudents').classList.toggle('hidden', tab !== 'students');
+    $('adminPanelAnswerKey').classList.toggle('hidden', tab !== 'answerkey');
+    if (tab === 'answerkey') loadAnswerKey();
+  }
+
+  document.querySelectorAll('.admin-subtab').forEach(btn => {
+    btn.onclick = () => switchAdminTab(btn.dataset.admintab);
+  });
 
   // === ADMIN PANEL ===
   async function loadAdmin() {
@@ -533,40 +553,65 @@
       $('admAvg').textContent = adminData.stats.averageScore.toLocaleString();
       $('maxAttemptsInput').value = adminData.defaultMaxAttempts;
 
-      // Populate global reset select once
       const sel = $('resetAllGameSelect');
       const currentVal = sel.value || 'all';
       sel.innerHTML =
         `<option value="all">All ${adminData.games.length} Games</option>` +
         adminData.games
-          .map(g => `<option value="${g.slug}">${g.icon} ${esc(g.title)}</option>`)
+          .map(g => `<option value="${g.slug}">${g.order}. ${g.icon} ${esc(g.title)}</option>`)
           .join('');
       sel.value = currentVal;
 
-      renderAdminLockGrid();
+      renderAdminGamesList();
       renderAdminStudents();
     } catch (err) {
       showToast(err.message, 'error');
     }
   }
 
-  function renderAdminLockGrid() {
+  function renderAdminGamesList() {
     if (!adminData) return;
-    const grid = $('adminLockGrid');
-    grid.innerHTML = '';
+    const wrap = $('adminGamesList');
+    wrap.innerHTML = '';
+
     adminData.games.forEach(g => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'lock-toggle-btn' + (g.isLocked ? ' locked' : '');
-      btn.innerHTML = `
-        <span>${g.icon} ${esc(g.shortTitle)}</span>
-        <span class="lock-pill">${g.isLocked ? '🔒 Locked' : '🔓 Open'}</span>
+      const card = document.createElement('div');
+      card.className = 'admin-game-card' + (g.isLocked ? ' locked' : '');
+      card.innerHTML = `
+        <div>
+          <div class="admin-game-head">
+            <div class="admin-game-title">
+              <span class="order-num">${g.order}</span>
+              <span>${g.icon} ${esc(g.title)}</span>
+            </div>
+            <span class="status-pill ${g.isLocked ? 'locked' : 'ready'}">
+              ${g.isLocked ? 'Hidden (Locked)' : 'Visible'}
+            </span>
+          </div>
+          <p class="admin-concept" style="margin-top:10px;">
+            <strong style="color:var(--text);">Concept:</strong> ${esc(g.concept || g.description)}
+          </p>
+        </div>
+        <div class="admin-game-actions">
+          <div class="inline-form" style="gap:6px;">
+            <a class="btn btn-ghost btn-sm" href="${g.url}">▶ Preview</a>
+            <button type="button" class="btn btn-ghost btn-sm view-ak-btn" data-slug="${g.slug}">📚 Answer Key</button>
+          </div>
+          <button type="button" class="btn ${g.isLocked ? 'btn-primary' : 'btn-coral'} btn-sm toggle-lock-btn" data-slug="${g.slug}" data-locked="${g.isLocked ? '1' : '0'}">
+            ${g.isLocked ? '🔓 Show to Students' : '🔒 Hide from Students'}
+          </button>
+        </div>
       `;
+      wrap.appendChild(card);
+    });
+
+    wrap.querySelectorAll('.toggle-lock-btn').forEach(btn => {
       btn.onclick = async () => {
+        const currentlyLocked = btn.dataset.locked === '1';
         try {
           const res = await API.post('/api/admin/toggle-lock', {
-            gameSlug: g.slug,
-            locked: !g.isLocked
+            gameSlug: btn.dataset.slug,
+            locked: !currentlyLocked
           });
           showToast(res.message);
           loadAdmin();
@@ -574,7 +619,17 @@
           showToast(err.message, 'error');
         }
       };
-      grid.appendChild(btn);
+    });
+
+    wrap.querySelectorAll('.view-ak-btn').forEach(btn => {
+      btn.onclick = () => {
+        activeAkFilter = btn.dataset.slug;
+        switchAdminTab('answerkey');
+        if (answerKeyData) {
+          renderAkFilters();
+          renderAnswerKey();
+        }
+      };
     });
   }
 
@@ -607,7 +662,7 @@
 
     const tbody = $('adminStudentsBody');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No students registered yet. Share the FinPlay Arcade link so students can sign up!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No students registered yet.</td></tr>`;
       return;
     }
 
@@ -619,9 +674,9 @@
           const gp = st.games[g.slug];
           const exhausted = gp.attemptsLeft <= 0;
           return `<button type="button" class="admin-game-chip ${exhausted ? 'exhausted' : ''}"
-            data-uid="${st.id}" data-uname="${esc(st.fullName)}" data-slug="${g.slug}" data-gtitle="${esc(g.title)}"
+            data-uid="${st.id}" data-uname="${esc(st.fullName)}" data-slug="${g.slug}"
             title="Click to reset ${esc(g.title)} for ${esc(st.fullName)}">
-            ${g.icon} ${gp.bestScore} · <span>${gp.attemptsUsed}/${gp.maxAttempts}</span> ↻
+            ${g.icon} ${esc(g.shortTitle)}: <b>${gp.bestScore}</b> (${gp.attemptsUsed}/${gp.maxAttempts})
           </button>`;
         })
         .join('');
@@ -639,16 +694,15 @@
         <td><span class="score-strong">${st.totalScore.toLocaleString()}</span></td>
         <td><div class="game-chips-cell">${chipsHtml}</div></td>
         <td>
-          <div class="inline-form">
-            <button type="button" class="btn btn-primary btn-sm reset-student-all" data-uid="${st.id}" data-uname="${esc(st.fullName)}">Reset All ${adminData.games.length}</button>
-            <button type="button" class="btn btn-ghost btn-sm delete-student" data-uid="${st.id}" data-uname="${esc(st.fullName)}" title="Delete student">✕</button>
+          <div class="inline-form" style="gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm reset-student-all" data-uid="${st.id}">Reset All</button>
+            <button type="button" class="btn btn-ghost btn-sm delete-student" data-uid="${st.id}" data-uname="${esc(st.fullName)}" title="Remove student">✕</button>
           </div>
         </td>
       `;
       tbody.appendChild(tr);
     });
 
-    // Attach chip handlers (reset 1 game for 1 student)
     tbody.querySelectorAll('.admin-game-chip').forEach(btn => {
       btn.onclick = async () => {
         const clearScores = $('singleClearScores').checked;
@@ -666,7 +720,6 @@
       };
     });
 
-    // Reset all 5 games for 1 student
     tbody.querySelectorAll('.reset-student-all').forEach(btn => {
       btn.onclick = async () => {
         const clearScores = $('singleClearScores').checked;
@@ -684,16 +737,15 @@
       };
     });
 
-    // Delete student
     tbody.querySelectorAll('.delete-student').forEach(btn => {
       btn.onclick = () => {
         openModal({
           title: `Remove ${btn.dataset.uname}?`,
-          message: 'This will permanently delete this student account and their scores.',
+          message: 'This will permanently delete this student account and all saved scores.',
           actions: [
             { label: 'Cancel', className: 'btn btn-ghost' },
             {
-              label: 'Yes, Remove',
+              label: 'Remove',
               className: 'btn btn-coral',
               onClick: async () => {
                 try {
@@ -714,7 +766,7 @@
   $('adminSearch').addEventListener('input', renderAdminStudents);
   $('refreshAdminBtn').onclick = () => {
     loadAdmin();
-    showToast('Admin dashboard refreshed!');
+    showToast('Admin dashboard refreshed.');
   };
 
   $('resetAllBtn').onclick = () => {
@@ -722,25 +774,22 @@
     const clearScores = $('resetAllClearScores').checked;
     const label =
       gameSlug === 'all'
-        ? `ALL ${adminData ? adminData.games.length : 6} games`
+        ? `ALL ${adminData ? adminData.games.length : 11} games`
         : $('resetAllGameSelect').selectedOptions[0].textContent;
 
     openModal({
       title: 'Reset Attempts for ALL Students?',
-      message: `This will reset attempts to 0 for every student on ${label}${
-        clearScores ? ' AND wipe their saved scores' : ' (keeping their best scores intact)'
+      message: `This resets attempts to 0 for every student on ${label}${
+        clearScores ? ' and wipes their saved scores' : ' (keeping their best scores)'
       }.`,
       actions: [
         { label: 'Cancel', className: 'btn btn-ghost' },
         {
-          label: 'Confirm Reset All',
+          label: 'Confirm Reset',
           className: 'btn btn-coral',
           onClick: async () => {
             try {
-              const res = await API.post('/api/admin/reset-all', {
-                gameSlug,
-                clearScores
-              });
+              const res = await API.post('/api/admin/reset-all', { gameSlug, clearScores });
               showToast(res.message);
               loadAdmin();
             } catch (err) {
@@ -765,6 +814,121 @@
       showToast(err.message, 'error');
     }
   };
+
+  // === ADMIN ANSWER KEY ===
+  async function loadAnswerKey() {
+    if (answerKeyData) {
+      renderAkFilters();
+      renderAnswerKey();
+      return;
+    }
+    try {
+      const res = await API.get('/api/admin/answer-key');
+      answerKeyData = res.games || [];
+      renderAkFilters();
+      renderAnswerKey();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function renderAkFilters() {
+    if (!answerKeyData) return;
+    const wrap = $('akFilters');
+    wrap.innerHTML = '';
+    const items = [
+      { key: 'all', label: `All ${answerKeyData.length} Games` },
+      ...answerKeyData.map(g => ({ key: g.slug, label: `${g.order}. ${g.icon} ${g.title}` }))
+    ];
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill' + (activeAkFilter === item.key ? ' active' : '');
+      btn.textContent = item.label;
+      btn.onclick = () => {
+        activeAkFilter = item.key;
+        renderAkFilters();
+        renderAnswerKey();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderAnswerKey() {
+    if (!answerKeyData) return;
+    const q = $('akSearch').value.trim().toLowerCase();
+    const wrap = $('akContent');
+
+    const games =
+      activeAkFilter === 'all'
+        ? answerKeyData
+        : answerKeyData.filter(g => g.slug === activeAkFilter);
+
+    const blocks = [];
+    for (const g of games) {
+      const matchedSections = [];
+      for (const sec of g.sections) {
+        const rows = sec.rows.filter(r => !q || r.some(cell => String(cell).toLowerCase().includes(q)));
+        if (rows.length) matchedSections.push({ ...sec, rows });
+      }
+      if (!matchedSections.length) continue;
+
+      const sectionsHtml = matchedSections
+        .map(sec => {
+          const ansColIdx = sec.columns.findIndex(c =>
+            /answer|correct|word|collect|chute|lane|target|quadrant|hoop|impact|category/i.test(c)
+          );
+          return `
+            <div class="ak-section-title">${esc(sec.heading)}</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px;">#</th>
+                    ${sec.columns.map(c => `<th>${esc(c)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sec.rows
+                    .map(
+                      (row, i) => `
+                    <tr>
+                      <td style="color:var(--muted);">${i + 1}</td>
+                      ${row
+                        .map((cell, ci) =>
+                          ci === ansColIdx
+                            ? `<td><span class="ak-answer-pill">${esc(cell)}</span></td>`
+                            : `<td>${esc(cell)}</td>`
+                        )
+                        .join('')}
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        })
+        .join('');
+
+      blocks.push(`
+        <div class="ak-game-block">
+          <div class="ak-game-head">
+            <h3>${g.order}. ${g.icon} ${esc(g.title)}</h3>
+          </div>
+          <p class="ak-summary">${esc(g.summary)}</p>
+          ${sectionsHtml}
+        </div>
+      `);
+    }
+
+    wrap.innerHTML = blocks.length
+      ? blocks.join('')
+      : `<div class="empty-state">No answer key items match "${esc(q)}".</div>`;
+  }
+
+  $('akSearch').addEventListener('input', renderAnswerKey);
+  $('printAkBtn').onclick = () => window.print();
 
   function enterPortal() {
     $('authView').classList.add('hidden');

@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { query } = require('../db');
+const { query, getLockedGames } = require('../db');
 const { requireAuth } = require('../auth');
 const { GAMES, GAME_SLUGS } = require('../games-config');
 
@@ -9,7 +9,9 @@ const router = express.Router();
 
 router.get('/', requireAuth, async (req, res, next) => {
   try {
-    const [studentsRes, progressRes, sessionsRes] = await Promise.all([
+    const isAdmin = req.user.role === 'admin';
+    const [lockedList, studentsRes, progressRes, sessionsRes] = await Promise.all([
+      getLockedGames(),
       query(
         `SELECT id, full_name, avatar, created_at
          FROM users
@@ -136,10 +138,13 @@ router.get('/', requireAuth, async (req, res, next) => {
     const highestTotalScore = rankedOverall[0]?.totalScore || 0;
     const totalPlays = Number(sessionsRes.rows[0]?.total_plays || 0);
 
+    const lockedSet = new Set(lockedList);
+    const visibleGames = isAdmin ? GAMES : GAMES.filter(g => !lockedSet.has(g.slug));
+
     res.json({
       overall: rankedOverall,
       byGame,
-      games: GAMES.map(g => ({
+      games: visibleGames.map(g => ({
         slug: g.slug,
         title: g.title,
         shortTitle: g.shortTitle,

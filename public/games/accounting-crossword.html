@@ -1,165 +1,259 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Accounting Crossword | FinPlay Arcade</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Accounting Crossword | Sunday Editorial Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{
   margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
-  color:#f3f7ff;font-family:'Outfit',system-ui,Segoe UI,Arial,sans-serif;
-  background:#090e24;display:flex;flex-direction:column;
+  color:#1a1d24;font-family:'Inter',system-ui,Segoe UI,Arial,sans-serif;
+  background:#f5efe4;display:flex;flex-direction:column;
 }
 .app{
   flex:1;min-height:0;width:100%;
   display:flex;flex-direction:column;
-  padding:8px 14px 10px;gap:8px;overflow:hidden;
-  background:radial-gradient(circle at 14% 12%,rgba(167,139,250,.22),transparent 38%),
-             radial-gradient(circle at 88% 18%,rgba(34,229,210,.18),transparent 38%),
-             linear-gradient(160deg,#090e24 0%,#141d46 58%,#0b112c 100%);
+  padding:6px 12px 8px;gap:6px;overflow:hidden;
+  background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.72),transparent 50%),
+             linear-gradient(180deg,#faf6ee 0%,#f2eadc 100%);
 }
+/* Classic Newspaper Masthead HUD */
 .hudbar{
   flex-shrink:0;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:linear-gradient(135deg,rgba(25,37,84,.94),rgba(16,24,58,.94));
-  border:1px solid rgba(167,139,250,.36);border-radius:16px;padding:7px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:#ffffff;border:2px solid #1a1d24;border-radius:12px;padding:5px 12px;
+  box-shadow:0 3px 0 #1a1d24;
 }
-.logo{font-family:'Fredoka','Outfit',sans-serif;font-weight:700;font-size:21px;letter-spacing:.3px;white-space:nowrap}
-.logo b{color:#a78bfa}
-.hud-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.stat{background:rgba(9,14,36,.68);border:1px solid rgba(139,172,255,.26);border-radius:11px;padding:4px 10px;min-width:66px;text-align:center;line-height:1.15}
-.stat small{display:block;color:#a6b7db;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
-.stat strong{font-family:'Fredoka','Outfit',sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
-#score{color:#ffd147}
-#time{color:#22e5d2}
-#solved{color:#34d399}
-.hud-controls{display:flex;gap:6px;align-items:center}
+.logo{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:20px;letter-spacing:.2px;white-space:nowrap;color:#111827}
+.logo b{color:#1e40af;font-style:italic}
+.hud-stats{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.stat{background:#f8f4ea;border:1.5px solid #cbd5e1;border-radius:9px;padding:3px 9px;min-width:64px;text-align:center;line-height:1.12}
+.stat small{display:block;color:#475569;font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.stat strong{font-family:'Playfair Display',Georgia,serif;font-size:17px;font-variant-numeric:tabular-nums;color:#0f172a;transition:color .18s}
+#score{color:#b45309}
+#score.neg{color:#e11d48}
+#solved{color:#047857}
+#accuracy{color:#1e40af}
+
+/* Prominent High-Contrast Newspaper Countdown Clock */
+.timer-stat{
+  background:#1a1d24;color:#fff;border:2px solid #1a1d24;border-radius:10px;padding:3px 12px;min-width:92px;text-align:center;line-height:1.08;
+  transition:background .2s,border-color .2s;
+}
+.timer-stat small{display:block;color:#cbd5e1;font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+.timer-stat strong{font-family:'Inter',sans-serif;font-size:19px;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums}
+.timer-stat.warn{background:#78350f;border-color:#d97706}
+.timer-stat.urgent{background:#991b1b;border-color:#ef4444;animation:tPulse .55s infinite alternate}
+.timer-stat.demo-mode{background:#1e3a8a;border-color:#1e40af}
+@keyframes tPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+
+.hud-controls{display:flex;gap:5px;align-items:center}
 .icon-btn{
-  border:1px solid rgba(139,172,255,.28);border-radius:10px;padding:7px 10px;
-  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:12px;cursor:pointer;
+  border:1.5px solid #1a1d24;border-radius:8px;padding:6px 9px;
+  background:#faf6ee;color:#1a1d24;font:inherit;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  transition:background .14s,color .14s;
 }
-.icon-btn:hover{background:rgba(167,139,250,.22);border-color:#a78bfa}
-.timerbar{flex-shrink:0;height:6px;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden}
-.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#a78bfa,#22e5d2,#ffd147);transition:width .2s}
+.icon-btn:hover{background:#1a1d24;color:#fff}
+.icon-btn.demo-pill{background:#eff6ff;border-color:#1e40af;color:#1e40af}
+.icon-btn.demo-pill:hover{background:#1e40af;color:#fff}
+
+.timerbar{flex-shrink:0;height:8px;border-radius:99px;background:#e2d9c8;overflow:hidden;border:1.5px solid #1a1d24}
+.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#1e40af,#059669);transition:width .2s}
 
 .layout{
   flex:1;min-height:0;
-  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.95fr);gap:12px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.16fr) minmax(320px,.98fr);gap:10px;overflow:hidden;
 }
 .panel{
-  background:linear-gradient(155deg,rgba(26,39,88,.9),rgba(17,24,58,.9));
-  border:1px solid rgba(139,172,255,.26);border-radius:18px;padding:12px 16px;
-  min-width:0;min-height:0;display:flex;flex-direction:column;
-  box-shadow:0 12px 32px rgba(0,0,0,.32);overflow:hidden;
+  background:#ffffff;border:2px solid #1a1d24;border-radius:14px;padding:9px 13px;
+  min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;
+  box-shadow:0 4px 0 rgba(26,29,36,.15);overflow:hidden;
 }
-.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-shrink:0}
-.eyebrow{font-size:10px;color:#a6b7db;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}
-.chip{font-size:10px;font-weight:800;padding:4px 10px;border:1px solid rgba(167,139,250,.4);border-radius:30px;background:rgba(167,139,250,.14);color:#ddd6fe}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-shrink:0;border-bottom:1.5px solid #e2e8f0;padding-bottom:5px}
+.eyebrow{font-size:10.5px;color:#475569;text-transform:uppercase;letter-spacing:1.2px;font-weight:800}
+.chip{font-size:10.5px;font-weight:800;padding:2px 9px;border:1.5px solid #1e40af;border-radius:99px;background:#eff6ff;color:#1e40af;white-space:nowrap}
 
-/* Centered responsive grid stage */
-.gridwrap{
-  flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:4px;
+/* Guided Demo Banner & Celebration Bar */
+.demo-hud{
+  display:none;flex-shrink:0;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(90deg,#1e3a8a,#1e40af);color:#fff;
+  border:2px solid #1a1d24;border-radius:11px;padding:7px 11px;margin-bottom:6px;
+  box-shadow:0 3px 0 #1a1d24;
 }
+.demo-hud.show{display:flex}
+.demo-card{min-width:0}
+.demo-card small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fde047;margin-bottom:1px}
+.demo-card p{margin:0;font-size:12.5px;font-weight:600;line-height:1.32;color:#f8fafc}
+.demo-skip{
+  flex-shrink:0;border:1.5px solid #fde047;background:#1a1d24;color:#fde047;
+  border-radius:8px;padding:6px 11px;font:inherit;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  transition:background .14s,transform .1s;
+}
+.demo-skip:hover{background:#fde047;color:#1a1d24}
+
+.demo-done-bar{
+  display:none;flex-shrink:0;align-items:center;justify-content:space-between;gap:10px;
+  background:#ecfdf5;border:2px solid #059669;border-radius:11px;padding:8px 12px;margin-top:6px;
+  box-shadow:0 4px 12px rgba(5,150,105,.18);
+}
+.demo-done-bar.show{display:flex}
+.demo-done-bar b{font-family:'Playfair Display',Georgia,serif;font-size:15.5px;color:#065f46;display:block}
+.demo-done-bar span{font-size:12px;color:#047857;font-weight:600}
+
+.gridwrap{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:3px}
 .crossword{
-  display:grid;gap:3px;width:max-content;background:#080d22;padding:8px;border-radius:12px;
-  border:1px solid rgba(139,172,255,.24);
+  display:grid;gap:2px;width:max-content;background:#1a1d24;padding:5px;border-radius:10px;
+  border:2px solid #1a1d24;
 }
 .cell{
   width:var(--cell-size, 40px);height:var(--cell-size, 40px);
-  position:relative;background:#263774;border:1.5px solid #4c64ad;border-radius:6px;
+  position:relative;background:#ffffff;border:1px solid #94a3b8;border-radius:3px;
+  transition:background .12s,border-color .12s;
 }
-.cell.black{background:transparent;border:0}
+.cell.black{background:#1a1d24;border:0}
 .cell input{
-  width:100%;height:100%;border:0;background:transparent;color:#fff;
+  width:100%;height:100%;border:0;background:transparent;color:#0f172a;
   text-align:center;text-transform:uppercase;
-  font-family:'Fredoka','Outfit',sans-serif;font-size:clamp(15px,2.2vw,23px);font-weight:700;padding:0;outline:0;
+  font-family:'Inter',sans-serif;font-size:clamp(15px,2.1vw,23px);font-weight:800;padding:0;outline:0;
+  cursor:pointer;
 }
-.cell:focus-within,.cell.active{background:#c4f9f2;border-color:#22e5d2;box-shadow:0 0 0 2px rgba(34,229,210,.45)}
-.cell:focus-within input,.cell.active input{color:#091830}
-.cell.correct{background:#7ef0c4;border-color:#34d399}
-.cell.correct input{color:#052319}
-.cell.wrong{background:#ff9eb8;border-color:#ff5e8a}
-.cell.wrong input{color:#350816}
-.cell.revealed-ans{background:#fde68a;border-color:#f59e0b}
-.cell.revealed-ans input{color:#451a03}
-.num{position:absolute;top:2px;left:3px;font-size:9px;line-height:1;color:#b8cbef;pointer-events:none;font-weight:800}
-.cell:focus-within .num,.cell.active .num,.cell.correct .num,.cell.wrong .num,.cell.revealed-ans .num{color:#15254a}
+.cell:focus-within,.cell.active{background:#dbeafe;border-color:#1e40af;box-shadow:inset 0 0 0 2px #1e40af}
+.cell.correct{background:#bbf7d0;border-color:#059669}
+.cell.correct input{color:#064e3b}
+.cell.wrong{background:#fecdd3;border-color:#e11d48}
+.cell.wrong input{color:#881337}
+.cell.correct.active,.cell.correct:focus-within{background:#86efac;border-color:#047857;box-shadow:inset 0 0 0 2.5px #1e40af}
+.cell.wrong.active,.cell.wrong:focus-within{background:#fda4af;border-color:#be123c;box-shadow:inset 0 0 0 2.5px #1e40af}
+.cell.revealed-ans{background:#fef08a;border-color:#d97706}
+.cell.revealed-ans input{color:#78350f}
+.cell.demo-pulse{animation:demoCellPulse .95s ease-in-out infinite alternate}
+@keyframes demoCellPulse{from{box-shadow:inset 0 0 0 2px #1e40af}to{box-shadow:inset 0 0 0 3.5px #d97706}}
+.num{position:absolute;top:1px;left:3px;font-size:9px;line-height:1;color:#475569;pointer-events:none;font-weight:800}
+.cell:focus-within .num,.cell.active .num{color:#1e40af}
+
 .answer-key{
-  margin:12px 0 8px;text-align:left;max-height:210px;overflow-y:auto;
-  background:rgba(9,14,36,.72);border:1px solid rgba(139,172,255,.26);
-  border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;
+  margin:10px 0 6px;text-align:left;max-height:175px;overflow-y:auto;
+  background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:8px 11px;
+  display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;
 }
-.ak-item{font-size:12px;color:#cbd8f2;display:flex;align-items:center;gap:6px}
-.ak-item b{color:#ffd147;letter-spacing:.03em}
-.ak-item.ok b{color:#34d399}
+.ak-item{font-size:12px;color:#334155;display:flex;align-items:center;gap:5px}
+.ak-item b{color:#b45309;letter-spacing:.03em}
+.ak-item.ok b{color:#047857}
 .review-bar{
   position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:75;
   display:none;align-items:center;gap:10px;
-  background:rgba(16,24,58,.96);border:1.5px solid #ffd147;border-radius:99px;
-  padding:8px 16px;box-shadow:0 12px 32px rgba(0,0,0,.55);font-size:13px;font-weight:700;
+  background:#1a1d24;color:#fff;border:2px solid #f59e0b;border-radius:99px;
+  padding:8px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;font-weight:700;
 }
 
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;flex-shrink:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;flex-shrink:0}
 .btn{
-  font:inherit;border:0;border-radius:11px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;
-  background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:#fff;
-  box-shadow:0 4px 0 #5d39bf;transition:transform .12s;
+  font:inherit;border:2px solid #1a1d24;border-radius:10px;padding:8px 14px;font-weight:800;font-size:12.5px;cursor:pointer;
+  background:#1e40af;color:#fff;box-shadow:0 3px 0 #1a1d24;transition:transform .12s,filter .12s;
 }
+.btn:hover:not(:disabled){filter:brightness(1.07)}
 .btn:active:not(:disabled){transform:translateY(2px)}
-.btn.secondary{background:rgba(255,255,255,.1);color:#f3f7ff;border:1px solid rgba(139,172,255,.3);box-shadow:none}
-.btn.secondary:hover:not(:disabled){border-color:#22e5d2;background:rgba(34,229,210,.15)}
-.feedback{
-  min-height:36px;padding:8px 11px;border-radius:10px;background:rgba(9,14,36,.72);
-  color:#c3d4f0;font-size:12px;line-height:1.35;margin-top:8px;border:1px solid transparent;flex-shrink:0;
-}
-.feedback.good{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.12)}
-.feedback.bad{color:#fecdd3;border-color:rgba(255,94,138,.5);background:rgba(255,94,138,.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.secondary{background:#faf6ee;color:#1a1d24;border:1.5px solid #1a1d24;box-shadow:0 2px 0 #cbd5e1}
+.btn.secondary:hover:not(:disabled){background:#eff6ff;border-color:#1e40af;color:#1e40af}
+.btn.demo-cta{background:#059669;border-color:#064e3b;color:#fff;box-shadow:0 3px 0 #064e3b}
 
-/* Clues fit cleanly with internal scroll only on tiny phones */
-.clues{
-  flex:1;min-height:0;overflow-y:auto;
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+.feedback{
+  min-height:33px;padding:6px 10px;border-radius:9px;background:#f8f4ea;
+  color:#334155;font-size:12.5px;font-weight:700;line-height:1.32;margin-top:6px;border:1.5px solid #e2d9c8;flex-shrink:0;
 }
-.cluegroup h3{font-family:'Fredoka','Outfit',sans-serif;font-size:13px;margin:0 0 6px;color:#22e5d2;letter-spacing:.06em}
+.feedback.good{color:#065f46;border-color:#10b981;background:#ecfdf5}
+.feedback.bad{color:#9f1239;border-color:#f43f5e;background:#fff1f2}
+
+.clues{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start;padding-right:2px}
+.cluegroup h3{font-family:'Playfair Display',Georgia,serif;font-size:14.5px;margin:0 0 5px;color:#1e40af;letter-spacing:.05em;border-bottom:1.5px solid #dbeafe;padding-bottom:3px}
 .clue{
-  display:flex;gap:7px;align-items:flex-start;padding:7px 9px;margin-bottom:5px;border-radius:10px;
-  background:rgba(9,14,36,.68);border:1px solid transparent;cursor:pointer;font-size:12.5px;line-height:1.35;color:#cbd8f2;
+  display:flex;gap:6px;align-items:flex-start;padding:6px 8px;margin-bottom:5px;border-radius:8px;
+  background:#faf6ee;border:1.5px solid #e5dccb;cursor:pointer;font-size:12.5px;line-height:1.36;color:#1e293b;
   transition:all .14s;
 }
-.clue b{color:#ffd147;min-width:18px}
-.clue.selected{border-color:#a78bfa;background:rgba(167,139,250,.22);color:#fff}
-.clue.solved-clue{border-color:rgba(52,211,153,.4);color:#86efac;opacity:.85}
+.clue:hover{border-color:#93c5fd;background:#eff6ff}
+.clue b{color:#1e40af;min-width:17px;flex-shrink:0}
+.clue.selected{border-color:#1e40af;background:#dbeafe;color:#0f172a;font-weight:700}
+.clue.solved-clue{border-color:#10b981;background:#ecfdf5;color:#065f46;text-decoration:line-through;opacity:.88}
 
+/* Modals (Gold-Standard 2-Card Start + Star Scorecard End) */
 .overlay{
-  position:fixed;inset:0;background:rgba(7,11,28,.9);backdrop-filter:blur(7px);
-  display:flex;align-items:center;justify-content:center;padding:16px;z-index:80;
+  position:fixed;inset:0;background:rgba(15,23,42,.76);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:14px;z-index:80;
 }
 .modal{
-  width:min(480px,100%);background:linear-gradient(160deg,#1c295c,#11193b);
-  border:1px solid rgba(167,139,250,.5);border-radius:24px;padding:28px;text-align:center;
-  box-shadow:0 24px 70px rgba(0,0,0,.6);
+  width:min(585px,100%);max-height:94dvh;overflow-y:auto;background:#faf6ee;color:#1a1d24;
+  border:3px solid #1a1d24;border-radius:18px;padding:22px 24px;text-align:center;
+  box-shadow:0 22px 60px rgba(0,0,0,.48);
 }
-.modal h2{font-family:'Fredoka','Outfit',sans-serif;font-size:28px;margin:8px 0;color:#ffd147}
-.modal p{color:#c7d6f2;line-height:1.55;font-size:14px}
-.modal .btn{padding:13px 24px;margin-top:8px;font-size:15px}
-@media(max-width:900px){
+.emoji{font-size:44px;line-height:1.05}
+.modal h2{font-family:'Playfair Display',Georgia,serif;font-size:29px;margin:6px 0 4px;color:#1e40af}
+.modal p{color:#334155;line-height:1.5;font-size:13.5px;margin:6px 0}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left}
+.guide-card{
+  background:#ffffff;border:1.5px solid #cbd5e1;border-top:3.5px solid #1e40af;
+  border-radius:12px;padding:11px 13px;font-size:12.5px;color:#1e293b;line-height:1.45;
+}
+.guide-card.scoring{border-top-color:#b45309}
+.guide-card h3{
+  margin:0 0 6px;font-family:'Playfair Display',Georgia,serif;font-size:15px;color:#0f172a;
+}
+.guide-card ul{margin:0;padding-left:16px}
+.guide-card li{margin:4px 0}
+
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.primary-btn{
+  min-width:190px;border:2px solid #1a1d24;border-radius:12px;padding:12px 22px;
+  font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:16.5px;cursor:pointer;
+  background:#1e40af;color:#fff;box-shadow:0 4px 0 #1a1d24;transition:transform .12s,filter .12s;
+}
+.primary-btn:hover{filter:brightness(1.07)}
+.primary-btn:active{transform:translateY(2px)}
+.secondary-btn{
+  min-width:185px;border:2px solid #1e40af;border-radius:12px;padding:11px 18px;
+  font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:15.5px;cursor:pointer;
+  background:#eff6ff;color:#1e40af;box-shadow:0 4px 0 #93c5fd;transition:transform .12s,background .14s;
+}
+.secondary-btn:hover{background:#dbeafe}
+.secondary-btn:active{transform:translateY(2px)}
+
+.star-row{font-size:30px;letter-spacing:6px;margin:2px 0 4px}
+.final-score{font-family:'Playfair Display',Georgia,serif;font-size:42px;font-weight:900;color:#b45309;margin:2px 0 6px}
+.final-score.neg{color:#e11d48}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.sum-card{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:7px 8px}
+.sum-card small{display:block;font-size:9.5px;color:#475569;text-transform:uppercase;font-weight:800;letter-spacing:.06em}
+.sum-card b{font-family:'Playfair Display',Georgia,serif;font-size:18px;color:#0f172a}
+
+@media(max-width:920px){
   .layout{grid-template-columns:1fr;grid-template-rows:1.15fr .85fr}
-  .clues{grid-template-columns:1fr 1fr}
+  .logo{font-size:17px}
 }
-@media(max-width:560px){
-  .app{padding:6px;gap:6px}.clues{grid-template-columns:1fr}.logo{font-size:18px}
+@media(max-width:640px){
+  .app{padding:5px;gap:5px}
+  .clues,.guide-grid,.answer-key{grid-template-columns:1fr}
+  .logo{display:none}
 }
-</style></head><body><main class="app">
+</style>
+</head>
+<body>
+<main class="app">
 <header class="hudbar">
-  <div class="logo">🧩 ACCOUNTING <b>CROSSWORD</b></div>
+  <div class="logo">📰 ACCOUNTING <b>CROSSWORD</b></div>
   <div class="hud-stats">
     <div class="stat"><small>Score</small><strong id="score">0</strong></div>
-    <div class="stat"><small>Time</small><strong id="time">05:00</strong></div>
-    <div class="stat"><small>Words</small><strong id="solved">0 / 10</strong></div>
+    <div class="timer-stat" id="timerBox"><small>⏱ TIME LEFT</small><strong id="time">05:00</strong></div>
+    <div class="stat"><small>Words</small><strong id="solved">0 / 8</strong></div>
     <div class="stat"><small>Accuracy</small><strong id="accuracy">100%</strong></div>
   </div>
   <div class="hud-controls">
+    <button class="icon-btn demo-pill" id="demoHudBtn" title="Interactive 10-second Guided Demo">🎓 Demo</button>
     <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
     <button class="icon-btn" id="pauseBtn" title="Pause Game (Esc)">⏸ Pause</button>
     <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
@@ -171,22 +265,42 @@ html,body{
 <div class="layout">
   <section class="panel">
     <div class="panelhead">
-      <span class="eyebrow">10-Word Easy Accounting Grid</span>
-      <span class="chip" id="puzzleid">Puzzle A / 3</span>
+      <span class="eyebrow" id="boardEyebrow">8-Word Randomized Business Crossword</span>
+      <span class="chip" id="puzzleid">Fresh Grid</span>
     </div>
+
+    <!-- Guided Interactive Demo Banner -->
+    <div class="demo-hud" id="demoHud">
+      <div class="demo-card">
+        <small id="demoStepLabel">🎓 GUIDED DEMO · STEP 1 OF 2</small>
+        <p id="demoStepText">Click a clue or start typing <b>I D E A</b> down the highlighted column — watch each square turn Green or Red instantly!</p>
+      </div>
+      <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+    </div>
+
     <div class="gridwrap" id="gridwrap">
       <div class="crossword" id="grid"></div>
     </div>
-    <div class="actions">
-      <button class="btn secondary" id="hint">💡 REVEAL LETTER −30</button>
+
+    <!-- Guided Demo Celebration Bar -->
+    <div class="demo-done-bar" id="demoDoneBar">
+      <div>
+        <b>🎉 Crossword Pro! Both words solved!</b>
+        <span>You mastered instant Green/Red feedback &amp; intersecting words — ready for the 8-word puzzle?</span>
+      </div>
+      <button class="btn demo-cta" id="demoStartRealBtn" style="white-space:nowrap;padding:9px 16px;font-size:13.5px;">▶ Start Game</button>
+    </div>
+
+    <div class="actions" id="actionRow">
+      <button class="btn secondary" id="hint">💡 REVEAL LETTER −20</button>
       <button class="btn secondary" id="clear">🧹 CLEAR WORD</button>
     </div>
-    <div class="feedback" id="feedback">Click a clue or square and type — answers check automatically (Green = Right, Red = Wrong)!</div>
+    <div class="feedback" id="feedback">Click a clue or square and type — each box turns Green if right or Red if wrong instantly!</div>
   </section>
 
   <aside class="panel">
     <div class="panelhead">
-      <span class="eyebrow">10 Simple Clues</span>
+      <span class="eyebrow" id="cluesEyebrow">8 Clues</span>
       <span class="chip">Click any clue to jump</span>
     </div>
     <div class="clues">
@@ -197,22 +311,68 @@ html,body{
 </div>
 </main>
 
+<!-- START SCREEN MODAL -->
 <div class="overlay" id="overlay">
-  <div class="modal" id="modal">
-    <div style="font-size:48px;">🧩</div>
-    <h2>Easy Accounting Crossword</h2>
-    <p>Solve <b>10 simple, fun accounting words</b> in 5 minutes! Answers check <b>automatically</b> as soon as you finish a word — Green if right, Red if wrong.</p>
-    <p><b>Scoring:</b> +100 per word · −20 wrong word · −30 letter hint · +2 bonus per second left!</p>
-    <button class="btn" id="start">🚀 START PUZZLE</button>
+  <div class="modal" id="startModal">
+    <div class="emoji">📰</div>
+    <h2>Accounting Crossword</h2>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>✍️ How to Play</h3>
+        <ul>
+          <li>Click any <b>Across</b> or <b>Down</b> clue (or square) to highlight that word.</li>
+          <li>Type letters — every box turns <b>Green</b> if right or <b>Red</b> if wrong <b>instantly</b>.</li>
+          <li>Use <b>Arrow Keys</b> to move, <b>Backspace</b> to erase, or <b>💡 Hint</b> to reveal a letter.</li>
+        </ul>
+      </div>
+      <div class="guide-card scoring">
+        <h3>🏆 Rules &amp; Scoring</h3>
+        <ul>
+          <li><b>8 Random Interlocking Words</b> · 5-minute clock · <b>Play the Full Puzzle</b> (mistakes deduct points).</li>
+          <li><b>+120</b> Solved Word · <b>+25</b> Clean First-Try Bonus · <b>+2/sec</b> Time Bonus.</li>
+          <li><b>−20</b> Reveal Letter Hint · <b>−10</b> Wrong Letter Entry.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+      <button class="primary-btn" id="start">▶ Start Game</button>
+    </div>
   </div>
 </div>
 
+<!-- END / RESULTS MODAL -->
+<div class="overlay" id="endOverlay" style="display:none">
+  <div class="modal" id="endModal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">Crossword Completed!</h2>
+    <div class="star-row" id="endStars">⭐⭐⭐</div>
+    <p id="endSubtitle">Awesome job! You solved all 8 business words!</p>
+    <div class="final-score" id="finalScore">0 pts</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#b45309">0</b></div>
+      <div class="sum-card"><small>Words Solved</small><b id="sumWords" style="color:#047857">0 / 8</b></div>
+      <div class="sum-card"><small>Time · Hints</small><b id="sumTimeHints" style="color:#1e40af">00:00 · 0💡</b></div>
+    </div>
+    <div style="font-size:10.5px;color:#475569;text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin-top:6px;">All 8 Answers (✅ Solved · 💡 Revealed)</div>
+    <div class="answer-key" id="answerKey"></div>
+    <p id="endTriesNote" style="font-size:12.5px;margin:4px 0 2px;"></p>
+    <div class="btn-row">
+      <button class="secondary-btn" id="inspectGridBtn">👀 View Filled Grid</button>
+      <button class="primary-btn" id="nextBtn">▶ Play New Puzzle</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
 <div class="overlay" id="pauseOverlay" style="display:none">
-  <div class="modal">
-    <div style="font-size:48px;">⏸️</div>
+  <div class="modal" style="width:min(440px,100%)">
+    <div class="emoji">⏸️</div>
     <h2>Puzzle Paused</h2>
     <p>The timer is safely paused while you take a break.</p>
-    <button class="btn" id="resumeBtn">▶ Resume Puzzle</button>
+    <div class="btn-row">
+      <button class="primary-btn" id="resumeBtn">▶ Resume Puzzle</button>
+    </div>
   </div>
 </div>
 
@@ -222,387 +382,885 @@ html,body{
 </div>
 
 <script src="/js/game-bridge.js"></script>
-<script src="/js/arcade-audio.js"></script>
+<script>
+(() => {
+  'use strict';
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  const TRACKS = {
+    crossword: {
+      bpm: 94, leadWave: 'sine', bassWave: 'sine', leadGain: 0.04, bassGain: 0.032,
+      lead: [65, 69, 72, 77, 76, 72, 69, 0, 67, 70, 74, 79, 77, 74, 70, 0, 69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
+      bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0, 45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
+    }
+  };
+  class ArcadeAudio {
+    constructor(trackName) { this.trackName = TRACKS[trackName] ? trackName : 'crossword'; this.ctx = null; this.muted = localStorage.getItem('finplay_muted') === '1'; this.playingMusic = false; this.pausedMusic = false; this.step = 0; this.timer = null; }
+    ensureCtx() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; }
+    tone(freq, duration = 0.12, wave = 'sine', vol = 0.04, delay = 0) { if (this.muted || !freq) return; const ctx = this.ensureCtx(); if (!ctx) return; try { const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = wave; osc.frequency.setValueAtTime(freq, now); gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.02); } catch (_) {} }
+    startMusic() { this.playingMusic = true; this.pausedMusic = false; this._scheduleLoop(); }
+    stopMusic() { this.playingMusic = false; this.pausedMusic = false; clearInterval(this.timer); this.timer = null; }
+    pauseMusic() { this.pausedMusic = true; clearInterval(this.timer); this.timer = null; }
+    resumeMusic() { if (!this.playingMusic) return; this.pausedMusic = false; this._scheduleLoop(); }
+    _scheduleLoop() { clearInterval(this.timer); if (this.muted || !this.playingMusic || this.pausedMusic) return; const t = TRACKS[this.trackName], stepMs = Math.round((60000 / t.bpm) / 2); this.ensureCtx(); this.timer = setInterval(() => { if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return; const i = this.step % t.lead.length; if (t.lead[i]) this.tone(midi(t.lead[i]), (stepMs / 1000) * 0.9, t.leadWave, t.leadGain); if (t.bass[i]) this.tone(midi(t.bass[i]), (stepMs / 1000) * 1.1, t.bassWave, t.bassGain); this.step++; }, stepMs); }
+    toggleMute() { this.muted = !this.muted; try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {} if (this.muted) { clearInterval(this.timer); this.timer = null; } else { this.ensureCtx(); this._scheduleLoop(); this.sfx('click'); } return this.muted; }
+    sfx(kind) {
+      if (this.muted) return;
+      switch (kind) {
+        case 'start':
+          this.tone(392, 0.08, 'triangle', 0.055, 0);
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(659.2, 0.16, 'triangle', 0.065, 0.16);
+          break;
+        case 'typeOk':
+          this.tone(640, 0.055, 'triangle', 0.045, 0);
+          this.tone(860, 0.05, 'sine', 0.032, 0.025);
+          break;
+        case 'typeBad':
+          this.tone(175, 0.09, 'sawtooth', 0.04, 0);
+          this.tone(130, 0.12, 'triangle', 0.045, 0.055);
+          break;
+        case 'wordOk':
+          this.tone(587.3, 0.08, 'triangle', 0.055, 0);
+          this.tone(784, 0.09, 'triangle', 0.06, 0.065);
+          this.tone(1046.5, 0.19, 'sine', 0.065, 0.13);
+          break;
+        case 'hint':
+          this.tone(740, 0.08, 'sine', 0.05, 0);
+          this.tone(987.8, 0.15, 'triangle', 0.055, 0.07);
+          break;
+        case 'tick':
+          this.tone(760, 0.048, 'triangle', 0.05, 0);
+          break;
+        case 'demoOk':
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+          this.tone(659.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(784, 0.12, 'triangle', 0.065, 0.16);
+          this.tone(1046.5, 0.24, 'sine', 0.07, 0.24);
+          break;
+        case 'bad':
+          this.tone(190, 0.14, 'sawtooth', 0.045, 0);
+          this.tone(140, 0.18, 'sawtooth', 0.04, 0.09);
+          break;
+        case 'win':
+          this.tone(523.2, 0.1, 'triangle', 0.055, 0);
+          this.tone(659.2, 0.1, 'triangle', 0.055, 0.09);
+          this.tone(784, 0.12, 'triangle', 0.058, 0.18);
+          this.tone(1046.5, 0.22, 'triangle', 0.065, 0.27);
+          this.tone(1318.5, 0.26, 'sine', 0.06, 0.37);
+          break;
+        default:
+          this.tone(540, 0.045, 'sine', 0.035);
+      }
+    }
+  }
+  window.FinPlayAudio = { create: trackName => new ArcadeAudio(trackName) };
+})();
+</script>
 <script>
 (()=>{
 'use strict';
-// Three mathematically verified, compact 10-word easy accounting crosswords
-const PUZZLES = [
-  {
-    rows: 6, cols: 14,
-    entries: [
-      {word:"CAPITAL",clue:"Money invested by the owner in the business.",r:0,c:1,dir:"A",number:1},
-      {word:"PROFIT",clue:"Money left over when income beats expenses.",r:0,c:3,dir:"D",number:2},
-      {word:"TAX",clue:"Mandatory charge paid to the government.",r:0,c:5,dir:"D",number:3},
-      {word:"LEDGER",clue:"Main book holding all individual accounts.",r:0,c:7,dir:"D",number:4},
-      {word:"ASSET",clue:"Something valuable owned by the business.",r:0,c:9,dir:"D",number:5},
-      {word:"CASH",clue:"Ready money in hand or in the register.",r:0,c:13,dir:"D",number:6},
-      {word:"SALES",clue:"Revenue earned from selling goods to customers.",r:2,c:9,dir:"A",number:7},
-      {word:"LOAN",clue:"Money borrowed that must be repaid later.",r:2,c:11,dir:"D",number:8},
-      {word:"DEBIT",clue:"The left-hand side of an account.",r:4,c:0,dir:"A",number:9},
-      {word:"RENT",clue:"Regular payment made to use a shop or office.",r:4,c:6,dir:"A",number:10}
-    ]
-  },
-  {
-    rows: 7, cols: 12,
-    entries: [
-      {word:"INCOME",clue:"Money earned from business work or services.",r:0,c:6,dir:"A",number:1},
-      {word:"CREDIT",clue:"The right-hand side of an account.",r:0,c:8,dir:"D",number:2},
-      {word:"WAGES",clue:"Pay given to workers for their labor.",r:1,c:3,dir:"D",number:3},
-      {word:"STOCK",clue:"Unsold goods kept in the store for sale.",r:2,c:5,dir:"D",number:4},
-      {word:"BUDGET",clue:"A financial plan for future income and spending.",r:3,c:0,dir:"A",number:5},
-      {word:"BILL",clue:"Written statement showing money owed for goods.",r:3,c:0,dir:"D",number:5},
-      {word:"DEBT",clue:"An amount of money owed to someone else.",r:3,c:8,dir:"A",number:6},
-      {word:"BANK",clue:"Place where business money is safely kept.",r:3,c:10,dir:"D",number:7},
-      {word:"LOSS",clue:"When total expenses are more than income.",r:5,c:0,dir:"A",number:8},
-      {word:"COST",clue:"Amount spent to buy or make an item.",r:5,c:5,dir:"A",number:9}
-    ]
-  },
-  {
-    rows: 11, cols: 10,
-    entries: [
-      {word:"PAY",clue:"To give money in return for goods or work.",r:0,c:1,dir:"A",number:1},
-      {word:"PRICE",clue:"Amount charged to a buyer for a product.",r:0,c:1,dir:"D",number:1},
-      {word:"JOURNAL",clue:"First book where daily transactions are noted.",r:1,c:5,dir:"D",number:2},
-      {word:"GOODS",clue:"Items bought by a trader to sell for profit.",r:2,c:3,dir:"A",number:3},
-      {word:"EQUITY",clue:"The owner's share of value in the business.",r:2,c:9,dir:"D",number:4},
-      {word:"DEBTOR",clue:"A customer who owes money to the business.",r:4,c:0,dir:"A",number:5},
-      {word:"BALANCE",clue:"Difference between total debits and credits.",r:4,c:2,dir:"D",number:6},
-      {word:"AUDIT",clue:"Official check of a company's financial records.",r:6,c:5,dir:"A",number:7},
-      {word:"FEE",clue:"Charge paid for a professional service.",r:8,c:4,dir:"D",number:8},
-      {word:"CHEQUE",clue:"Written order telling a bank to pay money.",r:9,c:2,dir:"A",number:9}
-    ]
-  }
+
+// Approved 13-Question Pool (8 random interlocking words chosen every game!)
+const WORD_POOL = [
+  {word:"IDEA",        clue:"What is the initial concept that identifies a market need and a business opportunity?"},
+  {word:"BRAND",       clue:"What unique identity, name, and image distinguishes a business and shapes customer experience?"},
+  {word:"INVESTMENT",  clue:"What is the act of arranging required capital and committing funds to generate future returns?"},
+  {word:"PROCUREMENT", clue:"What business function focuses on sourcing quality products from reliable suppliers?"},
+  {word:"INVENTORY",   clue:"What term describes the stock of goods maintained at optimal levels ready for customers?"},
+  {word:"SALES",       clue:"What activity brings in business by attracting customers through assortment, service, and marketing?"},
+  {word:"PROFIT",      clue:"What sustainable financial gain remains after costs are deducted from business earnings?"},
+  {word:"WEALTH",      clue:"What long-term financial value is built by growing a business and creating future opportunities?"},
+  {word:"STARTUP",     clue:"What is the earliest launch stage of a newly founded business?"},
+  {word:"EXPANSION",   clue:"Which business stage involves scaling operations into new markets, branches, or products?"},
+  {word:"RECESSION",   clue:"Which phase of the business cycle marks an economic slowdown right after a peak?"},
+  {word:"RECOVERY",    clue:"Which phase of the business cycle describes business activity rebounding upward after a trough?"},
+  {word:"REVENUE",     clue:"What is the total top-line income a company earns from operations before deducting expenses?"}
 ];
 
+// Guaranteed valid compact 12x10 8-word fallback (verified intersections)
+const FALLBACK_PUZZLE = {
+  rows: 12, cols: 10,
+  entries: [
+    {word:"PROFIT",      clue:"What sustainable financial gain remains after costs are deducted from business earnings?",r:0,c:1,dir:"D",number:1},
+    {word:"PROCUREMENT", clue:"What business function focuses on sourcing quality products from reliable suppliers?",r:1,c:5,dir:"D",number:2},
+    {word:"BRAND",       clue:"What unique identity, name, and image distinguishes a business and shapes customer experience?",r:2,c:4,dir:"A",number:3},
+    {word:"STARTUP",     clue:"What is the earliest launch stage of a newly founded business?",r:5,c:0,dir:"A",number:4},
+    {word:"SALES",       clue:"What activity brings in business by attracting customers through assortment, service, and marketing?",r:5,c:0,dir:"D",number:4},
+    {word:"WEALTH",      clue:"What long-term financial value is built by growing a business and creating future opportunities?",r:7,c:4,dir:"A",number:5},
+    {word:"IDEA",        clue:"What is the initial concept that identifies a market need and a business opportunity?",r:9,c:3,dir:"A",number:6},
+    {word:"INVESTMENT",  clue:"What is the act of arranging required capital and committing funds to generate future returns?",r:11,c:0,dir:"A",number:7}
+  ]
+};
+
+// Tiny 2-Word Interlocking Practice Crossword for Guided Demo (PROFIT x IDEA at 'I')
+const DEMO_PUZZLE = {
+  rows: 4, cols: 6,
+  entries: [
+    {word:"PROFIT", clue:"What sustainable financial gain remains after costs are deducted from business earnings?", r:0, c:0, dir:"A", number:1},
+    {word:"IDEA",   clue:"What is the initial concept that identifies a market need and a business opportunity?", r:0, c:4, dir:"D", number:2}
+  ]
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Dynamic Interlocking 8-Word Crossword Generator from the 13-word pool
+function buildRandomCrossword(){
+  const TARGET_WORDS = 8;
+  let bestBoard = null;
+  let bestScore = -Infinity;
+
+  for(let attempt = 0; attempt < 45; attempt++){
+    const candidates = shuffle(WORD_POOL);
+    const grid = new Map();
+    const placed = [];
+    const usedWords = new Set();
+
+    function canPlace(word, r0, c0, dir){
+      const dr = dir === 'D' ? 1 : 0;
+      const dc = dir === 'A' ? 1 : 0;
+      if(grid.has((r0 - dr) + ',' + (c0 - dc))) return -1;
+      if(grid.has((r0 + dr * word.length) + ',' + (c0 + dc * word.length))) return -1;
+
+      let cross = 0;
+      for(let i = 0; i < word.length; i++){
+        const r = r0 + dr * i, c = c0 + dc * i;
+        const k = r + ',' + c;
+        const ex = grid.get(k);
+        if(ex !== undefined){
+          if(ex !== word[i]) return -1;
+          for(const p of placed){
+            if(p.dir === dir){
+              const pr = p.dir === 'D' ? (r >= p.r && r < p.r + p.word.length && c === p.c) : (c >= p.c && c < p.c + p.word.length && r === p.r);
+              if(pr) return -1;
+            }
+          }
+          cross++;
+        } else {
+          if(grid.has((r + dc) + ',' + (c + dr))) return -1;
+          if(grid.has((r - dc) + ',' + (c - dr))) return -1;
+        }
+      }
+      return cross;
+    }
+
+    function placeWord(item, r0, c0, dir){
+      const dr = dir === 'D' ? 1 : 0;
+      const dc = dir === 'A' ? 1 : 0;
+      for(let i = 0; i < item.word.length; i++){
+        grid.set((r0 + dr * i) + ',' + (c0 + dc * i), item.word[i]);
+      }
+      placed.push({word: item.word, clue: item.clue, r: r0, c: c0, dir});
+      usedWords.add(item.word);
+    }
+
+    const first = candidates[0];
+    placeWord(first, 0, 0, Math.random() < 0.5 ? 'A' : 'D');
+
+    let progress = true;
+    while(placed.length < TARGET_WORDS && progress){
+      progress = false;
+      for(const item of candidates){
+        if(usedWords.has(item.word)) continue;
+
+        let bestMove = null;
+        for(const p of placed){
+          const dir = p.dir === 'A' ? 'D' : 'A';
+          const pdr = p.dir === 'D' ? 1 : 0, pdc = p.dir === 'A' ? 1 : 0;
+          const dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0;
+          for(let pi = 0; pi < p.word.length; pi++){
+            const ch = p.word[pi];
+            for(let wi = 0; wi < item.word.length; wi++){
+              if(item.word[wi] !== ch) continue;
+              const r0 = p.r + pdr * pi - dr * wi;
+              const c0 = p.c + pdc * pi - dc * wi;
+              const cross = canPlace(item.word, r0, c0, dir);
+              if(cross >= 1){
+                let minR = r0, maxR = r0 + dr * (item.word.length - 1);
+                let minC = c0, maxC = c0 + dc * (item.word.length - 1);
+                for(const k of grid.keys()){
+                  const [kr, kc] = k.split(',').map(Number);
+                  if(kr < minR) minR = kr; if(kr > maxR) maxR = kr;
+                  if(kc < minC) minC = kc; if(kc > maxC) maxC = kc;
+                }
+                const h = maxR - minR + 1, w = maxC - minC + 1;
+                if(w <= 15 && h <= 14){
+                  const mvScore = cross * 40 - (w * h) * 0.5 - Math.abs(w - h) * 1.2 + Math.random() * 4;
+                  if(!bestMove || mvScore > bestMove.score){
+                    bestMove = {r0, c0, dir, score: mvScore};
+                  }
+                }
+              }
+            }
+          }
+        }
+        if(bestMove){
+          placeWord(item, bestMove.r0, bestMove.c0, bestMove.dir);
+          progress = true;
+          if(placed.length >= TARGET_WORDS) break;
+        }
+      }
+    }
+
+    if(placed.length === TARGET_WORDS){
+      let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+      for(const k of grid.keys()){
+        const [kr, kc] = k.split(',').map(Number);
+        if(kr < minR) minR = kr; if(kr > maxR) maxR = kr;
+        if(kc < minC) minC = kc; if(kc > maxC) maxC = kc;
+      }
+      const rows = maxR - minR + 1;
+      const cols = maxC - minC + 1;
+      const acrossCnt = placed.filter(p => p.dir === 'A').length;
+      const downCnt = placed.filter(p => p.dir === 'D').length;
+      if(acrossCnt < 2 || downCnt < 2) continue;
+
+      const boardScore = 400 - (rows * cols);
+      if(boardScore > bestScore){
+        bestScore = boardScore;
+        const norm = placed.map(p => ({word: p.word, clue: p.clue, r: p.r - minR, c: p.c - minC, dir: p.dir, number: 0}));
+        let num = 0;
+        for(let r = 0; r < rows; r++){
+          for(let c = 0; c < cols; c++){
+            const starters = norm.filter(e => e.r === r && e.c === c);
+            if(starters.length){
+              num++;
+              starters.forEach(e => { e.number = num; });
+            }
+          }
+        }
+        bestBoard = {rows, cols, entries: norm};
+      }
+    }
+  }
+  return bestBoard || FALLBACK_PUZZLE;
+}
+
+const TOTAL_TIME = 300;
 const $ = id => document.getElementById(id);
 const audio = window.FinPlayAudio.create('crossword');
-const puzzleIndex = Math.floor(Math.random() * PUZZLES.length);
-const puzzle = PUZZLES[puzzleIndex];
-const rows = puzzle.rows, cols = puzzle.cols, entries = puzzle.entries;
 
-let score=0,seconds=300,solved=new Set(),wrongChecks=0,lastWrong={},selected=null,activeDir='A',timer=null,ended=false,playing=false,paused=false,inputs={},starting=false;
-$('puzzleid').textContent = 'Puzzle ' + String.fromCharCode(65 + puzzleIndex) + ' / 3';
+let rows = 12, cols = 10, entries = [];
+let score = 0, seconds = TOTAL_TIME, solved = new Set(), hintsUsed = 0, cleanWords = 0;
+let correctInputs = 0, wrongInputs = 0, wordTainted = {};
+let selected = null, activeDir = 'A', lastFocusedCell = null;
+let timer = null, ended = false, playing = false, paused = false, starting = false;
+let demoMode = false, demoDone = false;
+let inputs = {}, solution = {};
 
-function key(r,c){return r+','+c}
-function cellCoords(e){const a=[];for(let i=0;i<e.word.length;i++)a.push([e.r+(e.dir==='D'?i:0),e.c+(e.dir==='A'?i:0)]);return a}
-function entryByCell(r,c,dir){return entries.find(e=>e.dir===dir&&cellCoords(e).some(p=>p[0]===r&&p[1]===c))}
+function key(r,c){return r+','+c;}
+function cellCoords(e){const a=[];for(let i=0;i<e.word.length;i++)a.push([e.r+(e.dir==='D'?i:0),e.c+(e.dir==='A'?i:0)]);return a;}
+function entryByCell(r,c,dir){return entries.find(e=>e.dir===dir&&cellCoords(e).some(p=>p[0]===r&&p[1]===c));}
+function entriesAtCell(r,c){return entries.filter(e=>cellCoords(e).some(p=>p[0]===r&&p[1]===c));}
+
+function formatClock(s){
+  const clamped = Math.max(0, Math.floor(s));
+  return String(Math.floor(clamped/60)).padStart(2,'0')+':'+String(clamped%60).padStart(2,'0');
+}
+
+function loadPuzzleBoard(puz, isDemo = false){
+  rows = puz.rows;
+  cols = puz.cols;
+  entries = puz.entries.map(e => ({...e}));
+  inputs = {};
+  solution = {};
+  solved = new Set();
+  wordTainted = {};
+  selected = null;
+  activeDir = 'A';
+  lastFocusedCell = null;
+
+  entries.forEach(e => cellCoords(e).forEach(([r,c],i) => { solution[key(r,c)] = e.word[i]; }));
+
+  $('boardEyebrow').textContent = isDemo ? '🎓 Mini Practice Crossword (2 Interlocking Words)' : '8-Word Randomized Business Crossword';
+  $('puzzleid').textContent = isDemo ? 'Practice 4×6' : ('Random ' + rows + '×' + cols + ' Grid');
+  $('cluesEyebrow').textContent = isDemo ? '2 Practice Clues' : (entries.length + ' Clues');
+
+  renderGrid();
+  renderClues('A', 'across');
+  renderClues('D', 'down');
+}
 
 function fitGridSize(){
-  const wrap=$('gridwrap');
-  const rect=wrap.getBoundingClientRect();
-  if(rect.width<20||rect.height<20)return;
-  const maxW = Math.floor((rect.width - 28 - (cols - 1) * 3) / cols);
-  const maxH = Math.floor((rect.height - 24 - (rows - 1) * 3) / rows);
-  const sz = Math.max(24, Math.min(54, maxW, maxH));
+  const wrap = $('gridwrap'), rect = wrap.getBoundingClientRect();
+  if(rect.width < 20 || rect.height < 20) return;
+  const maxW = Math.floor((rect.width - 24 - (cols - 1) * 2) / cols);
+  const maxH = Math.floor((rect.height - 20 - (rows - 1) * 2) / rows);
+  const cap = demoMode ? 62 : 52;
+  const sz = Math.max(22, Math.min(cap, maxW, maxH));
   $('grid').style.setProperty('--cell-size', sz + 'px');
 }
 
-function renderGrid(){
-  const el=$('grid');
-  el.style.gridTemplateColumns=`repeat(${cols},var(--cell-size, 40px))`;
-  const used={};entries.forEach(e=>cellCoords(e).forEach(([r,c])=>used[key(r,c)]=true));
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-    const d=document.createElement('div');
-    d.className='cell'+(used[key(r,c)]?'':' black');
-    d.dataset.r=r;d.dataset.c=c;
-    if(used[key(r,c)]){
-      const starters=entries.filter(e=>e.r===r&&e.c===c);
-      if(starters.length){const n=document.createElement('span');n.className='num';n.textContent=starters[0].number;d.appendChild(n);}
-      const inp=document.createElement('input');
-      inp.maxLength=1;inp.autocomplete='off';inp.spellcheck=false;inp.dataset.r=r;inp.dataset.c=c;
-      inputs[key(r,c)]=inp;
-      inp.addEventListener('input',()=>{
-        if(inp.readOnly)return;
-        inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);
-        inp.parentElement.classList.remove('wrong');
-        if(inp.value){
-          audio.sfx('click');
-          autoCheckCell(r,c);
-          if(!ended)moveNext(r,c);
-        }else{
-          clearWrongForCell(r,c);
-        }
-      });
-      inp.addEventListener('keydown',ev=>{
-        if(ev.key==='Backspace'){
-          if(inp.readOnly||!inp.value){movePrev(r,c);ev.preventDefault();}
-          else{clearWrongForCell(r,c);}
-        }
-        if(ev.key==='ArrowRight'){focusCell(r,c+1);ev.preventDefault()}
-        if(ev.key==='ArrowLeft'){focusCell(r,c-1);ev.preventDefault()}
-        if(ev.key==='ArrowDown'){focusCell(r+1,c);ev.preventDefault()}
-        if(ev.key==='ArrowUp'){focusCell(r-1,c);ev.preventDefault()}
-      });
-      inp.addEventListener('focus',()=>selectCell(r,c));
-      d.appendChild(inp);
+function moveArrow(r, c, dr, dc){
+  let nr = r + dr, nc = c + dc;
+  while(nr >= 0 && nr < rows && nc >= 0 && nc < cols){
+    const inp = inputs[key(nr, nc)];
+    if(inp){
+      const prefDir = dc !== 0 ? 'A' : 'D';
+      const match = entryByCell(nr, nc, prefDir);
+      if(match){ selected = match; activeDir = prefDir; }
+      inp.focus();
+      return;
     }
-    el.appendChild(d);
+    nr += dr; nc += dc;
+  }
+}
+
+function renderGrid(){
+  const el = $('grid');
+  el.innerHTML = '';
+  el.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size, 40px))`;
+  const used = {};
+  entries.forEach(e => cellCoords(e).forEach(([r,c]) => { used[key(r,c)] = true; }));
+
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const d = document.createElement('div');
+      d.className = 'cell' + (used[key(r,c)] ? '' : ' black');
+      d.dataset.r = r;
+      d.dataset.c = c;
+      if(used[key(r,c)]){
+        const starters = entries.filter(e => e.r === r && e.c === c);
+        if(starters.length){
+          const n = document.createElement('span');
+          n.className = 'num';
+          n.textContent = starters[0].number;
+          d.appendChild(n);
+        }
+        const inp = document.createElement('input');
+        inp.maxLength = 1;
+        inp.autocomplete = 'off';
+        inp.spellcheck = false;
+        inp.dataset.r = r;
+        inp.dataset.c = c;
+        inputs[key(r,c)] = inp;
+
+        inp.addEventListener('mousedown', () => {
+          if(document.activeElement === inp && lastFocusedCell === key(r,c)){
+            const alt = entryByCell(r, c, activeDir === 'A' ? 'D' : 'A');
+            if(alt){ selected = alt; activeDir = alt.dir; highlight(); audio.sfx('click'); }
+          }
+        });
+
+        inp.addEventListener('input', () => {
+          if(inp.readOnly || (!playing && !demoMode) || paused || ended) return;
+          const cleanVal = inp.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+          inp.value = cleanVal;
+          updateCellColor(r, c);
+          if(cleanVal){
+            const isRight = cleanVal === solution[key(r,c)];
+            if(isRight){
+              if(!demoMode) correctInputs++;
+              audio.sfx('typeOk');
+            } else {
+              if(!demoMode){
+                wrongInputs++;
+                score -= 10;
+                entriesAtCell(r, c).forEach(e => { wordTainted[e.number + '-' + e.dir] = true; });
+                setFeedback('❌ "' + cleanVal + '" doesn\'t fit here (−10 pts). Red box — try another letter!', 'bad');
+              } else {
+                setFeedback('🔴 Red box means wrong letter — try again! (No penalty in Guided Demo)', 'bad');
+              }
+              audio.sfx('typeBad');
+              updateHud();
+            }
+            autoCheckCell(r, c, isRight);
+            if(!ended && !demoDone) moveNext(r, c);
+          }
+        });
+
+        inp.addEventListener('keydown', ev => {
+          if(ev.key === 'Backspace'){
+            if(inp.readOnly || !inp.value){
+              movePrev(r, c);
+              ev.preventDefault();
+            } else {
+              setTimeout(() => updateCellColor(r, c), 0);
+            }
+          } else if(ev.key === 'ArrowRight'){ moveArrow(r, c, 0, 1); ev.preventDefault(); }
+          else if(ev.key === 'ArrowLeft'){ moveArrow(r, c, 0, -1); ev.preventDefault(); }
+          else if(ev.key === 'ArrowDown'){ moveArrow(r, c, 1, 0); ev.preventDefault(); }
+          else if(ev.key === 'ArrowUp'){ moveArrow(r, c, -1, 0); ev.preventDefault(); }
+        });
+
+        inp.addEventListener('focus', () => {
+          lastFocusedCell = key(r,c);
+          selectCell(r, c);
+        });
+        d.appendChild(inp);
+      }
+      el.appendChild(d);
+    }
   }
   fitGridSize();
 }
 
-function selectCell(r,c){
-  const e=entryByCell(r,c,activeDir)||entryByCell(r,c,activeDir==='A'?'D':'A');
-  if(e){selected=e;activeDir=e.dir;highlight();}
+function selectCell(r, c){
+  const e = entryByCell(r, c, activeDir) || entryByCell(r, c, activeDir === 'A' ? 'D' : 'A');
+  if(e){
+    selected = e;
+    activeDir = e.dir;
+    highlight();
+  }
 }
+
 function highlight(){
-  document.querySelectorAll('.cell').forEach(d=>d.classList.remove('active'));
-  if(!selected)return;
-  cellCoords(selected).forEach(([r,c])=>{const el=inputs[key(r,c)];if(el)el.parentElement.classList.add('active');});
-  document.querySelectorAll('.clue').forEach(d=>{
-    d.classList.toggle('selected',d.dataset.number==selected.number&&d.dataset.dir===selected.dir);
-    d.classList.toggle('solved-clue',solved.has(d.dataset.number+'-'+d.dataset.dir));
+  document.querySelectorAll('.cell').forEach(d => d.classList.remove('active'));
+  if(selected){
+    cellCoords(selected).forEach(([r,c]) => {
+      const el = inputs[key(r,c)];
+      if(el) el.parentElement.classList.add('active');
+    });
+  }
+  document.querySelectorAll('.clue').forEach(d => {
+    d.classList.toggle('selected', !!selected && d.dataset.number == selected.number && d.dataset.dir === selected.dir);
+    d.classList.toggle('solved-clue', solved.has(d.dataset.number + '-' + d.dataset.dir));
   });
 }
-function focusCell(r,c){const inp=inputs[key(r,c)];if(inp)inp.focus();}
-function moveNext(r,c){
-  if(!selected)return;
-  const coords=cellCoords(selected),i=coords.findIndex(p=>p[0]===r&&p[1]===c);
-  for(let j=i+1;j<coords.length;j++){
-    const nextInp=inputs[key(...coords[j])];
-    if(nextInp&&!nextInp.readOnly){nextInp.focus();return;}
-  }
-  if(i>=0&&i<coords.length-1)focusCell(...coords[i+1]);
+
+function focusCell(r, c){
+  const inp = inputs[key(r,c)];
+  if(inp) inp.focus();
 }
-function movePrev(r,c){
-  if(!selected)return;
-  const coords=cellCoords(selected),i=coords.findIndex(p=>p[0]===r&&p[1]===c);
-  for(let j=i-1;j>=0;j--){
-    const prevInp=inputs[key(...coords[j])];
-    if(prevInp&&!prevInp.readOnly){prevInp.focus();return;}
+
+function moveNext(r, c){
+  if(!selected) return;
+  const coords = cellCoords(selected);
+  const i = coords.findIndex(p => p[0] === r && p[1] === c);
+  for(let j = i + 1; j < coords.length; j++){
+    const nextInp = inputs[key(...coords[j])];
+    if(nextInp && !nextInp.readOnly){ nextInp.focus(); return; }
   }
-  if(i>0)focusCell(...coords[i-1]);
+  if(i >= 0 && i < coords.length - 1) focusCell(...coords[i + 1]);
 }
-function renderClues(dir,id){
-  const el=$(id);
-  entries.filter(e=>e.dir===dir).sort((a,b)=>a.number-b.number).forEach(e=>{
-    const d=document.createElement('div');
-    d.className='clue';d.dataset.number=e.number;d.dataset.dir=e.dir;
-    d.innerHTML='<b>'+e.number+'</b><span>'+e.clue+'</span>';
-    d.onclick=()=>{selected=e;activeDir=e.dir;highlight();focusCell(e.r,e.c);};
+
+function movePrev(r, c){
+  if(!selected) return;
+  const coords = cellCoords(selected);
+  const i = coords.findIndex(p => p[0] === r && p[1] === c);
+  for(let j = i - 1; j >= 0; j--){
+    const prevInp = inputs[key(...coords[j])];
+    if(prevInp && !prevInp.readOnly){ prevInp.focus(); return; }
+  }
+  if(i > 0) focusCell(...coords[i - 1]);
+}
+
+function renderClues(dir, id){
+  const el = $(id);
+  el.innerHTML = '';
+  entries.filter(e => e.dir === dir).sort((a,b) => a.number - b.number).forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'clue';
+    d.dataset.number = e.number;
+    d.dataset.dir = e.dir;
+    d.innerHTML = '<b>' + e.number + '</b><span>' + e.clue + '</span>';
+    d.onclick = () => {
+      audio.sfx('click');
+      selected = e;
+      activeDir = e.dir;
+      highlight();
+      const coords = cellCoords(e);
+      const firstEditable = coords.find(([rr,cc]) => inputs[key(rr,cc)] && !inputs[key(rr,cc)].readOnly);
+      if(firstEditable) focusCell(firstEditable[0], firstEditable[1]);
+      else focusCell(e.r, e.c);
+    };
     el.appendChild(d);
   });
 }
-function getAnswer(e){return cellCoords(e).map(([r,c])=>inputs[key(r,c)]?.value||'').join('');}
+
+function getAnswer(e){
+  return cellCoords(e).map(([r,c]) => inputs[key(r,c)]?.value || '').join('');
+}
+
 function updateHud(){
-  const n=solved.size;
-  $('score').textContent=score;
-  $('solved').textContent=n+' / '+entries.length;
-  $('accuracy').textContent=(wrongChecks+n?Math.round(n/(n+wrongChecks)*100):100)+'%';
-  $('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-  $('timerfill').style.width=(seconds/300*100)+'%';
-  $('timerfill').style.background=seconds<60?'#ff5e8a':'linear-gradient(90deg,#a78bfa,#22e5d2,#ffd147)';
+  const scoreEl = $('score');
+  const tBox = $('timerBox');
+  if(demoMode){
+    scoreEl.textContent = 'DEMO';
+    scoreEl.classList.remove('neg');
+    $('solved').textContent = solved.size + ' / ' + entries.length;
+    $('accuracy').textContent = '100%';
+    $('time').textContent = 'DEMO';
+    tBox.classList.remove('warn', 'urgent');
+    tBox.classList.add('demo-mode');
+    $('timerfill').style.width = '100%';
+    $('timerfill').style.background = 'linear-gradient(90deg,#1e40af,#059669,#f59e0b)';
+    $('hint').disabled = true;
+    $('clear').disabled = true;
+    return;
+  }
+  tBox.classList.remove('demo-mode');
+  scoreEl.textContent = score.toLocaleString();
+  scoreEl.classList.toggle('neg', score < 0);
+  $('solved').textContent = solved.size + ' / ' + entries.length;
+  const totalEntries = correctInputs + wrongInputs;
+  $('accuracy').textContent = (totalEntries ? Math.round((correctInputs / totalEntries) * 100) : 100) + '%';
+  $('time').textContent = formatClock(seconds);
+  $('timerfill').style.width = Math.max(0, (seconds / TOTAL_TIME) * 100) + '%';
+  tBox.classList.toggle('urgent', seconds <= 30);
+  tBox.classList.toggle('warn', seconds > 30 && seconds <= 60);
+  $('timerfill').style.background = seconds <= 30
+    ? '#dc2626'
+    : (seconds <= 60 ? 'linear-gradient(90deg,#d97706,#f59e0b)' : 'linear-gradient(90deg,#1e40af,#059669)');
+  $('hint').disabled = !playing || paused || ended;
+  $('clear').disabled = !playing || paused || ended;
 }
-function setFeedback(t,cls=''){$('feedback').className='feedback '+cls;$('feedback').textContent=t;}
 
-function entriesAtCell(r,c){
-  return entries.filter(e=>cellCoords(e).some(p=>p[0]===r&&p[1]===c));
+function setFeedback(t, cls = ''){
+  $('feedback').className = 'feedback ' + cls;
+  $('feedback').textContent = t;
 }
 
-function clearWrongForCell(r,c){
-  entriesAtCell(r,c).forEach(e=>{
-    const id=e.number+'-'+e.dir;
-    if(solved.has(id))return;
-    cellCoords(e).forEach(([rr,cc])=>{
-      const cell=inputs[key(rr,cc)]?.parentElement;
-      if(cell&&!cell.classList.contains('correct'))cell.classList.remove('wrong');
-    });
-  });
+function updateCellColor(r, c){
+  const inp = inputs[key(r,c)];
+  if(!inp) return;
+  const cell = inp.parentElement;
+  if(inp.readOnly){ cell.classList.remove('wrong'); cell.classList.add('correct'); return; }
+  cell.classList.remove('correct', 'wrong');
+  if(!inp.value) return;
+  if(inp.value === solution[key(r,c)]) cell.classList.add('correct');
+  else cell.classList.add('wrong');
 }
 
-function autoCheckCell(r,c){
-  if(!playing||paused||ended)return;
-  const touching=entriesAtCell(r,c);
-  let newlySolved=[];
-  let wrongWords=0;
+function autoCheckCell(r, c, wasRightLetter = true){
+  if((!playing && !demoMode) || paused || ended) return;
+  updateCellColor(r, c);
+  const touching = entriesAtCell(r, c);
+  const newlySolved = [];
+  let earnedPts = 0;
+  let cleanBonusHit = false;
 
-  touching.forEach(e=>{
-    const id=e.number+'-'+e.dir;
-    if(solved.has(id))return;
-    const ans=getAnswer(e);
-    if(ans.length<e.word.length){
-      cellCoords(e).forEach(([rr,cc])=>{
-        const cell=inputs[key(rr,cc)]?.parentElement;
-        if(cell&&!cell.classList.contains('correct'))cell.classList.remove('wrong');
-      });
-      return;
-    }
-    if(ans===e.word){
+  touching.forEach(e => {
+    const id = e.number + '-' + e.dir;
+    if(solved.has(id)) return;
+    const ans = getAnswer(e);
+    if(ans.length < e.word.length) return;
+    if(ans === e.word){
       solved.add(id);
-      delete lastWrong[id];
-      score+=100;
       newlySolved.push(e.word);
-      cellCoords(e).forEach(([rr,cc])=>{
-        const inp=inputs[key(rr,cc)];
-        inp.readOnly=true;
-        inp.parentElement.classList.remove('wrong');
+      if(!demoMode){
+        const isClean = !wordTainted[id];
+        const pts = 120 + (isClean ? 25 : 0);
+        if(isClean){ cleanWords++; cleanBonusHit = true; }
+        score += pts;
+        earnedPts += pts;
+      }
+      cellCoords(e).forEach(([rr,cc]) => {
+        const inp = inputs[key(rr,cc)];
+        inp.readOnly = true;
+        inp.parentElement.classList.remove('wrong', 'demo-pulse');
         inp.parentElement.classList.add('correct');
       });
-    }else{
-      cellCoords(e).forEach(([rr,cc])=>{
-        const cell=inputs[key(rr,cc)]?.parentElement;
-        if(cell&&!cell.classList.contains('correct'))cell.classList.add('wrong');
-      });
-      if(lastWrong[id]!==ans){
-        lastWrong[id]=ans;
-        wrongChecks++;
-        wrongWords++;
-        score=Math.max(0,score-20);
-      }
     }
   });
 
-  if(newlySolved.length){
-    audio.sfx('good');
-    setFeedback('✅ Correct: '+newlySolved.join(', ')+'! +'+(newlySolved.length*100)+' points.','good');
-  }else if(wrongWords){
-    audio.sfx('bad');
-    setFeedback('❌ Incorrect word (−'+(wrongWords*20)+' pts). Fix the red letters!','bad');
+  if(demoMode){
+    if(newlySolved.length){
+      if(solved.size === entries.length){
+        demoDone = true;
+        audio.sfx('demoOk');
+        $('demoStepLabel').textContent = '🎉 DEMO COMPLETE!';
+        $('demoStepText').innerHTML = 'You solved both <b>PROFIT</b> &amp; <b>IDEA</b> with instant Green/Red feedback!';
+        $('demoDoneBar').classList.add('show');
+        setFeedback('🎉 Awesome! Both practice words solved — click ▶ Start Game to play the full 8-word crossword!', 'good');
+      } else {
+        audio.sfx('wordOk');
+        $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 2 OF 2';
+        $('demoStepText').innerHTML = 'Nice! Typing <b>I</b> solved <b>PROFIT</b> across too! Now finish typing <b>D, E, A</b> down to complete <b>IDEA</b>.';
+        setFeedback('✅ PROFIT solved across! Now finish typing D, E, A to solve IDEA!', 'good');
+      }
+    } else if(wasRightLetter){
+      setFeedback('🟢 Green box! Keep typing the remaining letters of IDEA!', 'good');
+    }
+    highlight();
+    updateHud();
+    return;
   }
-  highlight();updateHud();
-  if(solved.size===entries.length)finish(true);
+
+  if(newlySolved.length){
+    audio.sfx('wordOk');
+    setFeedback('✅ Solved ' + newlySolved.join(' & ') + '! +' + earnedPts + ' pts' + (cleanBonusHit ? ' (✨ Clean First-Try Bonus!)' : '') + '!', 'good');
+  }
+  highlight();
+  updateHud();
+  if(solved.size === entries.length) finish(true);
 }
 
 function hint(){
-  if(!playing||paused||ended||!selected)return setFeedback('Select a clue first to reveal a letter.','bad');
-  const coords=cellCoords(selected),idx=coords.findIndex(([r,c])=>!inputs[key(r,c)].value);
-  if(idx<0)return setFeedback('This word has no empty letters.','bad');
-  const [r,c]=coords[idx];
-  inputs[key(r,c)].value=selected.word[idx];
-  inputs[key(r,c)].parentElement.classList.remove('wrong');
-  score=Math.max(0,score-30);
-  audio.sfx('click');
-  setFeedback('Revealed letter '+selected.word[idx]+' (−30 points).','good');
+  if(demoMode || !playing || paused || ended) return;
+  if(!selected){ setFeedback('Select a clue or square first to reveal a letter.', 'bad'); return; }
+  const coords = cellCoords(selected);
+  let idx = coords.findIndex(([r,c]) => !inputs[key(r,c)].value);
+  if(idx < 0) idx = coords.findIndex(([r,c]) => inputs[key(r,c)].value !== solution[key(r,c)]);
+  if(idx < 0){ setFeedback('This word is already complete!', 'bad'); return; }
+  const [r, c] = coords[idx];
+  const inp = inputs[key(r,c)];
+  inp.value = selected.word[idx];
+  updateCellColor(r, c);
+  hintsUsed++;
+  score -= 20;
+  entriesAtCell(r, c).forEach(e => { wordTainted[e.number + '-' + e.dir] = true; });
+  audio.sfx('hint');
+  setFeedback('💡 Revealed letter "' + selected.word[idx] + '" (−20 pts).', 'good');
   updateHud();
-  autoCheckCell(r,c);
+  autoCheckCell(r, c, true);
 }
 
 function clearWord(){
-  if(!playing||paused||!selected)return;
-  const id=selected.number+'-'+selected.dir;
-  delete lastWrong[id];
-  cellCoords(selected).forEach(([r,c])=>{
-    const inp=inputs[key(r,c)];
-    if(!inp.readOnly&&!inp.parentElement.classList.contains('correct')){
-      inp.value='';
-      inp.parentElement.classList.remove('wrong');
+  if(demoMode || !playing || paused || ended || !selected) return;
+  audio.sfx('click');
+  cellCoords(selected).forEach(([r,c]) => {
+    const inp = inputs[key(r,c)];
+    if(!inp.readOnly){
+      inp.value = '';
+      inp.parentElement.classList.remove('wrong', 'correct');
     }
   });
-  focusCell(selected.r,selected.c);
+  setFeedback('🧹 Cleared unlocked squares in ' + selected.number + (selected.dir === 'A' ? ' Across' : ' Down') + '.');
+  const firstEditable = cellCoords(selected).find(([r,c]) => !inputs[key(r,c)].readOnly);
+  if(firstEditable) focusCell(firstEditable[0], firstEditable[1]);
 }
 
 function revealAllAnswersOnGrid(){
-  entries.forEach(e=>{
-    const wasSolved = solved.has(e.number+'-'+e.dir);
-    cellCoords(e).forEach(([r,c], idx)=>{
+  entries.forEach(e => {
+    const wasSolved = solved.has(e.number + '-' + e.dir);
+    cellCoords(e).forEach(([r,c], idx) => {
       const inp = inputs[key(r,c)];
-      if(!inp)return;
+      if(!inp) return;
       inp.value = e.word[idx];
       inp.disabled = true;
       const cell = inp.parentElement;
-      cell.classList.remove('wrong','active');
-      if(!wasSolved && !cell.classList.contains('correct')){
-        cell.classList.add('revealed-ans');
-      }
+      cell.classList.remove('wrong', 'active', 'demo-pulse');
+      if(!wasSolved && !cell.classList.contains('correct')) cell.classList.add('revealed-ans');
     });
   });
-  setFeedback('All 10 answers revealed on the grid! (Green = Solved, Gold = Revealed)','good');
+  setFeedback('All ' + entries.length + ' answers revealed on the grid! (Green = Solved · Gold = Revealed)', 'good');
 }
 
 async function finish(won){
-  if(ended)return;
-  ended=true;playing=false;paused=false;clearInterval(timer);
-  audio.stopMusic();audio.sfx(won?'win':'bad');
-  let bonus=0;
-  if(won){bonus=seconds*2;score+=bonus;updateHud();}
-  // Automatically reveal all answers on the crossword grid!
+  if(ended) return;
+  ended = true;
+  playing = false;
+  paused = false;
+  clearInterval(timer);
+  timer = null;
+  audio.stopMusic();
+  audio.sfx(won ? 'win' : (solved.size >= 4 ? 'demoOk' : 'bad'));
+
+  const timeBonus = won ? seconds * 2 : 0;
+  score += timeBonus;
+  updateHud();
   revealAllAnswersOnGrid();
+
   const res = await window.FinPlayBridge.finishAttempt(score);
   const st = window.FinPlayBridge.getState();
   const rem = res.attemptsLeft ?? st.attemptsLeft;
   const canAgain = st.isAdmin || rem > 0;
-  const btnText = canAgain ? (st.isAdmin ? 'PLAY ANOTHER (PREVIEW)' : `🚀 PLAY ANOTHER PUZZLE (${rem} LEFT)`) : '🕹️ BACK TO ARCADE';
-  const sortedEntries = [...entries].sort((a,b)=>a.number-b.number || (a.dir==='A'?-1:1));
-  const answerKeyHtml = '<div class="answer-key">' + sortedEntries.map(e => {
-    const ok = solved.has(e.number+'-'+e.dir);
-    return '<div class="ak-item'+(ok?' ok':'')+'"><span>'+(ok?'✅':'💡')+'</span><span>'+e.number+(e.dir==='A'?'A':'D')+': <b>'+e.word+'</b></span></div>';
-  }).join('') + '</div>';
+  if(won && !res.isNewBest) window.FinPlayBridge.celebrate();
 
-  const heading = won
-    ? '<div style="font-size:42px;">🏆</div><h2>Crossword Completed!</h2><p>Awesome job! You solved all '+entries.length+' words · Score: <b style="color:#ffd147;font-size:22px;">'+score+'</b> (Time bonus: +'+bonus+')</p>'
-    : '<div style="font-size:42px;">⏱️</div><h2>Time is up!</h2><p>You solved <b>'+solved.size+' / '+entries.length+'</b> words · Final score: <b style="color:#ffd147;font-size:22px;">'+score+'</b></p>';
+  const stars = (won || (solved.size >= 7 && score >= 750)) ? '⭐⭐⭐' : (solved.size >= 5 ? '⭐⭐' : '⭐');
+  $('endEmoji').textContent = won ? '🏆' : (solved.size >= 5 ? '📰' : '⏱️');
+  $('endTitle').textContent = won ? 'Crossword Mastered!' : 'Time Is Up!';
+  $('endStars').textContent = stars;
+  $('endSubtitle').textContent = won
+    ? `Brilliant editorial finish! All ${entries.length} words solved (+${timeBonus} time bonus · ${cleanWords} clean words)!`
+    : `You solved ${solved.size} / ${entries.length} words — missed answers are highlighted in gold on the grid.`;
 
-  $('modal').style.width = 'min(540px,100%)';
-  $('modal').innerHTML = heading +
-    '<div style="font-size:11px;color:#a6b7db;text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin-top:6px;">All 10 Answers (✅ Solved · 💡 Revealed)</div>' +
-    answerKeyHtml +
-    '<p style="margin:6px 0 8px;font-size:13px;">Best score: <b>'+(res.bestScore??st.bestScore)+'</b>'+(st.isAdmin?'':' · Tries left: <b>'+rem+'</b>')+'</p>' +
-    '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">' +
-      '<button class="btn secondary" id="inspectGridBtn">👀 View Filled Grid</button>' +
-      '<button class="btn" id="nextBtn">'+btnText+'</button>' +
-    '</div>';
-  $('overlay').style.display='flex';
-  $('nextBtn').onclick=()=>{if(!canAgain){location.href='/';return;}location.reload();};
-  $('inspectGridBtn').onclick=()=>{
-    $('overlay').style.display='none';
-    $('reviewBar').style.display='flex';
-  };
-  $('backToResultsBtn').onclick=()=>{
-    $('reviewBar').style.display='none';
-    $('overlay').style.display='flex';
-  };
+  const fs = $('finalScore');
+  fs.textContent = score.toLocaleString() + ' pts';
+  fs.classList.toggle('neg', score < 0);
+  $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+  $('sumWords').textContent = solved.size + ' / ' + entries.length;
+  $('sumTimeHints').textContent = formatClock(seconds) + ' · ' + hintsUsed + '💡';
+
+  const sortedEntries = [...entries].sort((a,b) => a.number - b.number || (a.dir === 'A' ? -1 : 1));
+  $('answerKey').innerHTML = sortedEntries.map(e => {
+    const ok = solved.has(e.number + '-' + e.dir);
+    return '<div class="ak-item' + (ok ? ' ok' : '') + '"><span>' + (ok ? '✅' : '💡') + '</span><span>' + e.number + (e.dir === 'A' ? 'A' : 'D') + ': <b>' + e.word + '</b></span></div>';
+  }).join('');
+
+  $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+  const nextBtn = $('nextBtn');
+  if(!canAgain){
+    nextBtn.textContent = '🕹️ Back to Arcade';
+    nextBtn.onclick = () => { location.href = '/'; };
+  } else {
+    nextBtn.textContent = st.isAdmin ? '▶ Play New Puzzle' : `▶ Play New Puzzle (${rem} left)`;
+    nextBtn.onclick = start;
+  }
+  $('endOverlay').style.display = 'flex';
+}
+
+function startDemo(){
+  clearInterval(timer);
+  timer = null;
+  audio.stopMusic();
+  audio.sfx('click');
+
+  demoMode = true;
+  demoDone = false;
+  playing = false;
+  paused = false;
+  ended = false;
+
+  $('overlay').style.display = 'none';
+  $('endOverlay').style.display = 'none';
+  $('pauseOverlay').style.display = 'none';
+  $('reviewBar').style.display = 'none';
+  $('demoHud').classList.add('show');
+  $('demoDoneBar').classList.remove('show');
+  $('actionRow').style.display = 'none';
+  $('pauseBtn').textContent = '⏸ Pause';
+
+  $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 1 OF 2';
+  $('demoStepText').innerHTML = 'Type <b>I D E A</b> into the highlighted <b>2 DOWN</b> column — watch each square turn Green or Red instantly!';
+
+  loadPuzzleBoard(DEMO_PUZZLE, true);
+
+  // Pre-fill P, R, O, F, _, T so PROFIT is ready to lock as soon as 'I' is typed!
+  [[0,0,'P'], [0,1,'R'], [0,2,'O'], [0,3,'F'], [0,5,'T']].forEach(([r,c,ch]) => {
+    const inp = inputs[key(r,c)];
+    if(inp){
+      inp.value = ch;
+      inp.readOnly = true;
+      inp.parentElement.classList.add('correct');
+    }
+  });
+  inputs[key(0,4)].parentElement.classList.add('demo-pulse');
+
+  selected = entries.find(e => e.dir === 'D');
+  activeDir = 'D';
+  highlight();
+  updateHud();
+  setFeedback('🎓 Demo Mode (no timer, no penalty): Type I, D, E, A into the column to solve both words!');
+  setTimeout(() => { fitGridSize(); focusCell(0, 4); }, 60);
 }
 
 async function start(){
-  if(starting)return;
-  starting=true;
+  if(starting) return;
+  starting = true;
   try{
+    clearInterval(timer);
+    timer = null;
+    if(playing && !demoMode && !ended){
+      playing = false;
+      audio.stopMusic();
+      await window.FinPlayBridge.finishAttempt(score);
+    }
     const res = await window.FinPlayBridge.beginAttempt();
-    if(!res.ok)return;
-    playing=true;paused=false;
-    $('overlay').style.display='none';
-    audio.startMusic();
-    timer=setInterval(()=>{
-      if(!playing||paused)return;
-      seconds--;updateHud();
-      if(seconds<=0)finish(false);
-    },1000);
+    if(!res.ok) return;
+
+    demoMode = false;
+    demoDone = false;
+    score = 0;
+    seconds = TOTAL_TIME;
+    hintsUsed = 0;
+    cleanWords = 0;
+    correctInputs = 0;
+    wrongInputs = 0;
+    ended = false;
+    playing = true;
+    paused = false;
+
+    $('overlay').style.display = 'none';
+    $('endOverlay').style.display = 'none';
+    $('pauseOverlay').style.display = 'none';
+    $('reviewBar').style.display = 'none';
+    $('demoHud').classList.remove('show');
+    $('demoDoneBar').classList.remove('show');
+    $('actionRow').style.display = 'flex';
+    $('pauseBtn').textContent = '⏸ Pause';
+
+    loadPuzzleBoard(buildRandomCrossword(), false);
+    if(entries.length){
+      selected = entries[0];
+      activeDir = selected.dir;
+      highlight();
+    }
     updateHud();
-    fitGridSize();
-  }finally{starting=false;}
+    setFeedback('Click a clue or square and type — Green = Right, Red = Wrong (−10 pts), Word Solved = +120 (+25 Clean)!');
+    audio.sfx('start');
+    audio.startMusic();
+
+    timer = setInterval(() => {
+      if(!playing || paused || ended || demoMode) return;
+      seconds--;
+      if(seconds > 0 && seconds <= 3) audio.sfx('tick');
+      updateHud();
+      if(seconds <= 0) finish(false);
+    }, 1000);
+
+    setTimeout(() => {
+      fitGridSize();
+      if(selected) focusCell(selected.r, selected.c);
+    }, 60);
+  } finally {
+    starting = false;
+  }
 }
 
 function pauseGame(){
-  if(!playing||paused||ended)return;
-  paused=true;audio.pauseMusic();
-  $('pauseBtn').textContent='▶ Resume';
-  $('pauseOverlay').style.display='flex';
+  if(!playing || paused || ended || demoMode) return;
+  paused = true;
+  audio.pauseMusic();
+  audio.sfx('click');
+  $('pauseBtn').textContent = '▶ Resume';
+  $('pauseOverlay').style.display = 'flex';
 }
 function resumeGame(){
-  if(!playing||!paused||ended)return;
-  paused=false;audio.resumeMusic();
-  $('pauseBtn').textContent='⏸ Pause';
-  $('pauseOverlay').style.display='none';
+  if(!playing || !paused || ended) return;
+  paused = false;
+  audio.resumeMusic();
+  audio.sfx('click');
+  $('pauseBtn').textContent = '⏸ Pause';
+  $('pauseOverlay').style.display = 'none';
 }
 
-function syncMusicBtn(){$('musicBtn').textContent=audio.muted?'🔇 Muted':'🎵 Music';}
+function syncMusicBtn(){ $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
 syncMusicBtn();
-$('musicBtn').onclick=()=>{audio.toggleMute();syncMusicBtn();};
-$('pauseBtn').onclick=()=>{if(paused)resumeGame();else pauseGame();};
-$('resumeBtn').onclick=resumeGame;
-$('fullscreenBtn').onclick=async()=>{
-  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(_){}
+$('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+$('pauseBtn').onclick = () => { if(paused) resumeGame(); else pauseGame(); };
+$('resumeBtn').onclick = resumeGame;
+$('fullscreenBtn').onclick = async () => {
+  try { if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(_) {}
 };
-document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'✕ Exit':'⛶ Full';setTimeout(fitGridSize,60);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)pauseGame();});
-window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&playing&&!ended){e.preventDefault();if(paused)resumeGame();else pauseGame();}
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full';
+  setTimeout(fitGridSize, 60);
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden && playing && !paused && !demoMode) pauseGame();
+});
+window.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && playing && !ended && !demoMode){
+    e.preventDefault();
+    if(paused) resumeGame(); else pauseGame();
+  }
 });
 
-$('hint').onclick=hint;$('clear').onclick=clearWord;$('start').onclick=start;
-window.addEventListener('resize',fitGridSize);
-renderGrid();renderClues('A','across');renderClues('D','down');updateHud();
-window.FinPlayBridge.init('accounting-crossword').then(()=>setTimeout(fitGridSize,60));
+$('hint').onclick = hint;
+$('clear').onclick = clearWord;
+$('start').onclick = start;
+$('demoBtn').onclick = startDemo;
+$('demoHudBtn').onclick = startDemo;
+$('skipDemoBtn').onclick = start;
+$('demoStartRealBtn').onclick = start;
+$('nextBtn').onclick = start;
+$('inspectGridBtn').onclick = () => { audio.sfx('click'); $('endOverlay').style.display = 'none'; $('reviewBar').style.display = 'flex'; };
+$('backToResultsBtn').onclick = () => { audio.sfx('click'); $('reviewBar').style.display = 'none'; $('endOverlay').style.display = 'flex'; };
+
+window.addEventListener('resize', fitGridSize);
+
+loadPuzzleBoard(buildRandomCrossword(), false);
+updateHud();
+window.FinPlayBridge.init('accounting-crossword').then(() => setTimeout(fitGridSize, 60));
 })();
-</script></body></html>
+</script>
+</body>
+</html>

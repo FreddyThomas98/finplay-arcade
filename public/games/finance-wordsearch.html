@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Finance Word Search | FinPlay Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f8fafc;
+  --sheet:#ffffff;
+  --ink:#0f172a;
+  --ink-soft:#334155;
+  --muted:#64748b;
+  --line:#cbd5e1;
+  --indigo:#4f46e5;
+  --mint:#10b981;
+  --amber:#d97706;
+  --rose:#e11d48;
+  --marker-active:#fde047;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:var(--paper);color:var(--ink);
+  font-family:'Plus Jakarta Sans',system-ui,Segoe UI,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+/* Clean Dotted Bullet-Journal Paper Surface */
+.app{
+  flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;
+  padding:6px 12px 7px;gap:6px;overflow:hidden;
+  background-color:#f4f6f9;
+  background-image:radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+  background-size:20px 20px;
+}
+
+/* Crisp Stationery Header Bar */
+.hudbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  background:var(--sheet);
+  border:2px solid #cbd5e1;border-left:6px solid var(--indigo);
+  border-radius:13px;padding:5px 12px;
+  box-shadow:0 4px 14px rgba(15,23,42,.07);
+}
+.hud-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.logo{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,#fef08a,#fde047);
+  border:1.5px solid #eab308;
+  display:grid;place-items:center;font-size:18px;
+}
+.brand-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:-.02em;margin-right:2px;color:var(--ink);
+}
+.brand-title span{color:var(--indigo)}
+.stat{
+  background:#f8fafc;border:1.5px solid #e2e8f0;
+  border-radius:9px;padding:3px 9px;min-width:62px;text-align:center;line-height:1.12;
+}
+.stat small{display:block;font-size:8.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat b{font-family:'Space Grotesk',sans-serif;font-size:16.5px;font-variant-numeric:tabular-nums;transition:color .18s}
+#scoreVal{color:var(--indigo)}
+#scoreVal.neg{color:var(--rose)}
+#foundVal{color:#059669}
+#hintsVal{color:var(--amber)}
+
+/* Bold High-Contrast Stopwatch Pill */
+.timer-stat{
+  background:var(--ink);border:2px solid var(--ink);
+  border-radius:10px;padding:3px 12px;min-width:92px;text-align:center;line-height:1.08;
+  box-shadow:0 4px 12px rgba(15,23,42,.18);transition:border-color .2s,background .2s;
+}
+.timer-stat.warn{background:#78350f;border-color:#d97706}
+.timer-stat.urgent{background:#9f1239;border-color:#e11d48;animation:tPulse .55s ease-in-out infinite alternate}
+.timer-stat.demo-mode{background:#312e81;border-color:#4f46e5}
+@keyframes tPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.timer-stat small{display:block;font-size:8px;font-weight:800;color:#cbd5e1;letter-spacing:.1em;text-transform:uppercase}
+.timer-stat b{font-family:'Space Grotesk',sans-serif;font-size:19.5px;color:#fde047;font-variant-numeric:tabular-nums}
+.timer-stat.warn b{color:#fef08a}
+.timer-stat.urgent b{color:#ffe4e6}
+
+.hud-right{display:flex;align-items:center;gap:5px}
+.icon-btn{
+  border:1.5px solid #cbd5e1;border-radius:9px;padding:5px 9px;
+  background:#f8fafc;color:var(--ink);font:inherit;font-weight:700;font-size:11.5px;
+  cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;
+}
+.icon-btn:hover{background:#eef2ff;border-color:var(--indigo);color:var(--indigo)}
+.icon-btn.demo-pill{background:#eef2ff;border-color:var(--indigo);color:var(--indigo)}
+.icon-btn.demo-pill:hover{background:var(--indigo);color:#fff}
+
+.timer-bar{
+  flex-shrink:0;height:8px;background:#e2e8f0;border:1px solid #cbd5e1;
+  border-radius:99px;overflow:hidden;
+}
+.timer-fill{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,#4f46e5,#06b6d4,#10b981);
+  transition:width .2s linear;
+}
+
+/* Main 2-Column Stationery Layout */
+.layout{
+  flex:1;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,.78fr);gap:10px;overflow:hidden;
+}
+.panel{
+  background:var(--sheet);
+  border:2px solid #cbd5e1;border-radius:15px;padding:9px 13px;
+  min-width:0;min-height:0;display:flex;flex-direction:column;
+  box-shadow:0 6px 20px rgba(15,23,42,.07);overflow:hidden;
+}
+.panelhead{
+  flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-bottom:6px;padding-bottom:6px;border-bottom:1.5px dashed #e2e8f0;
+}
+.eyebrow{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.selection-pill{
+  font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;letter-spacing:.14em;
+  padding:3px 13px;border-radius:99px;min-height:26px;min-width:112px;text-align:center;
+  background:#fef08a;border:1.5px solid #eab308;color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.selection-pill.idle{
+  background:#f1f5f9;color:var(--muted);letter-spacing:.03em;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;border-color:#cbd5e1;
+}
+
+/* Guided Demo Banner & Celebration Bar */
+.demo-hud{
+  display:none;flex-shrink:0;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(90deg,#312e81,#4f46e5);color:#fff;
+  border:1.5px solid #3730a3;border-radius:11px;padding:7px 11px;margin-bottom:6px;
+  box-shadow:0 4px 14px rgba(79,70,229,.22);
+}
+.demo-hud.show{display:flex}
+.demo-card{min-width:0}
+.demo-card small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fde047;margin-bottom:1px}
+.demo-card p{margin:0;font-size:12.5px;font-weight:600;line-height:1.32;color:#f8fafc}
+.demo-skip{
+  flex-shrink:0;border:1.5px solid #fde047;background:#0f172a;color:#fde047;
+  border-radius:8px;padding:6px 11px;font:inherit;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  transition:background .14s,color .14s;
+}
+.demo-skip:hover{background:#fde047;color:#0f172a}
+
+.demo-done-bar{
+  display:none;flex-shrink:0;align-items:center;justify-content:space-between;gap:10px;
+  background:#ecfdf5;border:2px solid #10b981;border-radius:11px;padding:7px 12px;margin-top:6px;
+  box-shadow:0 4px 12px rgba(16,185,129,.18);
+}
+.demo-done-bar.show{display:flex}
+.demo-done-bar b{font-family:'Space Grotesk',sans-serif;font-size:15px;color:#065f46;display:block}
+.demo-done-bar span{font-size:12px;color:#047857;font-weight:600}
+
+/* Crisp White Dotted-Notebook 12x12 Word Search Sheet */
+.grid-wrap{
+  flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:2px;
+}
+.ws-board{
+  position:relative;
+  background-color:#ffffff;
+  border:2.5px solid #334155;
+  border-radius:12px;padding:7px;
+  box-shadow:0 8px 22px rgba(15,23,42,.1);
+  touch-action:none;
+}
+.hl-svg{
+  position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);
+  pointer-events:none;z-index:1;overflow:visible;
+}
+.ws-grid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(12,var(--cell,34px));
+  grid-template-rows:repeat(12,var(--cell,34px));
+  gap:0;
+  border-top:1.5px solid #94a3b8;
+  border-left:1.5px solid #94a3b8;
+}
+.cell{
+  width:var(--cell,34px);height:var(--cell,34px);
+  display:grid;place-items:center;border-radius:0;
+  border-right:1.5px solid #cbd5e1;
+  border-bottom:1.5px solid #cbd5e1;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:calc(var(--cell,34px) * 0.55);font-weight:700;color:#0f172a;
+  cursor:pointer;transition:transform .1s,color .12s;
+}
+.cell:hover{color:var(--indigo)}
+.cell.selecting{color:#0f172a;transform:scale(1.12)}
+.cell.start-pin{
+  outline:2.5px solid var(--indigo);outline-offset:-2px;
+  background:rgba(79,70,229,.14);color:var(--indigo);
+}
+.cell.hint-pulse{
+  background:#fde047;color:#0f172a;
+  outline:2.5px solid #d97706;
+  animation:hintBlink .65s ease-in-out infinite alternate;
+}
+@keyframes hintBlink{
+  from{transform:scale(1)}
+  to{transform:scale(1.14)}
+}
+@keyframes demoShimmer{
+  0%,100%{opacity:.28}
+  50%{opacity:.72}
+}
+.demo-shimmer-line{animation:demoShimmer 1.3s ease-in-out infinite}
+
+/* Right Panel: Clean Notebook 10-Word Checklist */
+.word-list{
+  flex:1;min-height:0;overflow-y:auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;
+  padding-right:2px;
+}
+.witem{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:8px 11px;border-radius:10px;
+  background:#f8fafc;border:1.5px solid #cbd5e1;
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(13.5px,1.4vw,16px);font-weight:700;
+  letter-spacing:.04em;color:var(--ink);
+  transition:all .22s;
+}
+.witem small{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:800;color:var(--indigo);letter-spacing:0}
+.witem .wdot{
+  width:11px;height:11px;border-radius:50%;flex-shrink:0;
+  background:#cbd5e1;border:1px solid rgba(15,23,42,.15);
+}
+.witem.found{
+  background:#ecfdf5;border-color:#6ee7b7;
+  color:#047857;text-decoration:line-through;opacity:.88;
+}
+.witem.missed{
+  background:#fef9c3;border-color:#eab308;
+  color:#854d0e;
+}
+
+.side-actions{
+  flex-shrink:0;display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px;
+}
+.btn{
+  border:0;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:800;font-size:13px;
+  cursor:pointer;background:var(--indigo);color:#ffffff;
+  box-shadow:0 3px 0 #3730a3;transition:transform .12s,filter .15s;
+}
+.btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.btn.hint-btn{background:#fef08a;color:#422006;border:1.5px solid #eab308;box-shadow:0 3px 0 #ca8a04}
+.btn.demo-cta{background:#059669;color:#fff;box-shadow:0 3px 0 #065f46}
+.btn.secondary{background:#f1f5f9;color:var(--ink);border:1.5px solid #cbd5e1;box-shadow:none}
+.btn.secondary:hover:not(:disabled){border-color:var(--indigo);background:#eef2ff}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+.dir-tip{
+  margin-top:7px;flex-shrink:0;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;padding:6px 9px;line-height:1.38;
+}
+
+/* Bottom Finance Meaning Bar */
+.insight-bar{
+  flex-shrink:0;min-height:33px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:10px;padding:5px 12px;font-size:13px;font-weight:700;
+  background:var(--sheet);border:1.5px solid #cbd5e1;color:var(--ink-soft);
+  transition:all .2s;
+}
+.insight-bar.good{color:#065f46;border-color:#10b981;background:#ecfdf5}
+.insight-bar.bad{color:#9f1239;border-color:#f43f5e;background:#fff1f2}
+
+/* Floating Review Bar after Timeout */
+.review-bar{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:75;
+  display:none;align-items:center;gap:12px;
+  background:var(--ink);color:#fff;border:2px solid #fde047;border-radius:99px;
+  padding:8px 16px;box-shadow:0 12px 32px rgba(15,23,42,.35);font-size:13px;font-weight:700;
+}
+
+/* Modals (Gold-Standard 2-Card Start + Star Scorecard End) */
+.overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:14px;z-index:90;
+}
+.modal{
+  max-width:575px;width:100%;max-height:94dvh;overflow-y:auto;
+  background:var(--sheet);
+  border:2px solid #94a3b8;border-top:6px solid var(--indigo);border-radius:20px;
+  padding:22px 24px;text-align:center;color:var(--ink);
+  box-shadow:0 24px 64px rgba(15,23,42,.32);
+}
+.emoji{font-size:44px;line-height:1.05}
+.modal h2{font-family:'Space Grotesk',sans-serif;margin:6px 0 4px;font-size:29px;color:var(--ink)}
+.modal p{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:6px 0}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left}
+.guide-card{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-top:3.5px solid var(--indigo);
+  border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-soft);line-height:1.46;
+}
+.guide-card.scoring{border-top-color:var(--amber)}
+.guide-card h3{margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--ink)}
+.guide-card ul{margin:0;padding-left:16px}
+.guide-card li{margin:4px 0}
+
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+.primary-btn{
+  min-width:190px;border:0;border-radius:12px;padding:12px 22px;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;cursor:pointer;
+  background:var(--indigo);color:#ffffff;
+  box-shadow:0 4px 0 #3730a3;transition:transform .12s,filter .12s;
+}
+.primary-btn:hover{filter:brightness(1.07)}
+.primary-btn:active{transform:translateY(2px)}
+.secondary-btn{
+  min-width:185px;border:2px solid var(--indigo);border-radius:12px;padding:11px 18px;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;cursor:pointer;
+  background:#eef2ff;color:var(--indigo);
+  box-shadow:0 4px 0 #c7d2fe;transition:transform .12s,background .14s;
+}
+.secondary-btn:hover{background:#e0e7ff}
+.secondary-btn:active{transform:translateY(2px)}
+
+.star-row{font-size:30px;letter-spacing:6px;margin:2px 0 4px}
+.final-score{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;color:var(--indigo);margin:2px 0 6px}
+.final-score.neg{color:var(--rose)}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sum-card{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:11px;padding:8px}
+.sum-card small{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em}
+.sum-card b{font-family:'Space Grotesk',sans-serif;font-size:18px;color:var(--ink)}
+
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr;grid-template-rows:1.35fr .65fr}
+  .logo,.brand-title{display:none}
+  .word-list{grid-template-columns:repeat(2,1fr);gap:5px}
+  .witem{padding:6px 9px;font-size:13px}
+  .dir-tip{display:none}
+}
+@media(max-width:640px){
+  .app{padding:5px;gap:5px}
+  .panel{padding:7px 9px}
+  .guide-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hudbar">
+    <div class="hud-left">
+      <div class="logo">🔍</div>
+      <div class="brand-title">Finance <span>Word Search</span></div>
+      <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+      <div class="stat"><small>Found</small><b id="foundVal">0 / 10</b></div>
+      <div class="stat"><small>Hints</small><b id="hintsVal">3</b></div>
+      <div class="timer-stat" id="timerBox">
+        <small>⏱ TIME LEFT</small>
+        <b id="timerVal">03:30</b>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn demo-pill" id="demoHudBtn" title="Interactive 10-second Guided Demo">🎓 Demo</button>
+      <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause Game (Esc)">⏸ Pause</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+    </div>
+  </header>
+
+  <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+
+  <div class="layout">
+    <!-- LEFT: 12x12 CLASSIC WORD SEARCH BOARD (or 5x5 Guided Demo Board) -->
+    <section class="panel">
+      <div class="panelhead">
+        <span class="eyebrow" id="boardEyebrow">12 × 12 Grid · Trading, P&amp;L &amp; Balance Sheet</span>
+        <div class="selection-pill idle" id="selPill">Drag across letters</div>
+      </div>
+
+      <!-- Guided Demo Callout Banner -->
+      <div class="demo-hud" id="demoHud">
+        <div class="demo-card">
+          <small id="demoStepLabel">🎓 GUIDED DEMO · CLICK &amp; DRAG</small>
+          <p id="demoStepText">Drag across <b>S A L E S</b> (highlighted shimmer on Row 2) — or try <b>COST</b> written backwards (<b>T S O C</b>) on Row 4!</p>
+        </div>
+        <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+      </div>
+
+      <div class="grid-wrap" id="gridWrap">
+        <div class="ws-board" id="wsBoard">
+          <svg class="hl-svg" id="hlSvg" aria-hidden="true"></svg>
+          <div class="ws-grid" id="wsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Guided Demo Celebration Bar -->
+      <div class="demo-done-bar" id="demoDoneBar">
+        <div>
+          <b id="demoDoneTitle">🎉 Nice Highlight! You’ve got it!</b>
+          <span id="demoDoneText">Try the reverse word too, or jump right into the full 12 × 12 grid!</span>
+        </div>
+        <button class="btn demo-cta" id="demoStartRealBtn" style="white-space:nowrap;padding:8px 16px;font-size:13.5px;">▶ Start Game</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: 10 WORDS TO FIND -->
+    <aside class="panel">
+      <div class="panelhead">
+        <span class="eyebrow" id="listEyebrow">Words To Find</span>
+        <span class="eyebrow" style="color:var(--indigo)" id="remainText">10 Left</span>
+      </div>
+      <div class="word-list" id="wordList"></div>
+      <div class="side-actions" id="sideActions">
+        <button type="button" class="btn hint-btn" id="hintBtn">💡 Hint (−25)</button>
+      </div>
+      <div class="dir-tip">
+        ↔ Forward · ↩ Reverse · ↕ Vertical · ⤢ Diagonal<br>
+        Click &amp; drag across letters (or tap Start letter → End letter)!
+      </div>
+    </aside>
+  </div>
+
+  <div class="insight-bar" id="insightBar">
+    🔍 Find all 10 hidden finance words in the 12 × 12 letter grid — highlight forward, backward, vertically, or diagonally!
+  </div>
+</div>
+
+<!-- INTRO MODAL -->
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="emoji">🖍️</div>
+    <h2>Finance Word Search</h2>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🔍 How to Play</h3>
+        <ul>
+          <li>Find <b>10 hidden words</b> from Trading, P&amp;L &amp; Balance Sheet inside the <b>12 × 12 grid</b>.</li>
+          <li><b>Click &amp; drag</b> across letters (or tap Start → End) in any direction: <b>Forward, Reverse, Vertical, or Diagonal</b>.</li>
+          <li>Tap <b>💡 Hint</b> anytime to flash the first letter of an unfound word.</li>
+        </ul>
+      </div>
+      <div class="guide-card scoring">
+        <h3>🏆 Rules &amp; Scoring</h3>
+        <ul>
+          <li><b>1 Round · 3:30 Clock · Play the Full Game</b> — mistakes deduct points instead.</li>
+          <li><b>+100</b> Word Found · <b>+25</b> Fast Combo (within 10s) · <b>+2/sec</b> Speed Bonus.</li>
+          <li><b>−25</b> Hint (3 available) · <b>−10</b> Wrong Word Selection.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+      <button class="primary-btn" id="startBtn">▶ Start Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseOverlay" style="display:none">
+  <div class="modal" style="max-width:440px">
+    <div class="emoji">⏸️</div>
+    <h2>Search Paused</h2>
+    <p>The countdown clock is paused safely until you return.</p>
+    <div class="btn-row">
+      <button class="primary-btn" id="resumeBtn">▶ Resume Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- END / VICTORY MODAL -->
+<div class="overlay" id="endOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">All 10 Words Found!</h2>
+    <div class="star-row" id="endStars">⭐⭐⭐</div>
+    <p id="endSubtitle">Sharp eyes! You cleared the entire 12 × 12 Finance Word Search!</p>
+    <div class="final-score" id="finalScore">0 pts</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#d97706">0</b></div>
+      <div class="sum-card"><small>Words Found</small><b id="sumFound" style="color:#059669">10 / 10</b></div>
+      <div class="sum-card"><small>Time · Hints</small><b id="sumTimeHints" style="color:#4f46e5">00:00 · 0💡</b></div>
+    </div>
+    <p id="endTriesNote" style="font-size:13px;margin:4px 0 4px;"></p>
+    <div class="btn-row">
+      <button class="secondary-btn" id="inspectBtn">👀 View Grid</button>
+      <button class="primary-btn" id="playAgainBtn">🔍 Play New Grid</button>
+    </div>
+  </div>
+</div>
+
+<div class="review-bar" id="reviewBar">
+  <span>💡 Pastel = Found · Amber Dashed = Missed Words</span>
+  <button class="btn" id="backResBtn" style="padding:7px 14px;font-size:12px;">🏁 Results</button>
+</div>
+
+<script src="/js/game-bridge.js"></script>
+<script>
+(() => {
+  'use strict';
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  const TRACK = {
+    bpm: 98, leadWave: 'sine', bassWave: 'sine', leadGain: 0.036, bassGain: 0.032,
+    lead: [65, 69, 72, 77, 76, 72, 69, 0, 67, 70, 74, 79, 77, 74, 70, 0,
+           69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
+    bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0,
+           45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
+  };
+  const DRAG_SCALE = [440, 493.9, 523.3, 587.3, 659.3, 740, 784, 880, 987.8, 1046.5, 1174.7, 1318.5];
+  class SearchAudio {
+    constructor() {
+      this.ctx = null; this.muted = localStorage.getItem('finplay_muted') === '1';
+      this.playing = false; this.paused = false; this.step = 0; this.timer = null;
+    }
+    ensureCtx() {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    tone(freq, dur = 0.09, wave = 'sine', vol = 0.04, delay = 0) {
+      if (this.muted || !freq) return;
+      const c = this.ensureCtx(); if (!c) return;
+      try {
+        const now = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+        o.type = wave; o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+    startMusic() { this.playing = true; this.paused = false; this._loop(); }
+    stopMusic() { this.playing = false; this.paused = false; clearInterval(this.timer); this.timer = null; }
+    pauseMusic() { this.paused = true; clearInterval(this.timer); this.timer = null; }
+    resumeMusic() { if (!this.playing) return; this.paused = false; this._loop(); }
+    _loop() {
+      clearInterval(this.timer);
+      if (this.muted || !this.playing || this.paused) return;
+      const stepMs = Math.round((60000 / TRACK.bpm) / 2);
+      this.ensureCtx();
+      this.timer = setInterval(() => {
+        if (this.muted || !this.playing || this.paused || document.hidden) return;
+        const i = this.step % TRACK.lead.length;
+        if (TRACK.lead[i]) this.tone(midi(TRACK.lead[i]), (stepMs / 1000) * 0.9, TRACK.leadWave, TRACK.leadGain);
+        if (TRACK.bass[i]) this.tone(midi(TRACK.bass[i]), (stepMs / 1000) * 1.1, TRACK.bassWave, TRACK.bassGain);
+        this.step++;
+      }, stepMs);
+    }
+    toggleMute() {
+      this.muted = !this.muted;
+      try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {}
+      if (this.muted) { clearInterval(this.timer); this.timer = null; }
+      else { this.ensureCtx(); this._loop(); this.sfx('click'); }
+      return this.muted;
+    }
+    sfx(kind, stepIdx = 0) {
+      if (this.muted) return;
+      switch (kind) {
+        case 'start':
+          this.tone(392, 0.08, 'triangle', 0.055, 0);
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(659.2, 0.16, 'triangle', 0.065, 0.16);
+          break;
+        case 'drag':
+          this.tone(DRAG_SCALE[Math.max(0, Math.min(stepIdx, DRAG_SCALE.length - 1))], 0.05, 'triangle', 0.038, 0);
+          break;
+        case 'tick':
+          this.tone(760, 0.05, 'triangle', 0.052, 0);
+          break;
+        case 'found':
+          this.tone(587.3, 0.08, 'triangle', 0.055, 0);
+          this.tone(784, 0.09, 'triangle', 0.055, 0.06);
+          this.tone(1046.5, 0.18, 'sine', 0.062, 0.13);
+          break;
+        case 'combo':
+          this.tone(1174.7, 0.09, 'sine', 0.055, 0.16);
+          this.tone(1318.5, 0.16, 'sine', 0.06, 0.23);
+          break;
+        case 'hint':
+          this.tone(784, 0.09, 'sine', 0.05, 0);
+          this.tone(1046.5, 0.14, 'triangle', 0.055, 0.07);
+          break;
+        case 'bad':
+          this.tone(205, 0.11, 'sawtooth', 0.04, 0);
+          this.tone(150, 0.14, 'triangle', 0.042, 0.075);
+          break;
+        case 'demoOk':
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+          this.tone(659.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(784, 0.12, 'triangle', 0.065, 0.16);
+          this.tone(1046.5, 0.24, 'sine', 0.07, 0.24);
+          break;
+        case 'win':
+          [523.2, 659.2, 784, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.06, i * 0.09));
+          break;
+        default:
+          this.tone(540, 0.045, 'sine', 0.035, 0);
+      }
+    }
+  }
+  window.SearchAudio = new SearchAudio();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const GRID_SIZE = 12;
+  const WORD_COUNT = 10;
+  const TOTAL_TIME = 210; // 3:30
+  const MAX_HINTS = 3;
+
+  // 28 simple, clear Trading Account, P&L, and Balance Sheet words
+  const TRADING_WORDS = [
+    { word: 'SALES',   tip: 'Trading A/c: Top-line revenue earned from selling goods to customers.' },
+    { word: 'STOCK',   tip: 'Trading A/c & Balance Sheet: Unsold goods kept in inventory.' },
+    { word: 'GOODS',   tip: 'Trading A/c: Merchandise bought or produced to sell for profit.' },
+    { word: 'WAGES',   tip: 'Trading A/c: Direct pay earned by factory or shop-floor workers.' },
+    { word: 'GROSS',   tip: 'Trading A/c: Gross Profit = Sales minus direct Cost of Goods Sold.' },
+    { word: 'COSTS',   tip: 'Trading A/c: Direct costs incurred to buy or make goods sold.' },
+    { word: 'TRADE',   tip: 'Trading A/c: Buying and selling goods to earn Gross Profit.' },
+    { word: 'BUYING',  tip: 'Trading A/c: Purchasing merchandise or raw material for resale.' }
+  ];
+
+  const PNL_WORDS = [
+    { word: 'PROFIT',  tip: 'P&L Account: Money left over when revenue exceeds all expenses.' },
+    { word: 'LOSS',    tip: 'P&L Account: Result when total expenses are greater than income.' },
+    { word: 'RENT',    tip: 'P&L Account: Indirect operating expense for shop or office space.' },
+    { word: 'SALARY',  tip: 'P&L Account: Regular pay for office staff and management.' },
+    { word: 'TAX',     tip: 'P&L Account: Government tax deducted from PBT to get PAT.' },
+    { word: 'INCOME',  tip: 'P&L Account: Total earnings from sales, commission, or fees.' },
+    { word: 'MARGIN',  tip: 'P&L Account: Share of profit earned on every unit of sales.' },
+    { word: 'EXPENSE', tip: 'P&L Account: Day-to-day indirect cost of running the business.' },
+    { word: 'REVENUE', tip: 'P&L Account: Top-line earnings generated from core operations.' },
+    { word: 'BILLS',   tip: 'P&L Account: Utility and service bills paid during operations.' }
+  ];
+
+  const BS_WORDS = [
+    { word: 'ASSET',   tip: 'Balance Sheet: Valuable resource owned by the business (Fixed or Current).' },
+    { word: 'CASH',    tip: 'Balance Sheet: Most liquid Current Asset available immediately.' },
+    { word: 'LOAN',    tip: 'Balance Sheet: Borrowed liability (Long-Term or Short-Term).' },
+    { word: 'DEBT',    tip: 'Balance Sheet: External funds borrowed that must be repaid.' },
+    { word: 'EQUITY',  tip: 'Balance Sheet: Owner’s net share (Assets minus Liabilities).' },
+    { word: 'CAPITAL', tip: 'Balance Sheet: Share Capital invested by owners into the business.' },
+    { word: 'DEBTOR',  tip: 'Balance Sheet: Customer who owes money for credit sales (Current Asset).' },
+    { word: 'RESERVE', tip: 'Balance Sheet: Reserves & Surplus retained from past profits.' },
+    { word: 'FIXED',   tip: 'Balance Sheet: Fixed Assets like land, buildings, and machinery.' },
+    { word: 'BANK',    tip: 'Balance Sheet: Liquid business funds held in bank accounts.' }
+  ];
+
+  // 10 Authentic Pastel Stationery Highlighter Marker Colors
+  const PALETTE = [
+    '#fde047', '#6ee7b7', '#fda4af', '#7dd3fc', '#c4b5fd',
+    '#fdba74', '#bef264', '#5eead4', '#f0abfc', '#93c5fd'
+  ];
+
+  const DIRS = [
+    [0, 1], [0, -1], [1, 0], [-1, 0],
+    [1, 1], [1, -1], [-1, 1], [-1, -1]
+  ];
+
+  // Crisp 5x5 Guided Demo Grid: SALES (forward row 1) + COST (reverse T S O C row 3)
+  const DEMO_GRID_ROWS = [
+    ['B', 'P', 'N', 'K', 'R'],
+    ['S', 'A', 'L', 'E', 'S'],
+    ['D', 'F', 'H', 'J', 'M'],
+    ['G', 'T', 'S', 'O', 'C'],
+    ['W', 'V', 'Z', 'Q', 'U']
+  ];
+
+  const $ = id => document.getElementById(id);
+  const audio = window.SearchAudio;
+
+  let currentGridSize = GRID_SIZE;
+  let grid = [], cellEls = [], placedWords = [];
+  let playing = false, paused = false, ended = false, starting = false;
+  let demoMode = false, demoDone = false;
+  let score = 0, hintsLeft = MAX_HINTS, timeLeft = TOTAL_TIME, lastFoundAt = 0, timerId = null;
+  let dragging = false, startCell = null, activeLine = [], clickAnchor = null, hintedCell = null;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function setInsight(text, cls = '') {
+    const el = $('insightBar');
+    el.className = 'insight-bar' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function updateHud() {
+    const foundCount = placedWords.filter(w => w.found).length;
+    const scoreEl = $('scoreVal');
+    const box = $('timerBox');
+
+    if (demoMode) {
+      scoreEl.textContent = 'DEMO';
+      scoreEl.classList.remove('neg');
+      $('foundVal').textContent = `${foundCount} / ${placedWords.length}`;
+      $('remainText').textContent = `${placedWords.length - foundCount} Left`;
+      $('hintsVal').textContent = '—';
+      $('hintBtn').disabled = true;
+      $('timerVal').textContent = 'DEMO';
+      $('timerFill').style.width = '100%';
+      $('timerFill').style.background = 'linear-gradient(90deg,#4f46e5,#10b981,#f59e0b)';
+      box.classList.remove('warn', 'urgent');
+      box.classList.add('demo-mode');
+      return;
+    }
+
+    box.classList.remove('demo-mode');
+    scoreEl.textContent = score.toLocaleString();
+    scoreEl.classList.toggle('neg', score < 0);
+    $('foundVal').textContent = `${foundCount} / ${placedWords.length}`;
+    $('remainText').textContent = `${placedWords.length - foundCount} Left`;
+    $('hintsVal').textContent = String(hintsLeft);
+    $('hintBtn').disabled = !playing || paused || ended || hintsLeft <= 0 || foundCount >= placedWords.length;
+
+    $('timerVal').textContent = formatTime(timeLeft);
+    $('timerFill').style.width = Math.max(0, (timeLeft / TOTAL_TIME) * 100) + '%';
+    box.classList.remove('warn', 'urgent');
+    if (timeLeft <= 25) {
+      box.classList.add('urgent');
+      $('timerFill').style.background = 'linear-gradient(90deg,#e11d48,#fb7185)';
+    } else if (timeLeft <= 60) {
+      box.classList.add('warn');
+      $('timerFill').style.background = 'linear-gradient(90deg,#d97706,#f59e0b)';
+    } else {
+      $('timerFill').style.background = 'linear-gradient(90deg,#4f46e5,#06b6d4,#10b981)';
+    }
+  }
+
+  function generatePuzzle() {
+    currentGridSize = GRID_SIZE;
+    // Pick a fresh randomized balanced set of 10 simple words across Trading (3), P&L (4) & Balance Sheet (3)
+    const chosen = shuffle([
+      ...shuffle(TRADING_WORDS).slice(0, 3),
+      ...shuffle(PNL_WORDS).slice(0, 4),
+      ...shuffle(BS_WORDS).slice(0, 3)
+    ]);
+    const ordered = chosen.slice().sort((a, b) => b.word.length - a.word.length);
+
+    for (let boardTry = 0; boardTry < 30; boardTry++) {
+      const g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+      const placements = [];
+      // Heavy Forward & Reverse mix (3 fwd horizontal, 3 rev horizontal, 1 down, 1 up-rev, 2 diag)
+      const diagPick = shuffle([[1, 1], [-1, -1], [1, -1], [-1, 1]]).slice(0, 2);
+      const dirBag = shuffle([
+        [0, 1], [0, 1], [0, 1],
+        [0, -1], [0, -1], [0, -1],
+        [1, 0], [-1, 0],
+        ...diagPick
+      ]);
+      let allPlaced = true;
+
+      for (let wi = 0; wi < ordered.length; wi++) {
+        const entry = ordered[wi];
+        const w = entry.word;
+        const dirsToTry = [dirBag[wi % dirBag.length], ...shuffle(DIRS)];
+        let bestPlacement = null;
+
+        for (const [dr, dc] of dirsToTry) {
+          for (let t = 0; t < 45; t++) {
+            const r0 = Math.floor(Math.random() * GRID_SIZE);
+            const c0 = Math.floor(Math.random() * GRID_SIZE);
+            const rEnd = r0 + dr * (w.length - 1);
+            const cEnd = c0 + dc * (w.length - 1);
+            if (rEnd < 0 || rEnd >= GRID_SIZE || cEnd < 0 || cEnd >= GRID_SIZE) continue;
+
+            let fits = true, overlaps = 0;
+            const coords = [];
+            for (let k = 0; k < w.length; k++) {
+              const rr = r0 + dr * k, cc = c0 + dc * k;
+              const existing = g[rr][cc];
+              if (existing && existing !== w[k]) { fits = false; break; }
+              if (existing === w[k]) overlaps++;
+              coords.push({ r: rr, c: cc });
+            }
+            if (fits) {
+              bestPlacement = coords;
+              if (overlaps > 0) break;
+            }
+          }
+          if (bestPlacement) break;
+        }
+
+        if (!bestPlacement) { allPlaced = false; break; }
+        bestPlacement.forEach((p, k) => { g[p.r][p.c] = w[k]; });
+        placements.push({
+          word: entry.word, tip: entry.tip,
+          color: PALETTE[wi % PALETTE.length],
+          cells: bestPlacement, found: false
+        });
+      }
+
+      if (allPlaced) {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!g[r][c]) g[r][c] = letters[Math.floor(Math.random() * letters.length)];
+          }
+        }
+        grid = g;
+        placedWords = placements.sort((a, b) => a.word.localeCompare(b.word));
+        return;
+      }
+    }
+  }
+
+  function setupDemoBoard() {
+    currentGridSize = 5;
+    grid = DEMO_GRID_ROWS.map(row => row.slice());
+    placedWords = [
+      {
+        word: 'SALES',
+        badge: '→ Forward',
+        tip: 'Trading A/c: Top-line revenue earned from selling goods to customers.',
+        color: '#6ee7b7',
+        cells: [{ r: 1, c: 0 }, { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 1, c: 3 }, { r: 1, c: 4 }],
+        found: false
+      },
+      {
+        word: 'COST',
+        badge: '← Reverse',
+        tip: 'Trading A/c: Direct cost of buying or making goods — hidden backwards as T S O C!',
+        color: '#7dd3fc',
+        cells: [{ r: 3, c: 4 }, { r: 3, c: 3 }, { r: 3, c: 2 }, { r: 3, c: 1 }],
+        found: false
+      }
+    ];
+  }
+
+  function fitGrid() {
+    const wrap = $('gridWrap');
+    const r = wrap.getBoundingClientRect();
+    if (r.width < 40 || r.height < 40) return;
+    const avail = Math.min(r.width - 20, r.height - 20);
+    const maxCell = demoMode ? 64 : 43;
+    const sz = Math.max(20, Math.min(maxCell, Math.floor(avail / currentGridSize)));
+    const gridEl = $('wsGrid');
+    gridEl.style.gridTemplateColumns = `repeat(${currentGridSize}, var(--cell, 34px))`;
+    gridEl.style.gridTemplateRows = `repeat(${currentGridSize}, var(--cell, 34px))`;
+    gridEl.style.setProperty('--cell', sz + 'px');
+    requestAnimationFrame(drawHighlights);
+  }
+
+  function renderBoard() {
+    const el = $('wsGrid');
+    el.innerHTML = '';
+    cellEls = Array.from({ length: currentGridSize }, () => Array(currentGridSize).fill(null));
+
+    for (let r = 0; r < currentGridSize; r++) {
+      for (let c = 0; c < currentGridSize; c++) {
+        const d = document.createElement('div');
+        d.className = 'cell';
+        d.dataset.r = r;
+        d.dataset.c = c;
+        d.textContent = grid[r][c];
+        el.appendChild(d);
+        cellEls[r][c] = d;
+      }
+    }
+    fitGrid();
+  }
+
+  function renderWordList(showMissed = false) {
+    const list = $('wordList');
+    list.innerHTML = '';
+    placedWords.forEach(w => {
+      const d = document.createElement('div');
+      d.className = 'witem' + (w.found ? ' found' : (showMissed ? ' missed' : ''));
+      const dotCol = w.found ? w.color : (showMissed ? '#eab308' : '#cbd5e1');
+      const badge = w.badge ? ` <small>${w.badge}</small>` : '';
+      d.innerHTML = `<span>${w.found ? '✅ ' : (showMissed ? '💡 ' : '')}${w.word}${badge}</span><span class="wdot" style="background:${dotCol}"></span>`;
+      list.appendChild(d);
+    });
+  }
+
+  function cellCenter(r, c) {
+    const cell = cellEls[r]?.[c];
+    if (!cell) return { x: 0, y: 0 };
+    return { x: cell.offsetLeft + cell.offsetWidth / 2, y: cell.offsetTop + cell.offsetHeight / 2 };
+  }
+
+  // Real Pastel Highlighter Marker Strokes + Demo Shimmer Guide on Crisp White Notebook Grid
+  function drawHighlights() {
+    const svg = $('hlSvg');
+    const gridEl = $('wsGrid');
+    const w = gridEl.clientWidth, h = gridEl.clientHeight;
+    if (w < 20 || h < 20) return;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+    const cellSz = cellEls[0]?.[0]?.offsetWidth || 32;
+    const strokeW = Math.round(cellSz * 0.78);
+    let html = '';
+
+    // Animated Demo Shimmer Guide for next unfound demo word
+    if (demoMode && activeLine.length === 0) {
+      const targetDemo = placedWords.find(pw => !pw.found);
+      if (targetDemo) {
+        const a = cellCenter(targetDemo.cells[0].r, targetDemo.cells[0].c);
+        const b = cellCenter(targetDemo.cells[targetDemo.cells.length - 1].r, targetDemo.cells[targetDemo.cells.length - 1].c);
+        html += `<line class="demo-shimmer-line" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fde047" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7" opacity="0.85"/>`;
+        html += `<circle r="${Math.max(7, Math.round(cellSz * 0.16))}" fill="#4f46e5" opacity="0.9">
+          <animate attributeName="cx" values="${a.x};${b.x};${a.x}" dur="2.1s" repeatCount="indefinite"/>
+          <animate attributeName="cy" values="${a.y};${b.y};${a.y}" dur="2.1s" repeatCount="indefinite"/>
+        </circle>`;
+      }
+    }
+
+    placedWords.forEach(pw => {
+      if (!pw.found && !ended) return;
+      const a = cellCenter(pw.cells[0].r, pw.cells[0].c);
+      const b = cellCenter(pw.cells[pw.cells.length - 1].r, pw.cells[pw.cells.length - 1].c);
+      if (pw.found) {
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${pw.color}" stroke-width="${strokeW}" stroke-linecap="round" opacity="0.76"/>`;
+      } else if (ended) {
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fde047" stroke-width="${strokeW}" stroke-linecap="round" opacity="0.45"/>`;
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ca8a04" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.95"/>`;
+      }
+    });
+
+    if (activeLine.length >= 1) {
+      const a = cellCenter(activeLine[0].r, activeLine[0].c);
+      const b = cellCenter(activeLine[activeLine.length - 1].r, activeLine[activeLine.length - 1].c);
+      html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fde047" stroke-width="${strokeW}" stroke-linecap="round" opacity="0.78"/>`;
+      html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>`;
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function buildSnappedLine(r0, c0, r1, c1) {
+    const drRaw = r1 - r0, dcRaw = c1 - c0;
+    if (drRaw === 0 && dcRaw === 0) return [{ r: r0, c: c0 }];
+    const angle = Math.atan2(drRaw, dcRaw);
+    const octant = Math.round(angle / (Math.PI / 4));
+    const snappedAngle = octant * (Math.PI / 4);
+    const stepR = Math.round(Math.sin(snappedAngle));
+    const stepC = Math.round(Math.cos(snappedAngle));
+    const steps = Math.max(Math.abs(drRaw), Math.abs(dcRaw));
+    const line = [];
+    for (let k = 0; k <= steps; k++) {
+      const rr = r0 + stepR * k, cc = c0 + stepC * k;
+      if (rr < 0 || rr >= currentGridSize || cc < 0 || cc >= currentGridSize) break;
+      line.push({ r: rr, c: cc });
+    }
+    return line;
+  }
+
+  function updateSelectionVisuals() {
+    for (let r = 0; r < currentGridSize; r++) {
+      for (let c = 0; c < currentGridSize; c++) {
+        cellEls[r]?.[c]?.classList.remove('selecting', 'start-pin');
+      }
+    }
+    activeLine.forEach(p => cellEls[p.r]?.[p.c]?.classList.add('selecting'));
+    if (clickAnchor) cellEls[clickAnchor.r]?.[clickAnchor.c]?.classList.add('start-pin');
+
+    const pill = $('selPill');
+    if (activeLine.length) {
+      const str = activeLine.map(p => grid[p.r][p.c]).join('');
+      pill.classList.remove('idle');
+      pill.textContent = str;
+    } else if (clickAnchor) {
+      pill.classList.remove('idle');
+      pill.textContent = grid[clickAnchor.r][clickAnchor.c] + ' → ?';
+    } else {
+      pill.classList.add('idle');
+      pill.textContent = 'Drag across letters';
+    }
+    drawHighlights();
+  }
+
+  function clearHintPulse() {
+    if (hintedCell) {
+      cellEls[hintedCell.r]?.[hintedCell.c]?.classList.remove('hint-pulse');
+      hintedCell = null;
+    }
+  }
+
+  function checkLineMatch(line) {
+    if (line.length < 2) return 'short';
+    const fwd = line.map(p => grid[p.r][p.c]).join('');
+    const rev = fwd.split('').reverse().join('');
+    const match = placedWords.find(w => !w.found && (w.word === fwd || w.word === rev));
+    if (!match) {
+      const alreadyFound = placedWords.some(w => w.found && (w.word === fwd || w.word === rev));
+      return alreadyFound ? 'already' : 'miss';
+    }
+
+    match.found = true;
+    match.cells = line.slice();
+    clearHintPulse();
+
+    if (demoMode) {
+      demoDone = true;
+      audio.sfx('demoOk');
+      renderWordList(false);
+      drawHighlights();
+      updateHud();
+
+      const allFound = placedWords.every(w => w.found);
+      $('demoDoneBar').classList.add('show');
+      if (allFound) {
+        $('demoStepLabel').textContent = '🎉 DEMO COMPLETE!';
+        $('demoStepText').innerHTML = 'You highlighted both <b>SALES</b> (forward) &amp; <b>COST</b> (reverse)! Ready for the 12 × 12 grid?';
+        $('demoDoneTitle').textContent = '🎉 Forward & Reverse Mastered!';
+        $('demoDoneText').textContent = 'Pastel highlighters locked in — click Start Game to hunt 10 words!';
+      } else {
+        const other = placedWords.find(w => !w.found);
+        $('demoStepLabel').textContent = '🎓 GUIDED DEMO · BONUS PRACTICE';
+        $('demoStepText').innerHTML = other.word === 'COST'
+          ? 'Nice! Now try dragging across <b>COST</b> written in REVERSE (<b>T S O C</b> on Row 4) — or jump straight into the game!'
+          : 'Nice! Now try dragging across <b>S A L E S</b> forward on Row 2 — or jump straight into the game!';
+        $('demoDoneTitle').textContent = `🎉 Found ${match.word}! Pastel Highlighter Locked!`;
+        $('demoDoneText').textContent = `Try ${other.word} (${other.badge}) too, or click Start Game now!`;
+      }
+      setInsight(`✅ Found ${match.word}! ${match.tip}`, 'good');
+      return 'found';
+    }
+
+    const now = performance.now();
+    const fastCombo = lastFoundAt > 0 && (now - lastFoundAt) <= 10000;
+    lastFoundAt = now;
+    const pts = 100 + (fastCombo ? 25 : 0);
+    score += pts;
+
+    audio.sfx('found');
+    if (fastCombo) audio.sfx('combo');
+    renderWordList(false);
+    drawHighlights();
+    updateHud();
+    setInsight(`✅ Found ${match.word}! +${pts} pts${fastCombo ? ' (⚡ Fast Combo!)' : ''} — ${match.tip}`, 'good');
+
+    if (placedWords.every(w => w.found)) finishGame(true);
+    return 'found';
+  }
+
+  function handleWrongDrag(line) {
+    audio.sfx('bad');
+    if (demoMode) {
+      setInsight('🔴 Not a target word — follow the golden shimmer guide across SALES or COST (no penalty in Demo)!', 'bad');
+      return;
+    }
+    score -= 10;
+    updateHud();
+    const str = line.map(p => grid[p.r][p.c]).join('');
+    setInsight(`❌ "${str}" is not one of the hidden words (−10 pts) — try another line!`, 'bad');
+  }
+
+  function useHint() {
+    if (demoMode || !playing || paused || ended || hintsLeft <= 0) return;
+    const unfound = placedWords.filter(w => !w.found);
+    if (!unfound.length) return;
+    const target = unfound[Math.floor(Math.random() * unfound.length)];
+    clearHintPulse();
+    hintedCell = target.cells[0];
+    cellEls[hintedCell.r][hintedCell.c].classList.add('hint-pulse');
+    hintsLeft--;
+    score -= 25;
+    audio.sfx('hint');
+    updateHud();
+    setInsight(`💡 Hint (−25 pts): Look at the flashing "${target.word[0]}" to find ${target.word}!`);
+  }
+
+  function cellFromPoint(clientX, clientY, clamp = false) {
+    const gridEl = $('wsGrid');
+    const rect = gridEl.getBoundingClientRect();
+    if (!clamp && (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom)) return null;
+    const cx = Math.max(rect.left + 1, Math.min(rect.right - 1, clientX));
+    const cy = Math.max(rect.top + 1, Math.min(rect.bottom - 1, clientY));
+    const col = Math.floor(((cx - rect.left) / rect.width) * currentGridSize);
+    const row = Math.floor(((cy - rect.top) / rect.height) * currentGridSize);
+    if (row < 0 || row >= currentGridSize || col < 0 || col >= currentGridSize) return null;
+    return { r: row, c: col };
+  }
+
+  const boardEl = $('wsBoard');
+  boardEl.addEventListener('pointerdown', e => {
+    if ((!playing && !demoMode) || paused || ended) return;
+    const cell = cellFromPoint(e.clientX, e.clientY, false);
+    if (!cell) return;
+    e.preventDefault();
+    try { boardEl.setPointerCapture?.(e.pointerId); } catch (_) {}
+
+    if (clickAnchor && (clickAnchor.r !== cell.r || clickAnchor.c !== cell.c)) {
+      const line = buildSnappedLine(clickAnchor.r, clickAnchor.c, cell.r, cell.c);
+      clickAnchor = null; activeLine = [];
+      const res = checkLineMatch(line);
+      if (res === 'miss') handleWrongDrag(line);
+      updateSelectionVisuals();
+      return;
+    }
+
+    dragging = true; startCell = cell; activeLine = [cell];
+    audio.sfx('drag', 0);
+    updateSelectionVisuals();
+  });
+
+  function onPointerMove(e) {
+    if (!dragging || !startCell || (!playing && !demoMode) || paused || ended) return;
+    const cell = cellFromPoint(e.clientX, e.clientY, true);
+    if (!cell) return;
+    const nextLine = buildSnappedLine(startCell.r, startCell.c, cell.r, cell.c);
+    if (nextLine.length !== activeLine.length ||
+        nextLine[nextLine.length - 1].r !== activeLine[activeLine.length - 1]?.r ||
+        nextLine[nextLine.length - 1].c !== activeLine[activeLine.length - 1]?.c) {
+      activeLine = nextLine;
+      audio.sfx('drag', activeLine.length - 1);
+      updateSelectionVisuals();
+    }
+  }
+  boardEl.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointermove', onPointerMove);
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    const line = activeLine.slice();
+    activeLine = [];
+    if (line.length === 1) {
+      if (clickAnchor && clickAnchor.r === line[0].r && clickAnchor.c === line[0].c) clickAnchor = null;
+      else clickAnchor = line[0];
+    } else {
+      clickAnchor = null;
+      const res = checkLineMatch(line);
+      if (res === 'miss') handleWrongDrag(line);
+    }
+    startCell = null;
+    updateSelectionVisuals();
+  }
+  function cancelDrag() {
+    if (!dragging && !clickAnchor) return;
+    dragging = false; startCell = null; activeLine = []; clickAnchor = null;
+    updateSelectionVisuals();
+  }
+  boardEl.addEventListener('pointerup', endDrag);
+  boardEl.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', cancelDrag);
+
+  async function finishGame(won) {
+    if (ended) return;
+    ended = true; playing = false; paused = false; dragging = false; clickAnchor = null; activeLine = [];
+    clearInterval(timerId); timerId = null; clearHintPulse(); audio.stopMusic();
+
+    const foundCount = placedWords.filter(w => w.found).length;
+    audio.sfx(won ? 'win' : (foundCount >= 5 ? 'demoOk' : 'bad'));
+
+    const timeBonus = won ? Math.round(timeLeft * 2) : 0;
+    score += timeBonus;
+    renderWordList(!won);
+    drawHighlights();
+    updateHud();
+
+    const res = await window.FinPlayBridge.finishAttempt(score);
+    const st = window.FinPlayBridge.getState();
+    const rem = res.attemptsLeft ?? st.attemptsLeft;
+    const canAgain = st.isAdmin || rem > 0;
+    if (won && !res.isNewBest) window.FinPlayBridge.celebrate();
+
+    const hintsUsed = MAX_HINTS - hintsLeft;
+    const stars = won ? '⭐⭐⭐' : (foundCount >= 6 ? '⭐⭐' : '⭐');
+
+    $('endEmoji').textContent = won ? '🏆' : (foundCount >= 6 ? '🔍' : '⏱️');
+    $('endTitle').textContent = won ? 'All 10 Words Found!' : 'Time Is Up!';
+    $('endStars').textContent = stars;
+    $('endSubtitle').textContent = won
+      ? `Brilliant focus! All 10 words highlighted (+${timeBonus} speed bonus)!`
+      : `You found ${foundCount} / ${WORD_COUNT} words. Missed words are highlighted in amber on the grid!`;
+
+    const fs = $('finalScore');
+    fs.textContent = score.toLocaleString() + ' pts';
+    fs.classList.toggle('neg', score < 0);
+    $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+    $('sumFound').textContent = `${foundCount} / ${WORD_COUNT}`;
+    $('sumTimeHints').textContent = `${formatTime(timeLeft)} · ${hintsUsed}💡`;
+    $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+
+    const btn = $('playAgainBtn');
+    if (!canAgain) { btn.textContent = '🕹️ Back to Arcade Hub'; btn.onclick = () => { location.href = '/'; }; }
+    else { btn.textContent = st.isAdmin ? '🔍 Play New Grid' : `🔍 Play New Grid (${rem} left)`; btn.onclick = startGame; }
+    $('endOverlay').style.display = 'grid';
+  }
+
+  function startDemo() {
+    clearInterval(timerId); timerId = null;
+    audio.stopMusic();
+    audio.sfx('click');
+
+    demoMode = true; demoDone = false;
+    playing = false; paused = false; ended = false;
+    dragging = false; startCell = null; clickAnchor = null; activeLine = [];
+    clearHintPulse();
+
+    $('intro').style.display = 'none';
+    $('endOverlay').style.display = 'none';
+    $('pauseOverlay').style.display = 'none';
+    $('reviewBar').style.display = 'none';
+    $('demoHud').classList.add('show');
+    $('demoDoneBar').classList.remove('show');
+    $('sideActions').style.display = 'none';
+    $('pauseBtn').textContent = '⏸ Pause';
+
+    $('boardEyebrow').textContent = '🎓 Mini 5 × 5 Practice Grid (Forward & Reverse)';
+    $('listEyebrow').textContent = 'Practice Words';
+    $('demoStepLabel').textContent = '🎓 GUIDED DEMO · CLICK & DRAG';
+    $('demoStepText').innerHTML = 'Drag across <b>S A L E S</b> (following the golden shimmer on Row 2) — or drag <b>COST</b> written backwards (<b>T S O C</b>) on Row 4!';
+
+    setupDemoBoard();
+    renderBoard();
+    renderWordList(false);
+    updateSelectionVisuals();
+    updateHud();
+    setInsight('🎓 Demo Mode (no timer, no penalty): Click & drag across S A L E S or T S O C to lock in your pastel highlighter!');
+    setTimeout(fitGrid, 60);
+  }
+
+  async function startGame() {
+    if (starting) return;
+    starting = true;
+    try {
+      clearInterval(timerId); timerId = null;
+      if (playing && !demoMode && !ended) { playing = false; audio.stopMusic(); await window.FinPlayBridge.finishAttempt(score); }
+      const res = await window.FinPlayBridge.beginAttempt();
+      if (!res.ok) return;
+
+      demoMode = false; demoDone = false;
+      score = 0; hintsLeft = MAX_HINTS; timeLeft = TOTAL_TIME; lastFoundAt = 0;
+      ended = false; playing = true; paused = false; dragging = false; startCell = null; clickAnchor = null; activeLine = [];
+      clearHintPulse();
+
+      $('intro').style.display = 'none';
+      $('endOverlay').style.display = 'none';
+      $('pauseOverlay').style.display = 'none';
+      $('reviewBar').style.display = 'none';
+      $('demoHud').classList.remove('show');
+      $('demoDoneBar').classList.remove('show');
+      $('sideActions').style.display = 'grid';
+      $('pauseBtn').textContent = '⏸ Pause';
+      $('boardEyebrow').textContent = '12 × 12 Grid · Trading, P&L & Balance Sheet';
+      $('listEyebrow').textContent = 'Words To Find';
+
+      generatePuzzle();
+      renderBoard();
+      renderWordList(false);
+      updateSelectionVisuals();
+      updateHud();
+
+      setInsight('🔍 Find all 10 hidden finance words — +100 Word · +25 Fast Combo · −25 Hint · −10 Wrong Drag!');
+
+      audio.sfx('start');
+      audio.startMusic();
+      timerId = setInterval(() => {
+        if (!playing || paused || ended || demoMode) return;
+        timeLeft--;
+        if (timeLeft > 0 && timeLeft <= 3) audio.sfx('tick');
+        updateHud();
+        if (timeLeft <= 0) finishGame(false);
+      }, 1000);
+      setTimeout(fitGrid, 60);
+    } finally { starting = false; }
+  }
+
+  function pauseGame() {
+    if (!playing || paused || ended || demoMode) return;
+    paused = true; cancelDrag(); audio.pauseMusic(); audio.sfx('click');
+    $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid';
+  }
+  function resumeGame() {
+    if (!playing || !paused || ended) return;
+    paused = false; audio.resumeMusic(); audio.sfx('click');
+    $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none';
+  }
+
+  $('startBtn').onclick = startGame;
+  $('demoBtn').onclick = startDemo;
+  $('demoHudBtn').onclick = startDemo;
+  $('skipDemoBtn').onclick = startGame;
+  $('demoStartRealBtn').onclick = startGame;
+  $('playAgainBtn').onclick = startGame;
+  $('hintBtn').onclick = useHint;
+  $('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+  $('resumeBtn').onclick = resumeGame;
+
+  $('inspectBtn').onclick = () => { audio.sfx('click'); $('endOverlay').style.display = 'none'; $('reviewBar').style.display = 'flex'; drawHighlights(); };
+  $('backResBtn').onclick = () => { audio.sfx('click'); $('reviewBar').style.display = 'none'; $('endOverlay').style.display = 'grid'; };
+
+  function syncMusicBtn() { $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+  syncMusicBtn();
+  $('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+
+  $('fullscreenBtn').onclick = async () => {
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {}
+  };
+  document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(fitGrid, 70); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused && !demoMode) pauseGame(); });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && playing && !ended && !demoMode) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); }
+  });
+  window.addEventListener('resize', fitGrid);
+
+  generatePuzzle();
+  renderBoard();
+  renderWordList(false);
+  updateHud();
+  window.FinPlayBridge.init('finance-wordsearch').then(() => setTimeout(fitGrid, 60));
+})();
+</script>
+</body>
+</html>

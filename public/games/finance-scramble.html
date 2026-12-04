@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Finance Scramble | FinPlay Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --table-bg: #ead9be;
+      --table-deep: #dec6a2;
+      --walnut: #5c3a21;
+      --walnut-dark: #3d2412;
+      --ivory: #fffcf2;
+      --tile-face: #fff9e8;
+      --tile-bevel: #bfa073;
+      --espresso: #26170b;
+      --muted: #6e533c;
+      --emerald: #059669;
+      --terracotta: #c2410c;
+      --amber: #b45309;
+      --line: #cbb089;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--table-bg);
+      color: var(--espresso);
+      font-family: 'DM Sans', system-ui, Segoe UI, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 5px 12px 6px;
+      gap: 5px;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(90deg, rgba(120, 76, 36, .035) 0 3px, transparent 3px 18px),
+        radial-gradient(circle at 20% 10%, rgba(255, 252, 240, .55), transparent 42%),
+        linear-gradient(170deg, #f0e2ca 0%, #e2ccb0 100%);
+    }
+
+    /* Warm Walnut & Brass Tabletop HUD Bar */
+    .hudbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: linear-gradient(180deg, #5e3b21 0%, #462a16 100%);
+      border: 2px solid #8a5c36;
+      border-radius: 13px;
+      padding: 4px 12px;
+      box-shadow: 0 5px 14px rgba(61, 36, 18, .24);
+      color: #fff9eb;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #fff9e6, #e7cfa4);
+      border: 1.5px solid #a87e4c;
+      color: var(--espresso);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 3px 0 #8a6436;
+    }
+
+    .brand-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: .1px;
+      margin-right: 3px;
+      color: #fff8e7;
+    }
+
+    .brand-title span {
+      color: #fcd34d
+    }
+
+    .stat {
+      background: rgba(38, 23, 11, .55);
+      border: 1px solid rgba(252, 211, 77, .28);
+      border-radius: 10px;
+      padding: 3px 10px;
+      min-width: 62px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .stat small {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #e4caa5;
+      text-transform: uppercase;
+      letter-spacing: .08em
+    }
+
+    .stat b {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 16px;
+      font-weight: 800;
+      transition: color .18s;
+    }
+
+    #scoreVal {
+      color: #fcd34d
+    }
+
+    #scoreVal.neg {
+      color: #fb7185
+    }
+
+    #wordVal {
+      color: #fef3c7
+    }
+
+    #streakVal {
+      color: #6ee7b7
+    }
+
+    .round-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(252, 211, 77, .16);
+      border: 1px solid rgba(252, 211, 77, .45);
+      color: #fef3c7;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(252, 211, 77, .35);
+      border-radius: 9px;
+      padding: 5px 9px;
+      background: rgba(255, 248, 231, .1);
+      color: #fff8e7;
+      font: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(252, 211, 77, .22);
+      border-color: #fcd34d
+    }
+
+    /* Clean Word Status + Prominent Countdown Timer Banner */
+    .question-hero {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--ivory);
+      border: 2.5px solid #8a5c36;
+      border-radius: 14px;
+      padding: 6px 14px 7px;
+      box-shadow: 0 5px 14px rgba(61, 36, 18, .13);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .question-hero.urgent {
+      border-color: #dc2626;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, .25);
+    }
+
+    .q-main-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px
+    }
+
+    .q-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0
+    }
+
+    .q-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .q-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      background: #fef3c7;
+      border: 1.5px solid #d97706;
+      color: #92400e;
+    }
+
+    .q-subhint {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted)
+    }
+
+    .q-text {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(16px, 1.85vw, 22px);
+      font-weight: 800;
+      color: var(--espresso);
+      line-height: 1.18;
+    }
+
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+      padding: 3px 12px;
+      border-radius: 11px;
+      background: var(--walnut-dark);
+      border: 2.5px solid #059669;
+      box-shadow: 0 4px 10px rgba(61, 36, 18, .22);
+      transition: border-color .2s, background .2s;
+    }
+
+    .timer-box.warn {
+      border-color: #f59e0b;
+      background: #451a03
+    }
+
+    .timer-box.urgent {
+      border-color: #ef4444;
+      background: #7f1d1d;
+      animation: timerPulse .55s ease-in-out infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from {
+        transform: scale(1)
+      }
+
+      to {
+        transform: scale(1.06)
+      }
+    }
+
+    .timer-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #d6c0a4
+    }
+
+    .timer-num {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(18px, 2.1vw, 24px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box.warn .timer-num {
+      color: #fcd34d
+    }
+
+    .timer-box.urgent .timer-num {
+      color: #fecaca
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 7px;
+      background: #e5d3b7;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #c7ad87;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #059669, #10b981, #f59e0b);
+      transition: width .1s linear;
+    }
+
+    /* Main Wooden Boardgame Tabletop Arena */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      border-radius: 16px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border: 3px solid #8a5c36;
+      background:
+        radial-gradient(circle at 50% 45%, #236148 0%, #174634 75%, #113628 100%);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, .35), 0 8px 22px rgba(61, 36, 18, .22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      gap: 7px;
+    }
+
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5
+    }
+
+    /* Guided Interactive Demo Banner inside Stage */
+    .demo-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: min(680px, 100%);
+      background: rgba(12, 42, 30, .92);
+      border: 2px solid #fcd34d;
+      border-radius: 12px;
+      padding: 6px 12px;
+      color: #fffbeb;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    .demo-hud.show {
+      display: flex
+    }
+
+    .demo-card {
+      min-width: 0;
+      flex: 1
+    }
+
+    .demo-card small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #fcd34d;
+    }
+
+    .demo-card p {
+      margin: 1px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ecfdf5;
+    }
+
+    .demo-skip {
+      border: 1.5px solid #fcd34d;
+      background: rgba(252, 211, 77, .16);
+      color: #fef3c7;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, transform .1s;
+    }
+
+    .demo-skip:hover {
+      background: rgba(252, 211, 77, .3);
+      transform: translateY(-1px)
+    }
+
+    .demo-done-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: min(680px, 100%);
+      background: rgba(6, 78, 59, .95);
+      border: 2px solid #34d399;
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .42);
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    .demo-done-bar.show {
+      display: flex
+    }
+
+    .demo-done-bar b {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 17px;
+      color: #fcd34d;
+      display: block;
+    }
+
+    .demo-done-bar span {
+      font-size: 12.5px;
+      color: #d1fae5;
+      font-weight: 600;
+    }
+
+    .zone-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: #d1fae5;
+      text-align: center;
+      margin-bottom: 4px;
+      opacity: .88;
+    }
+
+    /* Answer Slots Row */
+    .answer-section,
+    .tray-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .slots-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(6px, 1vw, 11px);
+      min-height: 0;
+      padding: 6px 12px;
+      background: rgba(12, 42, 30, .52);
+      border: 1.5px solid rgba(252, 211, 77, .25);
+      border-radius: 14px;
+    }
+
+    .slots-row.shake {
+      animation: rowShake .38s ease-in-out
+    }
+
+    @keyframes rowShake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      20% {
+        transform: translateX(-10px)
+      }
+
+      40% {
+        transform: translateX(10px)
+      }
+
+      60% {
+        transform: translateX(-7px)
+      }
+
+      80% {
+        transform: translateX(7px)
+      }
+    }
+
+    .slot {
+      width: clamp(40px, min(5.6vw, 7.2vh), 62px);
+      height: clamp(42px, 7.2vh, 64px);
+      border-radius: 10px;
+      border: 2.5px dashed rgba(254, 243, 199, .45);
+      background: rgba(10, 33, 24, .55);
+      display: grid;
+      place-items: center;
+      position: relative;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(19px, min(2.6vw, 3.6vh), 30px);
+      font-weight: 800;
+      color: var(--espresso);
+      cursor: default;
+      transition: transform .12s, border-color .16s, background .16s, box-shadow .16s;
+    }
+
+    .slot.next-slot {
+      border-color: #fcd34d;
+      background: rgba(252, 211, 77, .12);
+      box-shadow: 0 0 16px rgba(252, 211, 77, .28);
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: #a87e4c;
+      background: linear-gradient(180deg, #fffdf5 0%, #f5e4c3 100%);
+      color: var(--espresso);
+      box-shadow: 0 5px 0 #8f6838, 0 8px 16px rgba(0, 0, 0, .3);
+      cursor: pointer;
+      animation: tilePop .16s ease-out;
+    }
+
+    .slot.filled:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: #fcd34d;
+    }
+
+    .slot.locked {
+      border-style: solid;
+      border-color: #d97706;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(0, 0, 0, .3);
+      cursor: default;
+    }
+
+    .slot.locked::after {
+      content: '💡';
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .slot.correct {
+      border-style: solid;
+      border-color: #10b981;
+      background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%);
+      color: #064e3b;
+      box-shadow: 0 5px 0 #047857, 0 0 20px rgba(52, 211, 153, .55);
+      animation: winBounce .45s ease;
+    }
+
+    .slot.wrong {
+      border-style: solid;
+      border-color: #ef4444;
+      background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+      color: #7f1d1d;
+      box-shadow: 0 5px 0 #b91c1c;
+    }
+
+    .slot.revealed {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+      color: #713f12;
+      box-shadow: 0 5px 0 #a16207;
+    }
+
+    @keyframes tilePop {
+      0% {
+        transform: scale(.82)
+      }
+
+      60% {
+        transform: scale(1.07)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes winBounce {
+      0% {
+        transform: translateY(0)
+      }
+
+      40% {
+        transform: translateY(-10px) scale(1.06)
+      }
+
+      100% {
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    /* 3D Carved Wooden Letter Tile Rack */
+    .tray-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(6px, 1vw, 11px);
+      min-height: 0;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #6e4425 0%, #4f2f17 100%);
+      border: 2px solid #96643c;
+      border-radius: 13px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .35);
+    }
+
+    .tile {
+      width: clamp(40px, min(5.6vw, 7.4vh), 64px);
+      height: clamp(42px, 7.4vh, 66px);
+      border-radius: 10px;
+      border: 2px solid #c9a775;
+      background: linear-gradient(180deg, #fffdf4 0%, #f3dfb8 100%);
+      color: #26170b;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(19px, min(2.6vw, 3.6vh), 30px);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 4px 0 #9f7948, 0 8px 14px rgba(0, 0, 0, .32);
+      transition: transform .12s, opacity .16s, border-color .15s, box-shadow .12s;
+    }
+
+    .tile:hover:not(:disabled) {
+      transform: translateY(-4px);
+      border-color: #f59e0b;
+      box-shadow: 0 9px 0 #9f7948, 0 12px 20px rgba(0, 0, 0, .4);
+    }
+
+    .tile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9f7948;
+    }
+
+    .tile.used {
+      opacity: .18;
+      transform: scale(.9);
+      cursor: default;
+      box-shadow: none;
+      border-color: #785334;
+      pointer-events: none;
+    }
+
+    .tile.demo-pulse {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+      box-shadow: 0 4px 0 #b45309, 0 0 0 3px rgba(252, 211, 77, .85), 0 0 22px rgba(252, 211, 77, .9);
+      animation: demoTilePulse .8s ease-in-out infinite alternate;
+    }
+
+    @keyframes demoTilePulse {
+      from {
+        transform: translateY(0) scale(1)
+      }
+
+      to {
+        transform: translateY(-5px) scale(1.08)
+      }
+    }
+
+    /* Tabletop Action Controls */
+    .action-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      gap: 8px;
+      margin-top: 2px;
+      z-index: 2;
+    }
+
+    .act-btn {
+      border: 2px solid #b89463;
+      border-radius: 10px;
+      padding: 6px 14px;
+      background: var(--ivory);
+      color: var(--espresso);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #8a6436;
+      transition: transform .1s, background .15s, border-color .15s;
+    }
+
+    .act-btn:hover:not(:disabled) {
+      background: #fef3c7;
+      border-color: #d97706;
+      transform: translateY(-2px)
+    }
+
+    .act-btn:active:not(:disabled) {
+      transform: translateY(1px)
+    }
+
+    .act-btn.hint-btn {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 3px 0 #b45309
+    }
+
+    .act-btn.hint-btn:hover:not(:disabled) {
+      background: #fde68a
+    }
+
+    .act-btn.skip-btn {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: 0 3px 0 #991b1b
+    }
+
+    .act-btn.skip-btn:hover:not(:disabled) {
+      background: #fecaca
+    }
+
+    .act-btn:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    /* Round Transition Splash Inside Stage */
+    .round-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(19, 56, 42, .95);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .round-splash.show {
+      display: flex;
+      animation: fadeIn .2s ease
+    }
+
+    .round-splash .rs-emoji {
+      font-size: 54px;
+      line-height: 1.1
+    }
+
+    .round-splash h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 32px;
+      color: #fcd34d;
+      margin: 8px 0 4px
+    }
+
+    .round-splash p {
+      font-size: 15px;
+      color: #ecfdf5;
+      margin: 0
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    /* Bottom Finance Takeaway / Insight Bar */
+    .insight-bar {
+      flex-shrink: 0;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--ivory);
+      border: 1.5px solid var(--line);
+      color: var(--walnut-dark);
+      transition: all .2s;
+    }
+
+    .insight-bar.good {
+      color: #065f46;
+      border-color: #10b981;
+      background: #d1fae5
+    }
+
+    .insight-bar.bad {
+      color: #991b1b;
+      border-color: #ef4444;
+      background: #fee2e2
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 25, 13, .78);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal {
+      max-width: 575px;
+      width: 100%;
+      background: linear-gradient(180deg, #fffdf7 0%, #f7ead4 100%);
+      border: 3px solid #7c4d28;
+      border-radius: 20px;
+      padding: 22px 24px;
+      text-align: center;
+      color: var(--espresso);
+      box-shadow: 0 24px 64px rgba(38, 23, 11, .45);
+    }
+
+    .emoji {
+      font-size: 46px;
+      line-height: 1.05
+    }
+
+    .modal h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      margin: 6px 0 6px;
+      font-size: 31px;
+      color: var(--walnut-dark)
+    }
+
+    .modal p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #5c432e;
+      margin: 6px 0
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .guide-card {
+      background: #fffaf0;
+      border: 1.5px solid #d5ba92;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: #4b3421;
+      line-height: 1.48;
+    }
+
+    .guide-card h3 {
+      margin: 0 0 6px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 15.5px;
+      color: var(--walnut-dark);
+    }
+
+    .guide-card ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .guide-card li {
+      margin: 3px 0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .primary-btn {
+      min-width: 190px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 800;
+      font-size: 16.5px;
+      cursor: pointer;
+      background: linear-gradient(180deg, #059669, #047857);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #065f46;
+      transition: transform .12s, filter .12s;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06)
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px)
+    }
+
+    .secondary-btn {
+      min-width: 185px;
+      border: 2px solid #b45309;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 800;
+      font-size: 15.5px;
+      cursor: pointer;
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      color: #78350f;
+      box-shadow: 0 4px 0 #b45309;
+      transition: transform .12s, filter .12s;
+    }
+
+    .secondary-btn:hover {
+      filter: brightness(1.04)
+    }
+
+    .secondary-btn:active {
+      transform: translateY(2px)
+    }
+
+    .star-row {
+      font-size: 32px;
+      letter-spacing: 6px;
+      margin: 2px 0 4px;
+    }
+
+    .final-score {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin: 4px 0
+    }
+
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0
+    }
+
+    .sum-card {
+      background: #fffaf0;
+      border: 1.5px solid #d5ba92;
+      border-radius: 11px;
+      padding: 8px
+    }
+
+    .sum-card small {
+      display: block;
+      font-size: 10px;
+      color: #6e533c;
+      text-transform: uppercase;
+      font-weight: 700
+    }
+
+    .sum-card b {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px;
+      color: var(--espresso)
+    }
+
+    @media(max-width:900px) {
+      .hudbar {
+        padding: 5px 10px;
+        gap: 6px
+      }
+
+      .logo,
+      .brand-title,
+      .round-pill {
+        display: none
+      }
+
+      .stat {
+        min-width: 52px;
+        padding: 3px 6px
+      }
+
+      .stat b {
+        font-size: 14.5px
+      }
+
+      .question-hero {
+        padding: 7px 12px
+      }
+
+      .q-text {
+        font-size: 16px
+      }
+
+      .timer-box {
+        min-width: 88px;
+        padding: 4px 10px
+      }
+
+      .timer-num {
+        font-size: 20px
+      }
+    }
+
+    @media(max-width:680px) {
+      .guide-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media(max-width:560px) {
+      .app {
+        padding: 5px;
+        gap: 5px
+      }
+
+      .stage {
+        padding: 8px 8px;
+        gap: 6px
+      }
+
+      .act-btn {
+        padding: 6px 11px;
+        font-size: 12px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="hudbar">
+      <div class="hud-left">
+        <div class="logo">🔀</div>
+        <div class="brand-title">Finance <span>Scramble</span></div>
+        <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+        <div class="stat"><small>Word</small><b id="wordVal">1 / 12</b></div>
+        <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
+        <span class="round-pill" id="roundPill">ROUND 1 · FINANCE BASICS</span>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="demoHudBtn" title="Interactive 10-second Tutorial Demo">🎓 Demo</button>
+        <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+        <button class="icon-btn" id="pauseBtn" title="Pause Game (Esc)">⏸ Pause</button>
+        <button class="icon-btn" id="restartBtn" title="Restart Game">↻ Restart</button>
+        <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+      </div>
+    </header>
+
+    <section class="question-hero" id="questionHero" aria-live="polite">
+      <div class="q-main-row">
+        <div class="q-left">
+          <div class="q-meta-line">
+            <span class="q-badge" id="qBadge">🧩 WORD 1 OF 12 · 4 LETTERS</span>
+            <span class="q-subhint" id="qSubhint">Click wooden tiles or type A–Z on your keyboard</span>
+          </div>
+          <div class="q-text" id="qText">Unscramble the jumbled letters to form the finance term!</div>
+        </div>
+        <div class="timer-box" id="timerBox">
+          <span class="timer-label">⏱ TIME LEFT</span>
+          <div class="timer-num" id="timerNum">25.0s</div>
+        </div>
+      </div>
+      <div class="timer-bar">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </section>
+
+    <main class="stage" id="stage">
+      <canvas class="fx-canvas" id="fxCanvas"></canvas>
+
+      <div class="demo-hud" id="demoHud">
+        <div class="demo-card">
+          <small id="demoStepLabel">🎓 GUIDED DEMO · STEP 1 OF 4</small>
+          <p id="demoStepText">Click or type the glowing wooden tile "C" to start spelling CASH!</p>
+        </div>
+        <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+      </div>
+
+      <div class="demo-done-bar" id="demoDoneBar">
+        <div>
+          <b>🎉 CASH Unscrambled!</b>
+          <span>Answers auto-check on the final letter — ready for all 12 words across 3 rounds?</span>
+        </div>
+        <button class="primary-btn" id="demoStartRealBtn" style="min-width:165px;padding:9px 18px;font-size:15px">▶ Start Game</button>
+      </div>
+
+      <div class="answer-section">
+        <div class="zone-label">Your Answer (Click any letter to remove · Backspace works too)</div>
+        <div class="slots-row" id="slotsRow"></div>
+      </div>
+
+      <div class="tray-section">
+        <div class="zone-label">Jumbled Wooden Tiles (Click / Tap or Type A–Z)</div>
+        <div class="tray-row" id="trayRow"></div>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <button class="act-btn hint-btn" id="hintBtn" title="Reveal & lock the next correct letter (−25 pts)">💡 Clue (2) · −25</button>
+        <button class="act-btn" id="clearBtn" title="Return unlocked letters">🧹 Clear</button>
+        <button class="act-btn skip-btn" id="skipBtn" title="Reveal answer & skip (−35 pts)">⏭ Skip (−35 pts)</button>
+      </div>
+
+      <div class="round-splash" id="roundSplash">
+        <div class="rs-emoji" id="rsEmoji">🌟</div>
+        <h3 id="rsTitle">ROUND 1: FINANCE BASICS</h3>
+        <p id="rsDesc">4 random 4-letter finance words · 25 seconds each!</p>
+      </div>
+    </main>
+
+    <div class="insight-bar" id="insightBar">
+      🔀 Unscramble the wooden tiles to form the right finance word — answers check automatically as soon as you fill the last box!
+    </div>
+  </div>
+
+  <!-- INTRO MODAL -->
+  <div class="overlay" id="intro">
+    <div class="modal">
+      <div class="emoji">🔀</div>
+      <h2>Finance Scramble</h2>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>🧩 How to Play</h3>
+          <ul>
+            <li>Click jumbled wooden tiles or type <b>A–Z</b> on your keyboard.</li>
+            <li>Tap any placed letter (or press <b>Backspace</b>) to undo it.</li>
+            <li>Words check <b>automatically</b> as soon as you fill the last box!</li>
+          </ul>
+        </div>
+        <div class="guide-card">
+          <h3>🏆 Rules &amp; Scoring</h3>
+          <ul>
+            <li><b>12 Random Words</b> across 3 Rounds (4→10 letters) · <b>No Lives</b> — finish all 12!</li>
+            <li><b>+100</b> Solve + <b>Speed Bonus</b> + <b>+25</b> Streak (3+)</li>
+            <li><b>−25</b> Clue (locks 1 letter, 2/word) · <b>−35</b> Skip or Time Up</li>
+          </ul>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+        <button class="primary-btn" id="startBtn">▶ Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="overlay" id="pauseOverlay" style="display:none">
+    <div class="modal" style="max-width:440px">
+      <div class="emoji">⏸️</div>
+      <h2>Game Paused</h2>
+      <p>Take a breather — your timer, word, and streak are safely paused.</p>
+      <div class="btn-row">
+        <button class="primary-btn" id="resumeBtn">▶ Resume Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY MODAL -->
+  <div class="overlay" id="endOverlay" style="display:none">
+    <div class="modal">
+      <div class="emoji" id="endEmoji">🏆</div>
+      <h2 id="endTitle">Word Wizard!</h2>
+      <div class="star-row" id="endStars">⭐⭐⭐</div>
+      <p id="endSubtitle">You unscrambled all 3 rounds of financial vocabulary!</p>
+      <div class="final-score" id="finalScore">0 pts</div>
+      <div class="stats-summary">
+        <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#b45309">0</b></div>
+        <div class="sum-card"><small>Words Solved</small><b id="sumSolved" style="color:#059669">0 / 12</b></div>
+        <div class="sum-card"><small>Best Streak</small><b id="sumStreak" style="color:#c2410c">0</b></div>
+      </div>
+      <p id="endTriesNote" style="font-size:13px;margin:4px 0 6px;"></p>
+      <div class="btn-row">
+        <button class="primary-btn" id="playAgainBtn">▶ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/game-bridge.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+      const TRACKS = {
+        scramble: {
+          bpm: 122, leadWave: 'triangle', bassWave: 'sine', leadGain: 0.04, bassGain: 0.04,
+          lead: [67, 71, 74, 0, 79, 76, 74, 0, 72, 76, 79, 0, 76, 74, 71, 0,
+            67, 71, 74, 79, 81, 0, 79, 76, 74, 72, 71, 74, 79, 0, 0, 0],
+          bass: [43, 0, 50, 0, 47, 0, 50, 0, 48, 0, 55, 0, 50, 0, 47, 0,
+            43, 0, 50, 0, 45, 0, 52, 0, 48, 0, 50, 0, 43, 0, 50, 0]
+        }
+      };
+      class ArcadeAudio {
+        constructor(trackName) {
+          this.trackName = TRACKS[trackName] ? trackName : 'scramble';
+          this.ctx = null; this.muted = localStorage.getItem('finplay_muted') === '1';
+          this.playingMusic = false; this.pausedMusic = false; this.step = 0; this.timer = null;
+        }
+        ensureCtx() {
+          if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => { });
+          return this.ctx;
+        }
+        tone(freq, duration = 0.1, wave = 'sine', vol = 0.04, delay = 0) {
+          if (this.muted || !freq) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          try {
+            const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = wave; osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.02);
+          } catch (_) { }
+        }
+        startMusic() { this.playingMusic = true; this.pausedMusic = false; this._scheduleLoop(); }
+        stopMusic() { this.playingMusic = false; this.pausedMusic = false; clearInterval(this.timer); this.timer = null; }
+        pauseMusic() { this.pausedMusic = true; clearInterval(this.timer); this.timer = null; }
+        resumeMusic() { if (!this.playingMusic) return; this.pausedMusic = false; this._scheduleLoop(); }
+        _scheduleLoop() {
+          clearInterval(this.timer);
+          if (this.muted || !this.playingMusic || this.pausedMusic) return;
+          const t = TRACKS[this.trackName];
+          const stepMs = Math.round((60000 / t.bpm) / 2);
+          this.ensureCtx();
+          this.timer = setInterval(() => {
+            if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return;
+            const i = this.step % t.lead.length;
+            if (t.lead[i]) this.tone(midi(t.lead[i]), (stepMs / 1000) * 0.9, t.leadWave, t.leadGain);
+            if (t.bass[i]) this.tone(midi(t.bass[i]), (stepMs / 1000) * 1.1, t.bassWave, t.bassGain);
+            this.step++;
+          }, stepMs);
+        }
+        toggleMute() {
+          this.muted = !this.muted;
+          try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) { }
+          if (this.muted) { clearInterval(this.timer); this.timer = null; }
+          else { this.ensureCtx(); this._scheduleLoop(); this.sfx('click'); }
+          return this.muted;
+        }
+        sfx(kind) {
+          if (this.muted) return;
+          switch (kind) {
+            case 'start':
+              this.tone(392, 0.09, 'triangle', 0.055, 0);
+              this.tone(523.2, 0.09, 'triangle', 0.06, 0.08);
+              this.tone(659.2, 0.16, 'triangle', 0.065, 0.16);
+              break;
+            case 'click':
+              this.tone(540, 0.045, 'sine', 0.04, 0);
+              this.tone(700, 0.04, 'triangle', 0.03, 0.02);
+              break;
+            case 'snap':
+              this.tone(560, 0.055, 'triangle', 0.055, 0);
+              this.tone(740, 0.05, 'sine', 0.04, 0.025);
+              break;
+            case 'pop':
+              this.tone(420, 0.055, 'triangle', 0.045, 0);
+              this.tone(310, 0.06, 'sine', 0.035, 0.02);
+              break;
+            case 'hint':
+              this.tone(784, 0.08, 'sine', 0.05, 0);
+              this.tone(1046, 0.12, 'triangle', 0.05, 0.06);
+              break;
+            case 'tick':
+              this.tone(760, 0.045, 'triangle', 0.045, 0);
+              break;
+            case 'good':
+              this.tone(587.3, 0.08, 'triangle', 0.06, 0);
+              this.tone(784, 0.09, 'triangle', 0.06, 0.06);
+              this.tone(1046.5, 0.18, 'sine', 0.065, 0.13);
+              break;
+            case 'bad':
+              this.tone(210, 0.13, 'sawtooth', 0.045, 0);
+              this.tone(155, 0.16, 'sawtooth', 0.04, 0.09);
+              break;
+            case 'round':
+              this.tone(440, 0.09, 'triangle', 0.05, 0);
+              this.tone(659.2, 0.14, 'triangle', 0.055, 0.08);
+              break;
+            case 'demoOk':
+              this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+              this.tone(659.2, 0.09, 'triangle', 0.06, 0.08);
+              this.tone(784, 0.12, 'triangle', 0.065, 0.16);
+              this.tone(1046.5, 0.24, 'sine', 0.07, 0.24);
+              break;
+            case 'win':
+              this.tone(523.2, 0.1, 'triangle', 0.06, 0);
+              this.tone(659.2, 0.1, 'triangle', 0.06, 0.09);
+              this.tone(784, 0.12, 'triangle', 0.06, 0.18);
+              this.tone(1046.5, 0.28, 'triangle', 0.065, 0.28);
+              break;
+            default:
+              this.tone(540, 0.05, 'sine', 0.035);
+          }
+        }
+      }
+      window.FinPlayAudio = { create: trackName => new ArcadeAudio(trackName) };
+    })();
+  </script>
+  <script>
+    (() => {
+      'use strict';
+
+      // Pure Financial & Business Vocabulary Pool (30 words — 12 randomly picked every game!)
+      const ROUND1_BANK = [
+        { word: 'CASH', tip: 'Ready liquid money kept on hand or in the bank for daily payments.' },
+        { word: 'BANK', tip: 'Financial institution that safeguards deposits and provides business loans.' },
+        { word: 'LOAN', tip: 'Borrowed money that must be repaid over time, usually with interest.' },
+        { word: 'COST', tip: 'Amount spent to buy, produce, or operate a business activity.' },
+        { word: 'DEBT', tip: 'Money owed to lenders or creditors that creates a repayment obligation.' },
+        { word: 'FUND', tip: 'Dedicated pool of money set aside for operations, investment, or growth.' },
+        { word: 'LOSS', tip: 'Negative result when total expenses exceed total income.' },
+        { word: 'RENT', tip: 'Recurring payment made for using commercial premises or equipment.' },
+        { word: 'RISK', tip: 'Uncertainty of financial loss or lower-than-expected returns.' },
+        { word: 'GAIN', tip: 'Positive increase in financial value or earnings from a transaction.' }
+      ];
+
+      const ROUND2_BANK = [
+        { word: 'PROFIT', tip: 'Earnings remaining after all costs and expenses are deducted from revenue.' },
+        { word: 'WEALTH', tip: 'Long-term accumulated financial value created through sustainable growth.' },
+        { word: 'GROWTH', tip: 'Steady year-on-year expansion in revenue, earnings, and business value.' },
+        { word: 'MARKET', tip: 'Arena where buyers, sellers, and investors trade goods or company shares.' },
+        { word: 'INVEST', tip: 'Commit capital today expecting productive future returns.' },
+        { word: 'STOCK', tip: 'Ownership shares of a company or inventory held for sale.' },
+        { word: 'ASSET', tip: 'Valuable resource owned or controlled by a business.' },
+        { word: 'SALES', tip: 'Total value of goods or services sold to customers.' },
+        { word: 'INCOME', tip: 'Money earned from core business operations, fees, or investments.' },
+        { word: 'MARGIN', tip: 'Share of profit retained from every unit of sales revenue.' }
+      ];
+
+      const ROUND3_BANK = [
+        { word: 'REVENUE', tip: 'Top-line business earnings generated from sales before deducting costs.' },
+        { word: 'FINANCE', tip: 'Managing capital, investments, risk, and decisions to build value.' },
+        { word: 'CAPITAL', tip: 'Funds and resources invested to launch, run, and grow a business.' },
+        { word: 'BUDGET', tip: 'Structured financial plan forecasting expected income and expenses.' },
+        { word: 'EQUITY', tip: 'Owner’s net claim on business assets after deducting liabilities.' },
+        { word: 'ANNUAL', tip: 'Yearly reporting cycle used to compare full-year financial results.' },
+        { word: 'REPORT', tip: 'Formal financial statement presenting revenue, profit, and performance.' },
+        { word: 'BUSINESS', tip: 'Commercial enterprise combining resources and trade to generate wealth.' },
+        { word: 'INVESTMENT', tip: 'Deploying funds into productive assets to compound future wealth.' },
+        { word: 'MANAGEMENT', tip: 'Leadership guiding financial strategy, operations, and resource allocation.' }
+      ];
+
+      const DEMO_WORD = 'CASH';
+      const DEMO_SCRAMBLED = ['H', 'S', 'A', 'C'];
+      const DEMO_TIP = 'Ready liquid money kept on hand or in the bank for daily payments.';
+
+      const $ = id => document.getElementById(id);
+      const audio = window.FinPlayAudio.create('scramble');
+      const fxCanvas = $('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const stageEl = $('stage');
+
+      let queue = [], idx = 0, score = 0, streak = 0, bestStreak = 0, solvedCount = 0;
+      let playing = false, paused = false, starting = false, locked = false, demoMode = false;
+      let timeLimit = 25, timeLeft = 25, lastTickSec = 4, hintsLeft = 2;
+      let timerRaf = 0, lastTs = 0, advanceTimeout = 0, splashTimeout = 0;
+      let current = null, tiles = [], slots = [], particles = [], fxRaf = 0;
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function scrambleLetters(word) {
+        const chars = word.split('');
+        let mixed = shuffle(chars);
+        let tries = 0;
+        while (mixed.join('') === word && tries++ < 30) mixed = shuffle(chars);
+        if (mixed.join('') === word && chars.length > 1) mixed = [...chars.slice(1), chars[0]];
+        return mixed;
+      }
+
+      function buildQueue() {
+        const r1 = shuffle(ROUND1_BANK).slice(0, 4).map(x => ({ ...x, round: 1, limit: 25 }));
+        const r2 = shuffle(ROUND2_BANK).slice(0, 4).map(x => ({ ...x, round: 2, limit: 25 }));
+        const r3 = shuffle(ROUND3_BANK).slice(0, 4).map(x => ({ ...x, round: 3, limit: 30 }));
+        return [...r1, ...r2, ...r3];
+      }
+
+      function resizeFx() {
+        const r = stageEl.getBoundingClientRect();
+        fxCanvas.width = Math.max(10, Math.round(r.width));
+        fxCanvas.height = Math.max(10, Math.round(r.height));
+      }
+
+      function spawnBurst(color = '#34d399', count = 34) {
+        resizeFx();
+        const cx = fxCanvas.width / 2;
+        const cy = fxCanvas.height * 0.34;
+        const colors = [color, '#fcd34d', '#fef3c7', '#fb923c'];
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 2.4 + Math.random() * 6.5;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 140,
+            y: cy + (Math.random() - 0.5) * 30,
+            vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.5,
+            r: 3 + Math.random() * 4, life: 1,
+            color: colors[i % colors.length]
+          });
+        }
+        if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
+      }
+
+      function tickFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        particles = particles.filter(p => p.life > 0.02);
+        for (const p of particles) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.life -= 0.022;
+          fxCtx.save(); fxCtx.globalAlpha = Math.max(0, p.life); fxCtx.fillStyle = p.color;
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill(); fxCtx.restore();
+        }
+        if (particles.length) fxRaf = requestAnimationFrame(tickFx);
+        else fxRaf = 0;
+      }
+
+      function setInsight(text, cls = '') {
+        const el = $('insightBar');
+        el.className = 'insight-bar' + (cls ? ' ' + cls : '');
+        el.textContent = text;
+      }
+
+      function updateHud() {
+        const scoreEl = $('scoreVal');
+        scoreEl.textContent = demoMode ? 'DEMO' : score.toLocaleString();
+        scoreEl.classList.toggle('neg', !demoMode && score < 0);
+        if (demoMode) {
+          $('wordVal').textContent = 'DEMO';
+          $('streakVal').textContent = '—';
+          $('roundPill').textContent = '🎓 GUIDED PRACTICE DEMO';
+        } else {
+          const cur = queue[Math.min(idx, Math.max(0, queue.length - 1))];
+          $('wordVal').textContent = Math.min(idx + 1, queue.length || 12) + ' / ' + (queue.length || 12);
+          $('streakVal').textContent = streak >= 3 ? streak + ' 🔥' : String(streak);
+          if (cur) {
+            $('roundPill').textContent = {
+              1: 'ROUND 1 · FINANCE BASICS',
+              2: 'ROUND 2 · EVERYDAY FINANCE',
+              3: 'ROUND 3 · CORE CONCEPTS'
+            }[cur.round];
+          }
+        }
+        $('hintBtn').textContent = `💡 Clue (${hintsLeft}) · −25`;
+        $('hintBtn').disabled = demoMode || locked || hintsLeft <= 0;
+        $('clearBtn').disabled = demoMode || locked;
+        $('skipBtn').disabled = demoMode || locked;
+      }
+
+      function updateTimerUi() {
+        const fill = $('timerFill');
+        const box = $('timerBox');
+        const hero = $('questionHero');
+        box.classList.remove('warn', 'urgent');
+        hero.classList.remove('urgent');
+
+        if (demoMode) {
+          fill.style.width = '100%';
+          fill.style.background = 'linear-gradient(90deg,#059669,#10b981)';
+          $('timerNum').textContent = 'PRACTICE';
+          return;
+        }
+
+        const pct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+        fill.style.width = pct + '%';
+        if (timeLeft <= 6) {
+          fill.style.background = 'linear-gradient(90deg,#dc2626,#ef4444)';
+          box.classList.add('urgent');
+          hero.classList.add('urgent');
+        } else if (timeLeft <= 12) {
+          fill.style.background = 'linear-gradient(90deg,#d97706,#f59e0b)';
+          box.classList.add('warn');
+        } else {
+          fill.style.background = 'linear-gradient(90deg,#059669,#10b981,#f59e0b)';
+        }
+        $('timerNum').textContent = Math.max(0, timeLeft).toFixed(1) + 's';
+      }
+
+      function getDemoNeededChar() {
+        if (!demoMode || locked) return null;
+        const nextEmpty = slots.indexOf(null);
+        return nextEmpty >= 0 ? DEMO_WORD[nextEmpty] : null;
+      }
+
+      function updateDemoPrompt() {
+        if (!demoMode) return;
+        const nextEmpty = slots.indexOf(null);
+        if (nextEmpty < 0) return;
+        const ch = DEMO_WORD[nextEmpty];
+        const stepNum = nextEmpty + 1;
+        $('demoStepLabel').textContent = `🎓 GUIDED DEMO · STEP ${stepNum} OF ${DEMO_WORD.length}`;
+        const msgs = [
+          `Click or type the glowing wooden tile "${ch}" (1 of 4) to start spelling CASH!`,
+          `Nice! Next, click or type the glowing tile "${ch}" (2 of 4).`,
+          `Keep going! Click or type the glowing tile "${ch}" (3 of 4).`,
+          `Final letter! Click or type "${ch}" (4 of 4) to auto-check your word!`
+        ];
+        $('demoStepText').textContent = msgs[nextEmpty];
+      }
+
+      function renderBoard(stateClass = '') {
+        const slotsEl = $('slotsRow');
+        const trayEl = $('trayRow');
+        slotsEl.innerHTML = '';
+        trayEl.innerHTML = '';
+
+        const nextEmpty = slots.indexOf(null);
+        const demoChar = getDemoNeededChar();
+        let demoPulseAssigned = false;
+
+        slots.forEach((s, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot';
+          if (stateClass) btn.classList.add(stateClass);
+          else if (s) btn.classList.add(s.locked ? 'locked' : 'filled');
+          else if (i === nextEmpty && !locked) btn.classList.add('next-slot');
+          btn.textContent = s ? s.ch : '';
+          btn.disabled = locked || !s || s.locked || demoMode;
+          if (s && !s.locked && !locked && !demoMode) btn.onclick = () => removeSlot(i);
+          slotsEl.appendChild(btn);
+        });
+
+        tiles.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tile' + (t.used ? ' used' : '');
+          if (!t.used && demoChar && t.ch === demoChar && !demoPulseAssigned) {
+            btn.classList.add('demo-pulse');
+            demoPulseAssigned = true;
+          }
+          btn.textContent = t.ch;
+          btn.disabled = locked || t.used;
+          btn.onclick = () => pickTile(t.id);
+          trayEl.appendChild(btn);
+        });
+      }
+
+      function startDemo() {
+        clearTimeout(advanceTimeout);
+        clearTimeout(splashTimeout);
+        cancelAnimationFrame(timerRaf);
+        audio.stopMusic();
+        audio.sfx('click');
+
+        demoMode = true;
+        playing = true;
+        paused = false;
+        locked = false;
+        current = { word: DEMO_WORD, tip: DEMO_TIP, round: 1, limit: 25 };
+        tiles = DEMO_SCRAMBLED.map((ch, i) => ({ id: i, ch, used: false }));
+        slots = Array(DEMO_WORD.length).fill(null);
+
+        $('intro').style.display = 'none';
+        $('pauseOverlay').style.display = 'none';
+        $('endOverlay').style.display = 'none';
+        $('roundSplash').classList.remove('show');
+        $('demoHud').classList.add('show');
+        $('demoDoneBar').classList.remove('show');
+        $('actionBar').style.display = 'none';
+
+        $('qBadge').textContent = '🎓 PRACTICE WORD · 4 LETTERS';
+        $('qSubhint').textContent = 'No timer, no score penalty — click or type the glowing tiles in order!';
+        $('qText').textContent = 'Practice unscrambling a 4-letter finance word!';
+        $('slotsRow').classList.remove('shake');
+        updateDemoPrompt();
+        setInsight('🎓 Practice Demo: Follow the glowing wooden tiles C → A → S → H to see auto-checking in action!');
+
+        renderBoard();
+        updateHud();
+        updateTimerUi();
+      }
+
+      function showRoundSplash(roundNum, onDone) {
+        const info = {
+          1: { e: '🪙', t: 'ROUND 1: FINANCE BASICS', d: '4 random 4-letter finance words · 25 seconds each!' },
+          2: { e: '📊', t: 'ROUND 2: EVERYDAY FINANCE', d: '4 random 5–6 letter finance terms · 25 seconds each!' },
+          3: { e: '🏛️', t: 'ROUND 3: CORE CONCEPTS', d: '4 random 6–10 letter finance words · 30 seconds each!' }
+        }[roundNum];
+        $('rsEmoji').textContent = info.e;
+        $('rsTitle').textContent = info.t;
+        $('rsDesc').textContent = info.d;
+        $('roundSplash').classList.add('show');
+        audio.sfx('round');
+        locked = true;
+        clearTimeout(splashTimeout);
+        splashTimeout = setTimeout(() => {
+          $('roundSplash').classList.remove('show');
+          if (playing && !demoMode) onDone();
+        }, 1350);
+      }
+
+      function loadWord() {
+        clearTimeout(advanceTimeout);
+        if (idx >= queue.length) { endGame(); return; }
+        current = queue[idx];
+        timeLimit = current.limit;
+        timeLeft = current.limit;
+        lastTickSec = 4;
+        hintsLeft = 2;
+        locked = false;
+
+        const mixed = scrambleLetters(current.word);
+        tiles = mixed.map((ch, i) => ({ id: i, ch, used: false }));
+        slots = Array(current.word.length).fill(null);
+
+        $('qBadge').textContent = '🧩 WORD ' + (idx + 1) + ' OF ' + queue.length + ' · ' + current.word.length + ' LETTERS';
+        $('qSubhint').textContent = 'Click tiles or type A–Z · Need help? Clue locks 1 letter (−25 pts)';
+        $('qText').textContent = 'Unscramble the ' + current.word.length + '-letter financial term!';
+        $('slotsRow').classList.remove('shake');
+        setInsight('🔀 Rearrange the wooden tiles to form the ' + current.word.length + '-letter finance word!');
+
+        renderBoard();
+        updateHud();
+        updateTimerUi();
+        lastTs = performance.now();
+      }
+
+      function pickTile(tileId) {
+        if (!playing || paused || locked) return;
+        const t = tiles.find(x => x.id === tileId && !x.used);
+        if (!t) return;
+        const emptyIdx = slots.indexOf(null);
+        if (emptyIdx < 0) return;
+
+        if (demoMode) {
+          const needed = DEMO_WORD[emptyIdx];
+          if (t.ch !== needed) {
+            audio.sfx('pop');
+            setInsight(`🎓 Almost! Click or type the glowing wooden tile "${needed}" next.`, 'bad');
+            return;
+          }
+        }
+
+        t.used = true;
+        slots[emptyIdx] = { id: t.id, ch: t.ch, locked: false };
+        audio.sfx('snap');
+        $('slotsRow').classList.remove('shake');
+        if (demoMode) updateDemoPrompt();
+        renderBoard();
+
+        if (slots.every(Boolean)) checkAnswer();
+      }
+
+      function pickByChar(ch) {
+        if (!playing || paused || locked) return;
+        const t = tiles.find(x => !x.used && x.ch === ch);
+        if (t) pickTile(t.id);
+        else if (demoMode) {
+          const needed = getDemoNeededChar();
+          if (needed) {
+            audio.sfx('pop');
+            setInsight(`🎓 Try typing or clicking the glowing wooden tile "${needed}"!`, 'bad');
+          }
+        }
+      }
+
+      function removeSlot(slotIdx) {
+        if (!playing || paused || locked || demoMode) return;
+        const s = slots[slotIdx];
+        if (!s || s.locked) return;
+        const t = tiles.find(x => x.id === s.id);
+        if (t) t.used = false;
+        slots[slotIdx] = null;
+        audio.sfx('pop');
+        $('slotsRow').classList.remove('shake');
+        renderBoard();
+      }
+
+      function backspaceLast() {
+        if (!playing || paused || locked || demoMode) return;
+        for (let i = slots.length - 1; i >= 0; i--) {
+          if (slots[i] && !slots[i].locked) { removeSlot(i); return; }
+        }
+      }
+
+      function clearUnlocked() {
+        if (!playing || paused || locked || demoMode) return;
+        let removed = false;
+        slots.forEach((s, i) => {
+          if (s && !s.locked) {
+            const t = tiles.find(x => x.id === s.id);
+            if (t) t.used = false;
+            slots[i] = null;
+            removed = true;
+          }
+        });
+        if (removed) {
+          audio.sfx('pop');
+          $('slotsRow').classList.remove('shake');
+          renderBoard();
+        }
+      }
+
+      function useHint() {
+        if (!playing || paused || locked || demoMode || hintsLeft <= 0) return;
+        const word = current.word;
+
+        let targetIdx = -1;
+        for (let i = 0; i < word.length; i++) {
+          if (!slots[i] || (!slots[i].locked && slots[i].ch !== word[i])) { targetIdx = i; break; }
+        }
+        if (targetIdx < 0) return;
+
+        const neededChar = word[targetIdx];
+        if (slots[targetIdx]) {
+          const oldTile = tiles.find(x => x.id === slots[targetIdx].id);
+          if (oldTile) oldTile.used = false;
+          slots[targetIdx] = null;
+        }
+
+        let tile = tiles.find(x => !x.used && x.ch === neededChar);
+        if (!tile) {
+          const donorIdx = slots.findIndex((s, i) => i !== targetIdx && s && !s.locked && s.ch === neededChar);
+          if (donorIdx >= 0) {
+            tile = tiles.find(x => x.id === slots[donorIdx].id);
+            slots[donorIdx] = null;
+            if (tile) tile.used = false;
+          }
+        }
+        if (!tile) return;
+
+        tile.used = true;
+        slots[targetIdx] = { id: tile.id, ch: tile.ch, locked: true };
+        hintsLeft--;
+        score -= 25;
+        audio.sfx('hint');
+        setInsight(`💡 Clue locked "${neededChar}" in position ${targetIdx + 1} (−25 pts).`);
+        renderBoard();
+        updateHud();
+
+        if (slots.every(Boolean)) checkAnswer();
+      }
+
+      function checkAnswer() {
+        const guess = slots.map(s => s.ch).join('');
+        if (guess === current.word) {
+          locked = true;
+          if (demoMode) {
+            audio.sfx('good');
+            setTimeout(() => audio.sfx('demoOk'), 220);
+            spawnBurst('#34d399', 44);
+            renderBoard('correct');
+            $('demoStepLabel').textContent = '✅ DEMO COMPLETE!';
+            $('demoStepText').textContent = 'Awesome! You unscrambled CASH — click Start Game below to begin!';
+            $('demoDoneBar').classList.add('show');
+            setInsight(`🎉 ${DEMO_WORD}! ${DEMO_TIP} Click "▶ Start Game" to begin!`, 'good');
+            updateHud();
+            return;
+          }
+
+          solvedCount++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          const speedBonus = Math.round(timeLeft * 2);
+          const streakBonus = streak >= 3 ? 25 : 0;
+          const gained = 100 + speedBonus + streakBonus;
+          score += gained;
+
+          audio.sfx('good');
+          spawnBurst('#34d399', 36);
+          renderBoard('correct');
+          updateHud();
+          setInsight(`✅ ${current.word}! +${gained} pts (+${speedBonus} speed${streakBonus ? ', +25 streak 🔥' : ''}) — ${current.tip}`, 'good');
+          scheduleAdvance(1750);
+        } else {
+          audio.sfx('bad');
+          renderBoard('wrong');
+          const row = $('slotsRow');
+          row.classList.remove('shake');
+          void row.offsetWidth;
+          row.classList.add('shake');
+          setInsight('❌ Not quite right! Tap a tile or press Backspace to fix it before time runs out.', 'bad');
+        }
+      }
+
+      function failCurrent(reasonLabel) {
+        if (locked || demoMode) return;
+        locked = true;
+        score -= 35;
+        streak = 0;
+        audio.sfx('bad');
+
+        slots = current.word.split('').map((ch, i) => ({ id: i, ch, locked: true }));
+        tiles.forEach(t => { t.used = true; });
+        renderBoard('revealed');
+        updateHud();
+        setInsight(`${reasonLabel} The word was ${current.word} — ${current.tip}`, 'bad');
+        scheduleAdvance(2000);
+      }
+
+      function skipWord() {
+        if (!playing || paused || locked || demoMode) return;
+        failCurrent('⏭ Skipped (−35 pts)!');
+      }
+
+      function scheduleAdvance(ms) {
+        clearTimeout(advanceTimeout);
+        advanceTimeout = setTimeout(() => {
+          if (!playing || demoMode) return;
+          if (paused) { scheduleAdvance(250); return; }
+          const prevRound = current.round;
+          idx++;
+          if (idx >= queue.length) { endGame(); return; }
+          if (queue[idx].round !== prevRound) showRoundSplash(queue[idx].round, loadWord);
+          else loadWord();
+        }, ms);
+      }
+
+      function loop(ts) {
+        if (!playing || demoMode) return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.08);
+        lastTs = ts;
+
+        if (!paused && !locked) {
+          timeLeft -= dt;
+          const sec = Math.ceil(timeLeft);
+          if (sec <= 3 && sec >= 1 && sec < lastTickSec) {
+            lastTickSec = sec;
+            audio.sfx('tick');
+          }
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateTimerUi();
+            failCurrent('⏱ Time is up (−35 pts)!');
+          } else {
+            updateTimerUi();
+          }
+        }
+        if (playing && !demoMode) timerRaf = requestAnimationFrame(loop);
+      }
+
+      async function endGame() {
+        if (!playing) return;
+        playing = false; paused = false; locked = true; demoMode = false;
+        clearTimeout(advanceTimeout); clearTimeout(splashTimeout); cancelAnimationFrame(timerRaf);
+        audio.stopMusic(); audio.sfx('win');
+
+        const res = await window.FinPlayBridge.finishAttempt(score);
+        const st = window.FinPlayBridge.getState();
+        const rem = res.attemptsLeft ?? st.attemptsLeft;
+        const canAgain = st.isAdmin || rem > 0;
+
+        const stars = solvedCount >= 10 ? '⭐⭐⭐' : solvedCount >= 6 ? '⭐⭐' : '⭐';
+        const title = solvedCount >= 10 ? 'Finance Word Master!' : solvedCount >= 6 ? 'Sharp Scrambler!' : 'All 12 Words Complete!';
+        $('endEmoji').textContent = solvedCount >= 10 || res.isNewBest ? '🏆' : '🔀';
+        $('endTitle').textContent = res.isNewBest && score > 0 ? 'New Personal Best!' : title;
+        $('endStars').textContent = stars;
+        $('endSubtitle').textContent = solvedCount >= 10
+          ? 'Awesome job! You unscrambled all 3 rounds of financial vocabulary!'
+          : 'You completed all 12 words across 3 rounds — play again to beat your best score!';
+        $('finalScore').textContent = score.toLocaleString() + ' pts';
+        $('finalScore').style.color = score < 0 ? '#dc2626' : 'var(--emerald)';
+        $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+        $('sumSolved').textContent = solvedCount + ' / ' + queue.length;
+        $('sumStreak').textContent = String(bestStreak);
+        $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+
+        const btn = $('playAgainBtn');
+        if (!canAgain) { btn.textContent = '🕹️ Back to Arcade Hub'; btn.onclick = () => { location.href = '/'; }; }
+        else { btn.textContent = st.isAdmin ? '▶ Play Again' : '▶ Play Again (' + rem + ' left)'; btn.onclick = startGame; }
+        $('endOverlay').style.display = 'grid';
+      }
+
+      async function startGame() {
+        if (starting) return;
+        starting = true;
+        try {
+          clearTimeout(advanceTimeout); clearTimeout(splashTimeout); cancelAnimationFrame(timerRaf);
+          if (playing && !demoMode) {
+            playing = false;
+            audio.stopMusic();
+            await window.FinPlayBridge.finishAttempt(score);
+          }
+          const res = await window.FinPlayBridge.beginAttempt();
+          if (!res.ok) return;
+
+          demoMode = false;
+          queue = buildQueue(); idx = 0; score = 0; streak = 0; bestStreak = 0; solvedCount = 0;
+          playing = true; paused = false;
+
+          $('intro').style.display = 'none';
+          $('endOverlay').style.display = 'none';
+          $('pauseOverlay').style.display = 'none';
+          $('demoHud').classList.remove('show');
+          $('demoDoneBar').classList.remove('show');
+          $('actionBar').style.display = 'flex';
+          $('pauseBtn').textContent = '⏸ Pause';
+
+          updateHud();
+          audio.sfx('start');
+          audio.startMusic();
+          lastTs = performance.now();
+          timerRaf = requestAnimationFrame(loop);
+          showRoundSplash(1, loadWord);
+        } finally { starting = false; }
+      }
+
+      function pauseGame() {
+        if (!playing || paused || demoMode) return;
+        paused = true; audio.pauseMusic(); audio.sfx('click');
+        $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid';
+      }
+      function resumeGame() {
+        if (!playing || !paused) return;
+        paused = false; lastTs = performance.now(); audio.resumeMusic(); audio.sfx('click');
+        $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none';
+      }
+
+      $('startBtn').onclick = startGame;
+      $('demoBtn').onclick = startDemo;
+      $('demoHudBtn').onclick = startDemo;
+      $('skipDemoBtn').onclick = startGame;
+      $('demoStartRealBtn').onclick = startGame;
+      $('playAgainBtn').onclick = startGame;
+      $('restartBtn').onclick = startGame;
+      $('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+      $('resumeBtn').onclick = resumeGame;
+      $('hintBtn').onclick = useHint;
+      $('clearBtn').onclick = clearUnlocked;
+      $('skipBtn').onclick = skipWord;
+
+      function syncMusicBtn() { $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+      syncMusicBtn();
+      $('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+
+      $('fullscreenBtn').onclick = async () => {
+        audio.sfx('click');
+        try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) { }
+      };
+      document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(resizeFx, 60); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused && !demoMode) pauseGame(); });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && playing && !demoMode) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); return; }
+        const overlayOpen = $('intro').style.display !== 'none' ||
+          $('pauseOverlay').style.display !== 'none' ||
+          $('endOverlay').style.display !== 'none';
+        if (!playing || paused || locked || overlayOpen) return;
+        if (e.key === 'Backspace') { e.preventDefault(); backspaceLast(); return; }
+        if (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) pickByChar(e.key.toUpperCase());
+      });
+
+      window.addEventListener('resize', resizeFx);
+      resizeFx();
+      window.FinPlayBridge.init('finance-scramble');
+    })();
+  </script>
+</body>
+
+</html>

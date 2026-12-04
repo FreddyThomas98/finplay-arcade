@@ -4,6 +4,7 @@ const express = require('express');
 const { query, withTransaction, getDefaultMaxAttempts, getLockedGames, setLockedGames } = require('../db');
 const { requireAuth, requireAdmin } = require('../auth');
 const { GAMES, GAME_SLUGS, GAME_MAP } = require('../games-config');
+const { ANSWER_KEY } = require('../answer-key-data');
 
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
@@ -91,11 +92,17 @@ async function buildAdminOverview() {
   return {
     defaultMaxAttempts: defaultMax,
     lockedGames,
-    games: GAMES.map(g => ({
+    games: GAMES.map((g, idx) => ({
+      order: idx + 1,
       slug: g.slug,
       title: g.title,
       shortTitle: g.shortTitle,
       icon: g.icon,
+      category: g.category,
+      concept: g.concept,
+      description: g.description,
+      url: g.url,
+      accent: g.accent,
       isLocked: lockedSet.has(g.slug)
     })),
     stats: {
@@ -115,6 +122,10 @@ router.get('/overview', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+router.get('/answer-key', (req, res) => {
+  res.json({ games: ANSWER_KEY });
 });
 
 router.post('/reset-student', async (req, res, next) => {
@@ -278,7 +289,7 @@ router.post('/toggle-lock', async (req, res, next) => {
     res.json({
       ok: true,
       lockedGames: saved,
-      message: `${label} ${locked ? 'locked 🔒' : 'unlocked 🔓'}!`
+      message: `${label} ${locked ? 'locked & hidden from students 🔒' : 'unlocked & visible to students 🔓'}!`
     });
   } catch (err) {
     next(err);

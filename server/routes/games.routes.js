@@ -29,18 +29,16 @@ router.get('/', requireAuth, async (req, res, next) => {
     let totalAttemptsMax = 0;
     let gamesCompleted = 0;
 
-    const games = GAMES.map(g => {
+    const allGames = GAMES.map(g => {
       const p = progMap[g.slug];
       const attemptsUsed = p ? Number(p.attempts_used) : 0;
       const maxAttempts = p ? Number(p.max_attempts) : defaultMax;
       const bestScore = p ? Number(p.best_score) : 0;
       const lastScore = p ? Number(p.last_score) : 0;
       const attemptsLeft = isAdmin ? 99 : Math.max(0, maxAttempts - attemptsUsed);
+      const isLocked = lockedSet.has(g.slug);
 
       totalScore += bestScore;
-      totalAttemptsUsed += attemptsUsed;
-      totalAttemptsMax += maxAttempts;
-      if (attemptsUsed > 0) gamesCompleted++;
 
       return {
         ...g,
@@ -49,10 +47,18 @@ router.get('/', requireAuth, async (req, res, next) => {
         attemptsLeft,
         bestScore,
         lastScore,
-        isLocked: lockedSet.has(g.slug),
+        isLocked,
         isAdminPreview: isAdmin
       };
     });
+
+    // Locked games are completely hidden from students (Admin always sees all 11 games)
+    const games = isAdmin ? allGames : allGames.filter(g => !g.isLocked);
+    for (const g of games) {
+      totalAttemptsUsed += g.attemptsUsed;
+      totalAttemptsMax += g.maxAttempts;
+      if (g.attemptsUsed > 0) gamesCompleted++;
+    }
 
     // Compute current student rank among all students
     let rank = null;
@@ -207,9 +213,9 @@ router.post('/:slug/start', requireAuth, async (req, res, next) => {
     });
 
     if (!result.allowed) {
-      const maxAttempts = Number(result.row?.max_attempts ?? 3);
+      const maxAttempts = Number(result.row?.max_attempts ?? 1);
       return res.status(403).json({
-        error: `You have used all ${maxAttempts} tries for ${game.title}. Ask your admin to reset your attempts!`,
+        error: `You have used all ${maxAttempts} ${maxAttempts === 1 ? 'attempt' : 'attempts'} for ${game.title}. Ask your admin if you need a reset.`,
         attemptsUsed: Number(result.row?.attempts_used ?? maxAttempts),
         maxAttempts,
         attemptsLeft: 0,
@@ -291,15 +297,17 @@ router.post('/:slug/submit', requireAuth, async (req, res, next) => {
         [req.user.id, game.slug]
       );
       const prevBest = Number(prevRes.rows[0]?.best_score ?? 0);
+      const defaultMax = await getDefaultMaxAttempts(db);
 
       const updated = await db.query(
-        `UPDATE game_progress
-         SET last_score = $1,
-             best_score = GREATEST(best_score, $1),
-             updated_at = NOW()
-         WHERE user_id = $2 AND game_slug = $3
+        `INSERT INTO game_progress (user_id, game_slug, attempts_used, max_attempts, best_score, last_score, updated_at)
+         VALUES ($1, $2, 1, $3, $4, $4, NOW())
+         ON CONFLICT (user_id, game_slug)
+         DO UPDATE SET last_score = $4,
+                       best_score = GREATEST(game_progress.best_score, $4),
+                       updated_at = NOW()
          RETURNING attempts_used, max_attempts, best_score, last_score`,
-        [score, req.user.id, game.slug]
+        [req.user.id, game.slug, defaultMax, score]
       );
 
       return {
@@ -312,7 +320,7 @@ router.post('/:slug/submit', requireAuth, async (req, res, next) => {
     if (result.duplicate) {
       const r = result.row;
       const attemptsUsed = Number(r?.attempts_used ?? 0);
-      const maxAttempts = Number(r?.max_attempts ?? 3);
+      const maxAttempts = Number(r?.max_attempts ?? 1);
       return res.json({
         alreadySubmitted: true,
         score,

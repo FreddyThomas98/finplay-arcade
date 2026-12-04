@@ -9,16 +9,19 @@ const gamesDir = path.join(root, 'public', 'games');
 const audioPath = path.join(root, 'public', 'js', 'arcade-audio.js');
 const outDir = path.join(root, 'standalone-games');
 
+// Exact 1–11 classroom order & simple names
 const GAME_FILES = [
-  { src: 'flappy-finance.html', out: '1-flappy-finance.html', title: '🐤 Flappy Finance' },
-  { src: 'finance-hangman.html', out: '2-finance-hangman.html', title: '🔤 Finance Hangman' },
-  { src: 'finance-blaster.html', out: '3-finance-blaster.html', title: '🔫 Finance Blaster' },
-  { src: 'cash-collector.html', out: '4-cash-collector.html', title: '🪙 Cash Collector' },
-  { src: 'accounting-crossword.html', out: '5-accounting-crossword.html', title: '🧩 Accounting Crossword' },
-  { src: 'debit-drift.html', out: '6-debit-drift-racer.html', title: '🏎️ Debit Drift' },
-  { src: 'ledger-factory.html', out: '7-ledger-factory.html', title: '🏭 Ledger Factory' },
-  { src: 'boardroom-blitz.html', out: '8-boardroom-hoops.html', title: '🏀 Boardroom Hoops' },
-  { src: 'quadrant-slingshot.html', out: '9-quadrant-slingshot.html', title: '🎯 Quadrant Slingshot' }
+  { src: 'finance-scramble.html',     out: '1-word-scramble.html',     title: '🪵 Word Scramble' },
+  { src: 'quadrant-archery.html',     out: '2-business-archery.html',  title: '🏹 Business Archery' },
+  { src: 'finance-wordsearch.html',   out: '3-word-search.html',       title: '🔍 Word Search' },
+  { src: 'accounting-crossword.html', out: '4-crossword.html',         title: '🧩 Crossword' },
+  { src: 'flappy-finance.html',       out: '5-flappy-finance.html',    title: '🐤 Flappy Finance' },
+  { src: 'finance-hangman.html',      out: '6-hangman.html',           title: '🔤 Hangman' },
+  { src: 'finance-blaster.html',      out: '7-finance-blaster.html',   title: '🎯 Finance Blaster' },
+  { src: 'cash-collector.html',       out: '8-cash-collector.html',    title: '🪙 Cash Collector' },
+  { src: 'debit-drift.html',          out: '9-debit-drift.html',       title: '🏎️ Debit Drift' },
+  { src: 'ledger-factory.html',       out: '10-ledger-factory.html',   title: '🏭 Ledger Factory' },
+  { src: 'boardroom-hoops.html',      out: '11-hoops.html',            title: '🏀 Hoops' }
 ];
 
 function buildOfflineBridgeScript(gameTitle) {
@@ -62,26 +65,26 @@ function buildOfflineBridgeScript(gameTitle) {
         position: sticky; top: 0; z-index: 900; flex-shrink: 0;
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
         padding: 7px 16px;
-        background: rgba(10, 15, 38, 0.94);
-        border-bottom: 1px solid rgba(139, 172, 255, 0.25);
-        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-        color: #f3f7ff;
+        background: rgba(11, 17, 32, 0.94);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        color: #f1f5f9;
       }
-      .fp-brand { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; color: #22e5d2; }
-      .fp-brand span { color: #ffd147; }
+      .fp-brand { font-weight: 700; font-size: 13.5px; color: #14b8a6; }
+      .fp-brand span { color: #f59e0b; }
       .fp-pills { display: flex; align-items: center; gap: 8px; }
       .fp-pill {
-        padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-        border: 1px solid rgba(139, 172, 255, 0.3); background: rgba(21, 30, 68, 0.9);
+        padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+        border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.9);
       }
-      .fp-pill.gold { color: #ffd147; border-color: rgba(255, 209, 71, 0.45); }
-      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+      .fp-pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
       .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
       .fp-toast {
         position: fixed; bottom: 18px; right: 18px; z-index: 980;
-        background: #17214a; border: 1px solid #22e5d2; color: #fff;
-        padding: 10px 16px; border-radius: 13px;
-        font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; font-size: 13px;
+        background: #131c2e; border: 1px solid #14b8a6; color: #fff;
+        padding: 10px 16px; border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 600; font-size: 13px;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       }
     \`;
@@ -99,7 +102,7 @@ function buildOfflineBridgeScript(gameTitle) {
     bar.innerHTML = \`
       <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · ${gameTitle}</div>
       <div class="fp-pills">
-        <span class="fp-pill ok">⚡ Local Edition</span>
+        <span class="fp-pill ok">Offline Edition</span>
         <span class="fp-pill gold" id="fpBestPill">⭐ Best: \${state.bestScore.toLocaleString()}</span>
       </div>
     \`;
@@ -120,7 +123,7 @@ function buildOfflineBridgeScript(gameTitle) {
     canvas.height = window.innerHeight;
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399'];
+    const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#6366f1', '#10b981'];
     const parts = Array.from({ length: 70 }, () => ({
       x: Math.random() * canvas.width,
       y: -15 - Math.random() * 100,
@@ -172,6 +175,7 @@ function buildOfflineBridgeScript(gameTitle) {
       return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
     },
     showLockOverlay() {},
+    celebrate,
     getState: () => ({ ...state })
   };
 })();`;
@@ -179,35 +183,36 @@ function buildOfflineBridgeScript(gameTitle) {
 
 function main() {
   fs.mkdirSync(outDir, { recursive: true });
-  const audioCode = fs.readFileSync(audioPath, 'utf8');
+  // Remove stale old-numbered HTML files so standalone-games stays spotless
+  for (const existing of fs.readdirSync(outDir)) {
+    if (existing.endsWith('.html')) {
+      fs.unlinkSync(path.join(outDir, existing));
+    }
+  }
+
+  const audioCode = fs.existsSync(audioPath) ? fs.readFileSync(audioPath, 'utf8') : '';
 
   for (const item of GAME_FILES) {
     let html = fs.readFileSync(path.join(gamesDir, item.src), 'utf8');
     const bridgeCode = buildOfflineBridgeScript(item.title);
 
-    // Inline game-bridge.js and arcade-audio.js directly into the HTML
     if (!html.includes('<script src="/js/game-bridge.js"></script>')) {
       throw new Error(`${item.src} missing game-bridge.js tag`);
-    }
-    if (!html.includes('<script src="/js/arcade-audio.js"></script>')) {
-      throw new Error(`${item.src} missing arcade-audio.js tag`);
     }
 
     html = html
       .replace('<script src="/js/game-bridge.js"></script>', `<script>\n${bridgeCode}\n</script>`)
       .replace('<script src="/js/arcade-audio.js"></script>', `<script>\n${audioCode}\n</script>`)
-      // Clean up portal-only labels for offline standalone experience
       .replace(/ \(Preview\)/g, '')
       .replace(/ \(PREVIEW\)/g, '')
       .replace(/ \(uses 1 try\)/gi, '');
 
-    // Verify no leftover /js/ script links and valid JS in all inline scripts
     if (/src="\/js\//.test(html)) {
       throw new Error(`${item.out} still contains /js/ reference!`);
     }
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-    if (scripts.length < 3) {
-      throw new Error(`${item.out} expected at least 3 inline scripts, found ${scripts.length}`);
+    if (scripts.length < 2) {
+      throw new Error(`${item.out} expected at least 2 inline scripts, found ${scripts.length}`);
     }
     scripts.forEach((m, i) => {
       new vm.Script(m[1], { filename: `${item.out}#script${i}` });

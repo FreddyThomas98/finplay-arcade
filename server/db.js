@@ -31,9 +31,9 @@ async function ensureConnected() {
   if (process.env.DATABASE_URL) {
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      max: Number(process.env.PG_POOL_MAX || 10),
+      max: Number(process.env.PG_POOL_MAX || 20),
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 8000,
+      connectionTimeoutMillis: 15000,
       ssl: shouldUseSsl(process.env.DATABASE_URL)
         ? { rejectUnauthorized: false }
         : false
@@ -105,7 +105,7 @@ async function getDefaultMaxAttempts(db = { query }) {
     "SELECT value FROM portal_settings WHERE key = 'default_max_attempts'"
   );
   const parsed = Number(res.rows[0]?.value);
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 20 ? parsed : 3;
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 20 ? parsed : 1;
 }
 
 async function getLockedGames(db = { query }) {
@@ -154,7 +154,7 @@ async function initDb() {
       user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       game_slug VARCHAR(64) NOT NULL,
       attempts_used INT NOT NULL DEFAULT 0,
-      max_attempts INT NOT NULL DEFAULT 3,
+      max_attempts INT NOT NULL DEFAULT 1,
       best_score INT NOT NULL DEFAULT 0,
       last_score INT NOT NULL DEFAULT 0,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -181,7 +181,7 @@ async function initDb() {
 
   const defaultAttempts = Math.min(
     20,
-    Math.max(1, Number(process.env.DEFAULT_MAX_ATTEMPTS || 3) || 3)
+    Math.max(1, Number(process.env.DEFAULT_MAX_ATTEMPTS || 1) || 1)
   );
   await query(
     `INSERT INTO portal_settings (key, value)
@@ -189,6 +189,31 @@ async function initDb() {
      ON CONFLICT (key) DO NOTHING`,
     [String(defaultAttempts)]
   );
+
+  // One-time migration: switch legacy 3-attempt Render DBs to 1 attempt per game
+  // (Admin can still override default_max_attempts anytime in Admin Settings after this runs.)
+  const migrated = await query(
+    "SELECT value FROM portal_settings WHERE key = 'single_attempt_v2_migrated'"
+  );
+  if (migrated.rows.length === 0) {
+    await query(
+      `INSERT INTO portal_settings (key, value, updated_at)
+       VALUES ('default_max_attempts', $1, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = NOW()`,
+      [String(defaultAttempts)]
+    );
+    await query(
+      `UPDATE game_progress
+       SET max_attempts = $1, updated_at = NOW()
+       WHERE user_id IN (SELECT id FROM users WHERE role = 'student')`,
+      [defaultAttempts]
+    );
+    await query(
+      `INSERT INTO portal_settings (key, value, updated_at)
+       VALUES ('single_attempt_v2_migrated', '1', NOW())
+       ON CONFLICT (key) DO NOTHING`
+    );
+  }
 
   // Seed or ensure admin user
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@gmail.com')

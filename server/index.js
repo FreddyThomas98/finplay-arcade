@@ -42,7 +42,7 @@ const authLimiter = rateLimit({
 
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 800,
+  max: 1500,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Server is busy — please try again in a few seconds.' }

@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ledger Factory | Warehouse Accounting Sorter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Work+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15181c;
+  --steel-dark:#1d2228;
+  --steel-mid:#2a313a;
+  --steel-light:#3c4653;
+  --line:rgba(148,163,184,.28);
+  --hazard:#facc15;
+  --hazard-dark:#ca8a04;
+  --copper:#f97316;
+  --danger:#ef4444;
+  --safe:#22c55e;
+  --sky:#38bdf8;
+  --ink:#f8fafc;
+  --muted:#9ca3af;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:'Work Sans',system-ui,Segoe UI,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.app{
+  flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;
+  padding:5px 10px 7px;gap:6px;overflow:hidden;
+  background:
+    repeating-linear-gradient(135deg,rgba(255,255,255,.015) 0 12px,transparent 12px 24px),
+    radial-gradient(circle at 12% 0%,rgba(250,204,21,.08),transparent 38%),
+    radial-gradient(circle at 92% 8%,rgba(249,115,22,.1),transparent 35%),
+    linear-gradient(180deg,#181c21 0%,#121519 100%);
+}
+/* Industrial Steel HUD with Hazard Accent */
+.hudbar{
+  flex-shrink:0;
+  position:relative;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:linear-gradient(180deg,#2c333c 0%,#1f252c 100%);
+  border:2px solid #475261;
+  border-top:3.5px solid var(--hazard);
+  border-radius:10px;padding:5px 12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.hud-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.logo{
+  width:34px;height:34px;border-radius:7px;flex-shrink:0;
+  background:repeating-linear-gradient(-45deg,#facc15 0 6px,#181c21 6px 12px);
+  padding:2.5px;display:grid;place-items:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+}
+.logo-inner{
+  width:100%;height:100%;border-radius:5px;
+  background:#1c2127;display:grid;place-items:center;font-size:18px;
+}
+.brand-title{
+  font-family:'Barlow Condensed','Work Sans',sans-serif;
+  font-size:22px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  margin-right:3px;color:#f8fafc;line-height:1;
+}
+.brand-title span{color:var(--hazard)}
+.stat{
+  background:#111519;border:1.5px solid #3c4653;
+  border-radius:7px;padding:3px 10px;min-width:62px;text-align:center;line-height:1.1;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.5);
+}
+.stat small{display:block;font-size:8.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em}
+.stat b{font-family:'Barlow Condensed','Work Sans',sans-serif;font-size:18.5px;letter-spacing:.04em}
+#scoreVal{color:var(--hazard);transition:color .18s}
+#scoreVal.neg{color:#fb7185}
+#pkgVal{color:#38bdf8}
+#streakVal{color:#4ade80}
+
+.carrying-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#111519;border:2px solid #475569;
+  border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#cbd5e1;
+  max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:border-color .18s,background .18s,color .18s,box-shadow .18s;
+}
+.carrying-pill.active{
+  border-color:#fde047;background:#facc15;color:#111827;
+  box-shadow:0 0 16px rgba(250,204,21,.45);
+}
+.zone-pill{
+  font-family:'Barlow Condensed','Work Sans',sans-serif;
+  font-size:13.5px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:6px;
+  background:#272e37;border:1.5px solid var(--copper);color:#fdba74;white-space:nowrap;
+  text-transform:uppercase;
+}
+.hud-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.icon-btn{
+  border:1.5px solid #4b5563;border-radius:7px;padding:6px 9px;
+  background:linear-gradient(180deg,#374151,#262d36);color:#f3f4f6;
+  font:inherit;font-weight:700;font-size:11.5px;
+  cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;
+}
+.icon-btn:hover{background:#3f4a59;border-color:var(--hazard);color:#fef08a}
+
+/* Industrial Hazard Progress Gauge */
+.prog-wrap{flex-shrink:0;display:flex;align-items:center;gap:9px}
+.prog-label{
+  font-family:'Barlow Condensed','Work Sans',sans-serif;
+  font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--hazard);background:#1b2026;border:1px solid #3f4956;
+  padding:2px 8px;border-radius:5px;white-space:nowrap;
+}
+.prog-bar{
+  flex:1;height:9px;background:#111519;border:1.5px solid #3b4452;
+  border-radius:5px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.6);
+}
+.prog-fill{
+  height:100%;width:0;
+  background:repeating-linear-gradient(-45deg,#facc15 0 10px,#eab308 10px 20px);
+  box-shadow:0 0 10px rgba(250,204,21,.45);
+  transition:width .25s;
+}
+
+.stage{
+  flex:1;min-height:0;width:100%;position:relative;
+  border-radius:10px;overflow:hidden;
+  border:2.5px solid #475261;
+  background:#1f252c;
+  box-shadow:0 16px 42px rgba(0,0,0,.58);
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+/* Guided Demo Overlay inside Stage */
+.demo-hud{
+  position:absolute;inset:10px 12px auto 12px;
+  display:none;align-items:flex-start;justify-content:space-between;gap:10px;
+  pointer-events:none;z-index:12;
+}
+.demo-hud.show{display:flex}
+.demo-card{
+  max-width:455px;background:rgba(17,21,25,.94);border:2px solid #facc15;
+  border-radius:11px;padding:9px 14px;color:#f8fafc;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);pointer-events:auto;
+}
+.demo-card small{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#facc15;margin-bottom:2px}
+.demo-card p{margin:0;font-size:13px;font-weight:700;line-height:1.38;color:#e5e7eb}
+.demo-skip{
+  pointer-events:auto;border:1.5px solid #facc15;background:rgba(17,21,25,.94);color:#fde047;
+  border-radius:9px;padding:8px 14px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);transition:background .15s,transform .1s;white-space:nowrap;
+}
+.demo-skip:hover{background:#374151;transform:translateY(-1px)}
+
+.demo-done-bar{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  display:none;align-items:center;gap:14px;
+  background:rgba(17,21,25,.96);border:2.5px solid #4ade80;border-radius:14px;
+  padding:11px 18px;box-shadow:0 16px 40px rgba(0,0,0,.65);z-index:14;max-width:92%;
+}
+.demo-done-bar.show{display:flex}
+.demo-done-bar b{font-family:'Barlow Condensed','Work Sans',sans-serif;font-size:21px;letter-spacing:.03em;color:#facc15;display:block}
+.demo-done-bar span{font-size:12.5px;color:#d1d5db;font-weight:600}
+
+/* Modals */
+.overlay{
+  position:fixed;inset:0;background:rgba(12,15,18,.88);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:14px;z-index:80;
+}
+.modal{
+  max-width:585px;width:100%;
+  background:linear-gradient(180deg,#272e37 0%,#1a1f25 100%);
+  border:2px solid #525f70;border-top:5px solid var(--hazard);border-radius:14px;
+  padding:20px 22px 22px;text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.72);
+}
+.emoji{font-size:44px;line-height:1.1}
+.modal h2{
+  font-family:'Barlow Condensed','Work Sans',sans-serif;
+  margin:6px 0 6px;font-size:32px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--hazard);
+}
+.modal p{font-size:13.5px;line-height:1.5;color:#d1d5db;margin:6px 0}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;text-align:left}
+.guide-card{
+  background:#14181d;border:1.5px solid #3c4653;border-radius:10px;
+  padding:10px 12px;font-size:12.5px;color:#cbd5e1;line-height:1.44;
+}
+.guide-card h3{
+  margin:0 0 5px;font-family:'Barlow Condensed','Work Sans',sans-serif;
+  font-size:17px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--hazard);
+}
+.guide-card ul{margin:0;padding-left:16px}
+.guide-card li{margin:3px 0}
+
+.chute-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;
+}
+.chute-chip{
+  background:#111519;border:1px solid #3c4653;border-radius:7px;padding:5px 4px;
+  font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.2;
+}
+.chute-chip b{display:block;font-family:'Barlow Condensed','Work Sans',sans-serif;font-size:14px;letter-spacing:.04em}
+
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+.primary-btn{
+  min-width:195px;border:0;border-radius:9px;padding:11px 22px;
+  font-family:'Barlow Condensed','Work Sans',sans-serif;font-weight:800;font-size:18.5px;
+  letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  background:linear-gradient(180deg,#fde047,#eab308);color:#111827;
+  box-shadow:0 4px 0 #a16207;transition:transform .12s,filter .12s;
+}
+.primary-btn:hover{filter:brightness(1.06)}
+.primary-btn:active{transform:translateY(2px)}
+.secondary-btn{
+  min-width:185px;border:2px solid #38bdf8;border-radius:9px;padding:10px 18px;
+  font-family:'Barlow Condensed','Work Sans',sans-serif;font-weight:800;font-size:17.5px;
+  letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
+  background:rgba(56,189,248,.16);color:#f8fafc;box-shadow:0 4px 0 #0369a1;
+  transition:transform .12s,background .15s;
+}
+.secondary-btn:hover{background:rgba(56,189,248,.28)}
+.secondary-btn:active{transform:translateY(2px)}
+
+.star-row{font-size:32px;letter-spacing:6px;margin:2px 0 4px}
+.final-score{font-family:'Barlow Condensed','Work Sans',sans-serif;font-size:48px;font-weight:800;color:var(--hazard);margin:4px 0;letter-spacing:.03em}
+.final-score.neg{color:#fb7185}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sum-card{background:#14181d;border:1.5px solid #3c4653;border-radius:9px;padding:8px}
+.sum-card small{display:block;font-size:10px;color:#9ca3af;text-transform:uppercase;font-weight:700}
+.sum-card b{font-family:'Barlow Condensed','Work Sans',sans-serif;font-size:23px;color:#fff}
+
+@media(max-width:960px){
+  .hudbar{padding:5px 9px;gap:6px}
+  .logo,.brand-title,.zone-pill{display:none}
+  .stat{min-width:54px;padding:3px 6px}
+  .stat b{font-size:16.5px}
+}
+@media(max-width:660px){
+  .guide-grid{grid-template-columns:1fr}
+  .chute-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .app{padding:5px;gap:5px}
+  .icon-btn{padding:5px 7px;font-size:11px}
+  .carrying-pill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hudbar">
+    <div class="hud-left">
+      <div class="logo"><div class="logo-inner">🏭</div></div>
+      <div class="brand-title">Ledger <span>Factory</span></div>
+      <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+      <div class="stat"><small>Sorted</small><b id="pkgVal">0 / 28</b></div>
+      <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
+      <span class="carrying-pill" id="carryPill">🤲 Hands Empty</span>
+      <span class="zone-pill" id="zonePill">SHIFT 1 · WARMUP BELT</span>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="demoHudBtn" title="Interactive 10-second Tutorial Demo">🎓 Demo</button>
+      <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause Game (P / Esc)">⏸ Pause</button>
+      <button class="icon-btn" id="restartBtn" title="Restart Shift">↻ Restart</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+    </div>
+  </header>
+
+  <div class="prog-wrap">
+    <span class="prog-label">⚙ SHIFT QUOTA</span>
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="demo-hud" id="demoHud">
+      <div class="demo-card">
+        <small id="demoStepLabel">🎓 GUIDED DEMO · STEP 1 OF 2</small>
+        <p id="demoStepText">Walk up to the conveyor belt with Arrows / WASD (or click the crate) to grab Cash in Hand!</p>
+      </div>
+      <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+    </div>
+    <div class="demo-done-bar" id="demoDoneBar">
+      <div>
+        <b>🎉 Crate Sorted! You’ve got it!</b>
+        <span>You grabbed a crate off the belt and dropped it in the right chute — ready for all 28 crates?</span>
+      </div>
+      <button class="primary-btn" id="demoStartRealBtn" style="min-width:165px;padding:9px 16px;font-size:16.5px">⚙ Start Shift</button>
+    </div>
+    <canvas id="game" aria-label="Ledger Factory Warehouse Sorter Game"></canvas>
+  </div>
+</div>
+
+<!-- INTRO MODAL -->
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="emoji">👷‍♂️</div>
+    <h2>Ledger Factory</h2>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🎯 How to Play</h3>
+        <ul>
+          <li>Walk with <b>Arrow Keys / W A S D</b> or <b>click / tap</b> anywhere on the warehouse floor.</li>
+          <li>Walk up to the moving belt to auto-grab a crate (or press <b>Space</b>).</li>
+          <li>Carry each crate into the matching steel chute before it reaches the <b>🔥 Furnace</b>!</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>🏆 Rules &amp; Scoring</h3>
+        <ul>
+          <li><b>28 Packages · 4 Belt Speeds</b> — no lives, complete the full shift!</li>
+          <li><b>+100 pts</b> Right Chute · <b>+25 / +50</b> Streak Bonus.</li>
+          <li><b>−40 pts</b> Wrong Chute or Furnace Burn.</li>
+          <li>Belt speed increases across 4 shifts!</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chute-strip">
+      <div class="chute-chip"><b style="color:#4ade80">💎 ASSETS</b>Owned</div>
+      <div class="chute-chip"><b style="color:#fb7185">🏦 LIABILITIES</b>Owed</div>
+      <div class="chute-chip"><b style="color:#38bdf8">💰 INCOME</b>Earned</div>
+      <div class="chute-chip"><b style="color:#facc15">🧾 EXPENSES</b>Costs</div>
+    </div>
+    <div class="btn-row">
+      <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+      <button class="primary-btn" id="startBtn">⚙ Start Shift</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji">⏸️</div>
+    <h2>Shift Paused</h2>
+    <p>The conveyor belt and furnace are safely paused.</p>
+    <div class="btn-row">
+      <button class="primary-btn" id="resumeBtn">▶ Resume Shift</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL SCORECARD MODAL -->
+<div class="overlay" id="gameOverOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">Shift Complete!</h2>
+    <div class="star-row" id="endStars">⭐⭐⭐</div>
+    <p id="endSubtitle">All 28 accounting packages processed!</p>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#facc15">0</b></div>
+      <div class="sum-card"><small>Sorted Right</small><b id="sumRight" style="color:#4ade80">0 / 28</b></div>
+      <div class="sum-card"><small>Best Streak</small><b id="sumStreak" style="color:#38bdf8">0</b></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary-btn" id="playAgainBtn">🏭 Start New Shift</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const state = {
+    slug: 'offline',
+    isAdmin: true,
+    isLocked: false,
+    attemptsUsed: 0,
+    maxAttempts: 999,
+    attemptsLeft: 999,
+    bestScore: 0
+  };
+
+  function storageKey() {
+    return 'finplay_offline_best_' + state.slug;
+  }
+
+  function loadBest() {
+    try {
+      const v = Number(localStorage.getItem(storageKey()) || 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBest(val) {
+    try {
+      localStorage.setItem(storageKey(), String(val));
+    } catch (_) {}
+  }
+
+  function injectStyles() {
+    if (document.getElementById('finplay-offline-style')) return;
+    const style = document.createElement('style');
+    style.id = 'finplay-offline-style';
+    style.textContent = `
+      .fp-topbar {
+        position: sticky; top: 0; z-index: 900; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 7px 16px;
+        background: rgba(11, 17, 32, 0.94);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        color: #f1f5f9;
+      }
+      .fp-brand { font-weight: 700; font-size: 13.5px; color: #14b8a6; }
+      .fp-brand span { color: #f59e0b; }
+      .fp-pills { display: flex; align-items: center; gap: 8px; }
+      .fp-pill {
+        padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+        border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.9);
+      }
+      .fp-pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+      .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+      .fp-toast {
+        position: fixed; bottom: 18px; right: 18px; z-index: 980;
+        background: #131c2e; border: 1px solid #14b8a6; color: #fff;
+        padding: 10px 16px; border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 600; font-size: 13px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderBar() {
+    let bar = document.getElementById('finplay-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'finplay-topbar';
+      bar.className = 'fp-topbar';
+      document.body.prepend(bar);
+    }
+    bar.innerHTML = `
+      <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · 🏭 Ledger Factory</div>
+      <div class="fp-pills">
+        <span class="fp-pill ok">Offline Edition</span>
+        <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
+      </div>
+    `;
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'fp-toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function celebrate() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fp-confetti';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#6366f1', '#10b981'];
+    const parts = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -15 - Math.random() * 100,
+      w: 8, h: 5,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.25,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let f = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, p.w, p.h);
+        ctx.restore();
+      });
+      if (++f < 95) requestAnimationFrame(tick);
+      else canvas.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.FinPlayBridge = {
+    async init(slug) {
+      state.slug = slug;
+      state.bestScore = loadBest();
+      injectStyles();
+      renderBar();
+      return true;
+    },
+    async beginAttempt() {
+      return { ok: true, attemptsLeft: 999, bestScore: state.bestScore, isAdmin: true };
+    },
+    async finishAttempt(score) {
+      const s = Math.max(0, Math.round(Number(score) || 0));
+      const isNewBest = s > state.bestScore;
+      if (isNewBest) {
+        state.bestScore = s;
+        saveBest(s);
+        renderBar();
+        if (s > 0) {
+          celebrate();
+          toast('🎉 New Personal Best: ' + s.toLocaleString() + '!');
+        }
+      }
+      return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
+    },
+    showLockOverlay() {},
+    celebrate,
+    getState: () => ({ ...state })
+  };
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+
+// === Procedural Upbeat Factory Chiptune Music + Rich SFX ===
+class FactoryAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = localStorage.getItem('ledger_factory_muted') === '1';
+    this.playing = false;
+    this.paused = false;
+    this.timer = null;
+    this.step = 0;
+    this.lead = [74,0,78,81, 79,78,76,0, 73,0,76,79, 78,0,74,0,
+                 74,78,81,86, 85,83,81,79, 78,76,74,73, 74,0,0,0];
+    this.bass = [50,0,57,0, 55,0,57,0, 52,0,57,0, 50,0,57,0,
+                 50,0,57,0, 55,0,59,0, 57,0,52,0, 50,0,57,0];
+  }
+  midi(n){ return 440 * Math.pow(2, (n - 69) / 12); }
+  ensureCtx(){
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+    return this.ctx;
+  }
+  tone(freq, dur=0.1, wave='triangle', vol=0.04, delay=0){
+    if (this.muted || !freq) return;
+    const c = this.ensureCtx();
+    if (!c) return;
+    try {
+      const now = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = wave; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    } catch(_){}
+  }
+  startMusic(){ this.playing = true; this.paused = false; this._loop(); }
+  stopMusic(){ this.playing = false; this.paused = false; clearInterval(this.timer); this.timer = null; }
+  pauseMusic(){ this.paused = true; clearInterval(this.timer); this.timer = null; }
+  resumeMusic(){ if (!this.playing) return; this.paused = false; this._loop(); }
+  _loop(){
+    clearInterval(this.timer);
+    if (this.muted || !this.playing || this.paused) return;
+    this.ensureCtx();
+    this.timer = setInterval(()=>{
+      if (this.muted || !this.playing || this.paused || document.hidden) return;
+      const i = this.step % this.lead.length;
+      if (this.lead[i]) this.tone(this.midi(this.lead[i]), 0.16, 'square', 0.019);
+      if (this.bass[i]) this.tone(this.midi(this.bass[i]), 0.17, 'triangle', 0.038);
+      this.step++;
+    }, 220);
+  }
+  toggleMute(){
+    this.muted = !this.muted;
+    try { localStorage.setItem('ledger_factory_muted', this.muted ? '1' : '0'); } catch(_){}
+    if (this.muted) { clearInterval(this.timer); this.timer = null; }
+    else { this.ensureCtx(); this._loop(); this.sfx('click'); }
+    return this.muted;
+  }
+  sfx(kind){
+    if (this.muted) return;
+    switch (kind) {
+      case 'start':
+        this.tone(440, 0.09, 'triangle', 0.055, 0);
+        this.tone(587.3, 0.09, 'triangle', 0.06, 0.08);
+        this.tone(740, 0.16, 'triangle', 0.065, 0.16);
+        break;
+      case 'click':
+        this.tone(540, 0.045, 'sine', 0.035);
+        break;
+      case 'pickup':
+        this.tone(420, 0.06, 'triangle', 0.05, 0);
+        this.tone(590, 0.07, 'triangle', 0.048, 0.04);
+        break;
+      case 'good':
+        this.tone(587, 0.08, 'triangle', 0.055, 0);
+        this.tone(740, 0.08, 'triangle', 0.055, 0.06);
+        this.tone(988, 0.14, 'triangle', 0.06, 0.12);
+        break;
+      case 'combo':
+        this.tone(659.2, 0.08, 'triangle', 0.06, 0);
+        this.tone(880, 0.09, 'triangle', 0.065, 0.06);
+        this.tone(1174.6, 0.16, 'sine', 0.07, 0.12);
+        break;
+      case 'stage':
+        this.tone(523.2, 0.09, 'square', 0.032, 0);
+        this.tone(784, 0.14, 'triangle', 0.058, 0.09);
+        break;
+      case 'bad':
+        this.tone(190, 0.15, 'sawtooth', 0.05, 0);
+        this.tone(135, 0.2, 'sawtooth', 0.048, 0.09);
+        break;
+      case 'burn':
+        this.tone(240, 0.11, 'sawtooth', 0.05, 0);
+        this.tone(160, 0.17, 'square', 0.045, 0.08);
+        this.tone(110, 0.22, 'sawtooth', 0.05, 0.17);
+        break;
+      case 'demoOk':
+        this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+        this.tone(659.2, 0.1, 'triangle', 0.062, 0.07);
+        this.tone(784, 0.14, 'triangle', 0.065, 0.14);
+        this.tone(1046.5, 0.24, 'sine', 0.07, 0.21);
+        break;
+      case 'win':
+        this.tone(587, 0.1, 'triangle', 0.058, 0);
+        this.tone(740, 0.1, 'triangle', 0.058, 0.09);
+        this.tone(880, 0.12, 'triangle', 0.06, 0.18);
+        this.tone(1175, 0.3, 'triangle', 0.065, 0.28);
+        break;
+      default:
+        this.tone(520, 0.05, 'sine', 0.035);
+    }
+  }
+}
+
+// === 32 Clear Accounts & Short Real-Life Transactions (8 per Category) ===
+const BANK = [
+  ["Cash in Hand", "ASSETS"],["Delivery Van", "ASSETS"],["Office Building", "ASSETS"],["Machinery", "ASSETS"],
+  ["Bought Computer", "ASSETS"],["Trade Debtors", "ASSETS"],["Closing Stock", "ASSETS"],["Prepaid Insurance", "ASSETS"],
+  ["Bank Loan", "LIABILITIES"],["Trade Creditors", "LIABILITIES"],["Bank Overdraft", "LIABILITIES"],["Bills Payable", "LIABILITIES"],
+  ["Unpaid Salary", "LIABILITIES"],["Outstanding Rent", "LIABILITIES"],["Took Business Loan", "LIABILITIES"],["Unearned Income", "LIABILITIES"],
+  ["Sales Revenue", "INCOME"],["Received Commission", "INCOME"],["Interest Received", "INCOME"],["Rent Received", "INCOME"],
+  ["Service Fees Earned", "INCOME"],["Discount Received", "INCOME"],["Sold Goods for Cash", "INCOME"],["Dividend Received", "INCOME"],
+  ["Paid Office Rent", "EXPENSES"],["Staff Salaries", "EXPENSES"],["Electricity Bill", "EXPENSES"],["Advertisement Cost", "EXPENSES"],
+  ["Factory Wages", "EXPENSES"],["Paid Insurance", "EXPENSES"],["Bought Stationery", "EXPENSES"],["Discount Allowed", "EXPENSES"]
+];
+const SHIFT_TOTAL = 28;
+
+const BINS_META = [
+  { key: 'ASSETS',      label: 'ASSETS',      icon: '💎', sub: 'Owned by Business', color: '#4ade80', bg: 'rgba(22,101,52,0.34)' },
+  { key: 'LIABILITIES', label: 'LIABILITIES', icon: '🏦', sub: 'Owed to Outsiders', color: '#fb7185', bg: 'rgba(136,19,55,0.34)' },
+  { key: 'INCOME',      label: 'INCOME',      icon: '💰', sub: 'Earned / Received', color: '#38bdf8', bg: 'rgba(7,89,133,0.34)' },
+  { key: 'EXPENSES',    label: 'EXPENSES',    icon: '🧾', sub: 'Operating Costs',   color: '#facc15', bg: 'rgba(133,77,14,0.34)' }
+];
+
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const stageEl = $('stage');
+const ctx = canvas.getContext('2d');
+const audio = new FactoryAudio();
+
+const H = 580;
+let W = 1140;
+
+// Warehouse layout constants
+const BELT_TOP = 26;
+const BELT_H = 88;
+const BELT_BOT = BELT_TOP + BELT_H; // 114
+const TUNNEL_W = 68;
+const FURNACE_W = 96;
+const BIN_H = 130;
+const BIN_TOP = H - BIN_H - 12;     // 438
+
+let bestScore = Number(localStorage.getItem('ledger_factory_best') || 0) || 0;
+
+// Game State
+let playing = false, paused = false, starting = false, raf = 0, lastTs = 0, frame = 0;
+let score = 0, streak = 0, bestStreak = 0;
+let resolvedCount = 0, correctCount = 0, spawnedCount = 0;
+let deck = [], packages = [], carrying = null;
+let spawnTimer = 0, beltOffset = 0, shakeTimer = 0, binFlash = {};
+let particles = [], floaters = [];
+let banner = { text: '', color: '#4ade80', timer: 0 };
+let worker = { x: 570, y: 270, vx: 0, vy: 0, dirX: 0, dirY: 1, walkPhase: 0, target: null };
+let keys = {}, announcedStage = 1;
+let demoMode = false, demoDone = false;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getBins(){
+  const pad = 18, gap = 14, bw = (W - pad * 2 - gap * 3) / 4;
+  return BINS_META.map((m, i) => ({
+    ...m, x: pad + i * (bw + gap), y: BIN_TOP, w: bw, h: BIN_H
+  }));
+}
+
+function getStageParams(){
+  if (demoMode) return { num: 0, name: '🎓 GUIDED DEMO', beltSpeed: 28, interval: 99, maxOnBelt: 1 };
+  const n = resolvedCount + 1;
+  if (n >= 23) return { num: 4, name: 'SHIFT 4 · RUSH HOUR 🔥', beltSpeed: 136, interval: 2.3, maxOnBelt: 4 };
+  if (n >= 15) return { num: 3, name: 'SHIFT 3 · BUSY BELT',    beltSpeed: 108, interval: 3.0, maxOnBelt: 3 };
+  if (n >= 7)  return { num: 2, name: 'SHIFT 2 · STEADY FLOW',  beltSpeed: 82,  interval: 3.9, maxOnBelt: 3 };
+  return              { num: 1, name: 'SHIFT 1 · WARMUP BELT',  beltSpeed: 58,  interval: 5.2, maxOnBelt: 2 };
+}
+
+function resizeCanvas(){
+  const r = stageEl.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  W = Math.round(Math.max(820, Math.min(1440, H * (r.width / r.height))));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  worker.x = Math.max(40, Math.min(W - 40, worker.x));
+  draw();
+}
+
+function spawnParticles(x, y, color, count=18, speed=4.8){
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, s = 1.2 + Math.random() * speed;
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, r: 2.5 + Math.random()*3.6, life: 0.65, maxLife: 0.65, color });
+  }
+}
+function spawnFloater(x, y, text, color){ floaters.push({ x, y, text, color, life: 1.05, maxLife: 1.05 }); }
+function showBanner(text, color='#4ade80', secs=1.6){ banner = { text, color, timer: secs }; }
+
+function updateHud(){
+  if (demoMode) {
+    $('scoreVal').textContent = 'DEMO';
+    $('scoreVal').classList.remove('neg');
+    $('pkgVal').textContent = demoDone ? '1 / 1' : '0 / 1';
+    $('streakVal').textContent = '—';
+    $('progFill').style.width = demoDone ? '100%' : (carrying ? '50%' : '15%');
+    $('zonePill').textContent = '🎓 GUIDED DEMO';
+  } else {
+    const sStr = (score < 0 ? '−' : '') + Math.abs(score).toLocaleString();
+    $('scoreVal').textContent = sStr;
+    $('scoreVal').classList.toggle('neg', score < 0);
+    $('pkgVal').textContent = resolvedCount + ' / ' + SHIFT_TOTAL;
+    $('streakVal').textContent = streak >= 3 ? streak + ' 🔥' : String(streak);
+    $('progFill').style.width = ((resolvedCount / SHIFT_TOTAL) * 100) + '%';
+    $('zonePill').textContent = getStageParams().name;
+  }
+
+  const pill = $('carryPill');
+  if (carrying) {
+    pill.textContent = '📦 CARRYING: ' + carrying.label.toUpperCase();
+    pill.classList.add('active');
+  } else {
+    pill.textContent = '🤲 Hands Empty — Grab a Crate!';
+    pill.classList.remove('active');
+  }
+}
+
+function spawnPackage(){
+  if (spawnedCount >= SHIFT_TOTAL) return false;
+  const tooClose = packages.some(p => p.x < TUNNEL_W + 175);
+  if (tooClose) return false;
+  const item = deck[spawnedCount++];
+  ctx.font = '800 14px "Work Sans",Arial';
+  const pw = Math.max(146, Math.min(204, ctx.measureText(item[0]).width + 38));
+  packages.push({
+    x: TUNNEL_W + pw / 2 - 12,
+    y: BELT_TOP + BELT_H / 2,
+    w: pw, h: 62,
+    label: item[0], category: item[1], bob: Math.random() * 6
+  });
+  return true;
+}
+
+function setupDemo(){
+  demoMode = true; demoDone = false;
+  carrying = null; keys = {}; particles = []; floaters = []; binFlash = {};
+  shakeTimer = 0; beltOffset = 0; banner = { text: '', color: '#4ade80', timer: 0 };
+  worker = { x: W * 0.45, y: 295, vx: 0, vy: 0, dirX: 0, dirY: -1, walkPhase: 0, target: null };
+  packages = [{
+    x: Math.round(W * 0.34), y: BELT_TOP + BELT_H / 2,
+    w: 164, h: 62, label: 'Cash in Hand', category: 'ASSETS', bob: 0
+  }];
+  $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 1 OF 2';
+  $('demoStepText').textContent = 'Walk up to the conveyor belt with Arrows / WASD (or click the crate) to grab Cash in Hand!';
+  $('demoHud').classList.add('show');
+  $('demoDoneBar').classList.remove('show');
+  updateHud(); draw();
+}
+
+function resetGame(){
+  score = 0; streak = 0; bestStreak = 0;
+  resolvedCount = 0; correctCount = 0; spawnedCount = 0; announcedStage = 1;
+  deck = shuffle(BANK).slice(0, SHIFT_TOTAL);
+  packages = []; carrying = null; spawnTimer = 0.25; beltOffset = 0;
+  shakeTimer = 0; binFlash = {}; particles = []; floaters = [];
+  banner = { text: '', color: '#4ade80', timer: 0 };
+  worker = { x: W / 2, y: 275, vx: 0, vy: 0, dirX: 0, dirY: -1, walkPhase: 0, target: null };
+  keys = {};
+  updateHud(); draw();
+}
+
+function checkStageAnnouncement(){
+  const st = getStageParams();
+  if (st.num > announcedStage) {
+    announcedStage = st.num;
+    audio.sfx('stage');
+    if (st.num === 2) showBanner('⚡ SHIFT 2 — BELT SPEEDING UP!', '#38bdf8', 1.9);
+    else if (st.num === 3) showBanner('📦 SHIFT 3 — BUSY WAREHOUSE!', '#facc15', 1.9);
+    else if (st.num === 4) showBanner('🔥 FINAL RUSH HOUR — FAST BELT!', '#fb7185', 2.1);
+  }
+}
+
+function tryPickup(wideReach=false){
+  if (carrying || !packages.length) return false;
+  const maxDistY = wideReach ? 95 : 74;
+  const maxDistX = wideReach ? 115 : 88;
+  if (worker.y > BELT_BOT + maxDistY) return false;
+
+  let bestIdx = -1, bestDist = Infinity;
+  packages.forEach((p, idx) => {
+    const dx = Math.abs(worker.x - p.x);
+    if (dx <= p.w / 2 + maxDistX * 0.55 && dx < bestDist) {
+      bestDist = dx; bestIdx = idx;
+    }
+  });
+  if (bestIdx >= 0) {
+    const [pkg] = packages.splice(bestIdx, 1);
+    carrying = { label: pkg.label, category: pkg.category };
+    audio.sfx('pickup');
+    spawnParticles(worker.x, worker.y - 24, '#facc15', 12, 3.4);
+    if (demoMode && !demoDone) {
+      $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 2 OF 2';
+      $('demoStepText').textContent = 'Got it! Cash in Hand is owned by the business → carry it down into the glowing 💎 ASSETS chute!';
+    }
+    updateHud();
+    return true;
+  }
+  return false;
+}
+
+function dropIntoBin(bin){
+  if (!carrying) return;
+  if (demoMode) {
+    if (carrying.category === bin.key) {
+      const pkg = carrying; carrying = null; demoDone = true; keys = {};
+      worker.target = null;
+      binFlash[bin.key] = { color: '#4ade80', timer: 0.6 };
+      audio.sfx('demoOk');
+      spawnParticles(bin.x + bin.w/2, bin.y + 40, bin.color, 30, 5.8);
+      spawnFloater(worker.x, worker.y - 42, '+100 ✓', '#4ade80');
+      showBanner('✅ ' + pkg.label + ' → ' + bin.label + '!', '#4ade80', 1.8);
+      $('demoDoneBar').classList.add('show');
+      updateHud();
+    } else {
+      shakeTimer = 0.25;
+      binFlash[bin.key] = { color: '#ef4444', timer: 0.45 };
+      audio.sfx('bad');
+      worker.y = BIN_TOP - 28; worker.target = null;
+      showBanner('Oops! Cash in Hand is owned by the business → try 💎 ASSETS!', '#facc15', 2.0);
+      $('demoStepText').textContent = 'Almost! Cash in Hand is an Asset (owned by the business) — walk over to the glowing 💎 ASSETS chute on the left!';
+    }
+    return;
+  }
+
+  const pkg = carrying;
+  carrying = null;
+  resolvedCount++;
+
+  if (pkg.category === bin.key) {
+    correctCount++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    const bonus = streak >= 6 ? 50 : (streak >= 3 ? 25 : 0);
+    const pts = 100 + bonus;
+    score += pts;
+    binFlash[bin.key] = { color: '#4ade80', timer: 0.45 };
+    audio.sfx(streak >= 3 ? 'combo' : 'good');
+    spawnParticles(bin.x + bin.w/2, bin.y + 40, bin.color, 26, 5.5);
+    spawnFloater(worker.x, worker.y - 42, bonus ? ('+' + pts + ' 🔥') : '+100 ✓', '#4ade80');
+    showBanner('✅ ' + pkg.label + ' → ' + bin.label + (bonus ? (' (+' + pts + ' STREAK!)') : ' (+100)'), '#4ade80', 1.35);
+  } else {
+    streak = 0;
+    score -= 40;
+    shakeTimer = 0.36;
+    binFlash[bin.key] = { color: '#ef4444', timer: 0.55 };
+    audio.sfx('bad');
+    spawnParticles(bin.x + bin.w/2, bin.y + 40, '#ef4444', 24, 5.5);
+    spawnFloater(worker.x, worker.y - 42, '−40 ✗', '#fb7185');
+    showBanner('❌ WRONG! "' + pkg.label + '" belongs in ' + pkg.category + ' (−40)', '#fb7185', 2.0);
+  }
+
+  updateHud();
+  checkStageAnnouncement();
+
+  if (resolvedCount >= SHIFT_TOTAL) {
+    endGame();
+    return;
+  }
+  if (packages.length === 0 && spawnTimer > 0.6) spawnTimer = 0.45;
+}
+
+function celebrateConfetti(){
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999';
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  document.body.appendChild(cv);
+  const c2 = cv.getContext('2d');
+  const cols = ['#facc15','#f97316','#4ade80','#38bdf8','#f8fafc'];
+  const ps = Array.from({length:85}, () => ({
+    x: Math.random()*cv.width, y: -20-Math.random()*120,
+    vx: (Math.random()-.5)*5, vy: 3+Math.random()*5,
+    r: Math.random()*6, vr: (Math.random()-.5)*.25,
+    c: cols[Math.floor(Math.random()*cols.length)]
+  }));
+  let f = 0;
+  function step(){
+    c2.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .08; p.r += p.vr;
+      c2.save(); c2.translate(p.x,p.y); c2.rotate(p.r);
+      c2.fillStyle = p.c; c2.fillRect(-4,-2.5,8,5); c2.restore();
+    });
+    if (++f < 105) requestAnimationFrame(step); else cv.remove();
+  }
+  requestAnimationFrame(step);
+}
+
+async function endGame(){
+  if (!playing) return;
+  playing = false; paused = false; keys = {};
+  cancelAnimationFrame(raf);
+  audio.stopMusic(); audio.sfx('win');
+  $('progFill').style.width = '100%';
+
+  const submittedScore = Math.max(0, score);
+  const res = await window.FinPlayBridge.finishAttempt(submittedScore);
+  const st = window.FinPlayBridge.getState();
+  const rem = res.attemptsLeft ?? st.attemptsLeft;
+  const canAgain = st.isAdmin || rem > 0;
+  bestScore = Math.max(bestScore, res.bestScore ?? st.bestScore ?? submittedScore);
+  const isNewBest = Boolean(res.isNewBest);
+
+  const stars = (correctCount >= 24 && score >= 2200) ? '⭐⭐⭐' : ((correctCount >= 16 && score >= 1000) ? '⭐⭐' : '⭐');
+  if (correctCount >= 16 || isNewBest) celebrateConfetti();
+
+  $('endEmoji').textContent = correctCount >= 24 ? '🏆' : (correctCount >= 16 ? '🎉' : '🏁');
+  $('endTitle').textContent = correctCount >= 24 ? 'Warehouse Champion!' : (correctCount >= 16 ? 'Great Shift!' : 'Shift Complete!');
+  $('endStars').textContent = stars;
+  $('endSubtitle').textContent = `All ${SHIFT_TOTAL} accounting packages processed!${isNewBest ? ' 🎉 New Personal Best!' : ''}${st.isAdmin ? '' : ' · Tries left: ' + rem}`;
+  const sStr = (score < 0 ? '−' : '') + Math.abs(score).toLocaleString() + ' pts';
+  $('finalScore').textContent = sStr;
+  $('finalScore').classList.toggle('neg', score < 0);
+  $('sumBest').textContent = bestScore.toLocaleString();
+  $('sumRight').textContent = correctCount + ' / ' + SHIFT_TOTAL;
+  $('sumStreak').textContent = String(bestStreak);
+
+  const btn = $('playAgainBtn');
+  if (!canAgain) {
+    btn.textContent = '🕹️ Back to Arcade Hub';
+    btn.onclick = () => { location.href = '/'; };
+  } else {
+    btn.textContent = st.isAdmin ? '🏭 Start Another Shift' : '🏭 Play Again (' + rem + ' left)';
+    btn.onclick = startGame;
+  }
+  $('gameOverOverlay').style.display = 'grid';
+}
+
+// === INDUSTRIAL STEEL WORKSHOP RENDERING ===
+function drawHazardStripe(x, y, w, h){
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = '#facc15'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#181c21';
+  const step = 18;
+  for (let sx = x - h; sx < x + w + h; sx += step) {
+    ctx.beginPath(); ctx.moveTo(sx, y + h); ctx.lineTo(sx + h * 0.7, y);
+    ctx.lineTo(sx + h * 0.7 + 9, y); ctx.lineTo(sx + 9, y + h); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawWarehouseFloor(){
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#232931'); bg.addColorStop(0.55, '#2b323b'); bg.addColorStop(1, '#1e232a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 1.5;
+  for (let x = 0; x < W; x += 72) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 72) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  for (let i = 0; i < 3; i++) {
+    const lx = W * (0.2 + i * 0.3);
+    const lg = ctx.createRadialGradient(lx, 275, 16, lx, 275, 185);
+    lg.addColorStop(0, 'rgba(254,240,138,0.08)'); lg.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = lg; ctx.fillRect(lx - 185, 90, 370, 370);
+  }
+
+  drawHazardStripe(TUNNEL_W, BELT_BOT + 10, W - TUNNEL_W - FURNACE_W, 8);
+
+  ctx.strokeStyle = 'rgba(250,204,21,0.34)'; ctx.setLineDash([16, 12]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(18, BIN_TOP - 14); ctx.lineTo(W - 18, BIN_TOP - 14); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.save();
+  ctx.fillStyle = carrying ? 'rgba(250,204,21,0.58)' : 'rgba(226,232,240,0.34)';
+  ctx.font = '800 15.5px "Barlow Condensed","Work Sans",Arial'; ctx.textAlign = 'center';
+  ctx.fillText(
+    carrying
+      ? '▼  DELIVER CRATE TO MATCHING STEEL CHUTE BELOW (OR PRESS SPACE)  ▼'
+      : '▲  WALK UP TO CONVEYOR BELT TO PICK UP INCOMING CRATES (ARROW KEYS / WASD / CLICK)  ▲',
+    W / 2, (BELT_BOT + BIN_TOP) / 2 + 4
+  );
+  ctx.restore();
+}
+
+function drawConveyorBelt(){
+  const beltX = TUNNEL_W, beltW = W - TUNNEL_W - FURNACE_W;
+  ctx.fillStyle = '#3b4554'; ctx.fillRect(beltX, BELT_TOP - 8, beltW, BELT_H + 16);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.strokeRect(beltX, BELT_TOP - 8, beltW, BELT_H + 16);
+
+  ctx.fillStyle = '#94a3b8';
+  for (let rx = beltX + 18; rx < beltX + beltW - 10; rx += 46) {
+    ctx.beginPath(); ctx.arc(rx, BELT_TOP - 4, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rx, BELT_BOT + 4, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#111519'; ctx.fillRect(beltX, BELT_TOP, beltW, BELT_H);
+
+  ctx.save(); ctx.beginPath(); ctx.rect(beltX, BELT_TOP, beltW, BELT_H); ctx.clip();
+  const spacing = 42, off = beltOffset % spacing;
+  ctx.strokeStyle = 'rgba(250,204,21,0.22)'; ctx.lineWidth = 3;
+  for (let x = beltX - spacing + off; x < beltX + beltW + spacing; x += spacing) {
+    ctx.beginPath(); ctx.moveTo(x, BELT_TOP + 6); ctx.lineTo(x + 14, BELT_TOP + BELT_H / 2); ctx.lineTo(x, BELT_BOT - 6); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Left Inbound Steel Loading Tunnel
+  const tunGrad = ctx.createLinearGradient(0, BELT_TOP, TUNNEL_W, BELT_TOP);
+  tunGrad.addColorStop(0, '#1f262e'); tunGrad.addColorStop(1, '#394452');
+  ctx.fillStyle = tunGrad;
+  ctx.beginPath(); ctx.roundRect(0, BELT_TOP - 11, TUNNEL_W, BELT_H + 22, [0, 10, 10, 0]); ctx.fill();
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#facc15'; ctx.font = '800 12px "Barlow Condensed","Work Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('INBOUND', TUNNEL_W / 2, BELT_TOP + BELT_H / 2 - 10);
+  ctx.font = '800 18px "Work Sans",Arial';
+  ctx.fillText('📥', TUNNEL_W / 2, BELT_TOP + BELT_H / 2 + 12);
+
+  // Right Industrial Copper/Molten Furnace Hazard
+  const fx = W - FURNACE_W, pulse = 0.78 + 0.22 * Math.sin(frame * 0.2);
+  const fGrad = ctx.createLinearGradient(fx, BELT_TOP, W, BELT_TOP);
+  fGrad.addColorStop(0, `rgba(234,88,12,${(0.92 * pulse).toFixed(2)})`);
+  fGrad.addColorStop(0.55, '#9a3412'); fGrad.addColorStop(1, '#431407');
+  ctx.fillStyle = fGrad;
+  ctx.beginPath(); ctx.roundRect(fx, BELT_TOP - 11, FURNACE_W, BELT_H + 22, [10, 0, 0, 10]); ctx.fill();
+  ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3; ctx.stroke();
+
+  for (let i = 0; i < 4; i++) {
+    const fy = BELT_TOP + 12 + i * 21, fLen = 11 + Math.sin(frame * 0.35 + i * 1.7) * 5;
+    ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb923c';
+    ctx.beginPath(); ctx.moveTo(fx + 2, fy - 7); ctx.lineTo(fx - fLen, fy); ctx.lineTo(fx + 2, fy + 7); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 14px "Barlow Condensed","Work Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🔥 FURNACE', fx + FURNACE_W / 2 + 4, BELT_TOP + BELT_H / 2 - 9);
+  ctx.fillStyle = '#fed7aa'; ctx.font = '800 11.5px "Work Sans",Arial';
+  ctx.fillText('−40 PTS', fx + FURNACE_W / 2 + 4, BELT_TOP + BELT_H / 2 + 11);
+}
+
+function drawCrate(x, y, w, h, label, dangerRatio=0, lifted=false){
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = lifted ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.roundRect(-w/2 + 3, -h/2 + (lifted ? 10 : 5), w, h, 7); ctx.fill();
+
+  if (dangerRatio > 0.72) { ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18; }
+  else if (lifted) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16; }
+
+  const cg = ctx.createLinearGradient(0, -h/2, 0, h/2);
+  cg.addColorStop(0, lifted ? '#e8c18e' : '#d6a46c');
+  cg.addColorStop(1, lifted ? '#c69354' : '#a6723b');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 7); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = dangerRatio > 0.72 ? '#ef4444' : (lifted ? '#fde047' : '#784e22');
+  ctx.lineWidth = dangerRatio > 0.72 || lifted ? 3 : 2; ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,248,220,0.45)'; ctx.fillRect(-16, -h/2, 32, 7);
+
+  // ULTRA-CRISP WHITE SHIPPING LABEL WITH DARK INK TEXT
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.roundRect(-w/2 + 6, -h/2 + 8, w - 12, h - 16, 5); ctx.fill();
+  ctx.strokeStyle = dangerRatio > 0.72 ? '#ef4444' : '#334155'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  ctx.fillStyle = dangerRatio > 0.72 ? '#ef4444' : '#facc15';
+  ctx.fillRect(-w/2 + 7, -h/2 + 9, 4, h - 18);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = '800 14.5px "Work Sans",Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const maxW = w - 24, words = label.split(' '), lines = [];
+  let line = '';
+  for (const wd of words) {
+    const t = line ? line + ' ' + wd : wd;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = wd; }
+    else line = t;
+  }
+  if (line) lines.push(line);
+  const shown = lines.slice(0, 2);
+  if (shown.length === 1) ctx.fillText(shown[0], 2, 1, maxW);
+  else { ctx.fillText(shown[0], 2, -8, maxW); ctx.fillText(shown[1], 2, 9, maxW); }
+  ctx.restore();
+}
+
+function drawDropBins(){
+  const bins = getBins();
+  bins.forEach(bin => {
+    const hover = carrying && worker.x >= bin.x && worker.x <= bin.x + bin.w && worker.y >= bin.y - 36;
+    const isDemoTarget = demoMode && !demoDone && carrying && bin.key === 'ASSETS';
+    const fl = binFlash[bin.key];
+
+    ctx.save();
+    let borderCol = bin.color, fillCol = '#191f26';
+    if (fl && fl.timer > 0) {
+      borderCol = fl.color;
+      fillCol = fl.color === '#4ade80' ? 'rgba(22,101,52,0.72)' : 'rgba(153,27,27,0.72)';
+    } else if (isDemoTarget) {
+      borderCol = '#fde047';
+      fillCol = '#1f3628';
+      ctx.shadowColor = '#4ade80';
+      ctx.shadowBlur = 22 + Math.sin(frame * 0.16) * 8;
+    } else if (hover) {
+      fillCol = '#27313d'; ctx.shadowColor = bin.color; ctx.shadowBlur = 18;
+    }
+
+    ctx.fillStyle = fillCol; ctx.beginPath(); ctx.roundRect(bin.x, bin.y, bin.w, bin.h, 10); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = bin.bg; ctx.beginPath(); ctx.roundRect(bin.x + 6, bin.y + 8, bin.w - 12, bin.h - 14, 7); ctx.fill();
+
+    ctx.strokeStyle = borderCol; ctx.lineWidth = (hover || isDemoTarget) ? 4 : 2.5;
+    ctx.beginPath(); ctx.roundRect(bin.x, bin.y, bin.w, bin.h, 10); ctx.stroke();
+
+    ctx.fillStyle = borderCol; ctx.beginPath(); ctx.roundRect(bin.x + 20, bin.y - 4, bin.w - 40, 8, 3); ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    const rPad = 11;
+    [[bin.x + rPad, bin.y + rPad], [bin.x + bin.w - rPad, bin.y + rPad],
+     [bin.x + rPad, bin.y + bin.h - rPad], [bin.x + bin.w - rPad, bin.y + bin.h - rPad]].forEach(([bx, by]) => {
+      ctx.beginPath(); ctx.arc(bx, by, 2.6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '28px "Work Sans",Arial'; ctx.fillText(bin.icon, bin.x + bin.w / 2, bin.y + 34);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 24px "Barlow Condensed","Work Sans",Arial';
+    ctx.fillText(bin.label, bin.x + bin.w / 2, bin.y + 72);
+    ctx.fillStyle = (hover || isDemoTarget) ? '#facc15' : '#cbd5e1';
+    ctx.font = '700 12px "Work Sans",Arial';
+    ctx.fillText((hover || isDemoTarget) ? '⬇ STEP IN / SPACE TO DROP ⬇' : bin.sub, bin.x + bin.w / 2, bin.y + 102);
+
+    if (isDemoTarget) {
+      const py = bin.y - 28 + Math.sin(frame * 0.16) * 6;
+      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.roundRect(bin.x + bin.w/2 - 88, py - 14, 176, 26, 9); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.font = '800 12px "Work Sans",Arial';
+      ctx.fillText('⬇ DROP HERE! (ASSETS)', bin.x + bin.w/2, py - 1);
+    }
+    ctx.restore();
+  });
+}
+
+function drawWorker(){
+  const w = worker, moving = Math.hypot(w.vx, w.vy) > 5, stepOff = moving ? Math.sin(w.walkPhase) * 6 : 0;
+  ctx.save(); ctx.translate(w.x, w.y);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.beginPath(); ctx.ellipse(0, 22, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.ellipse(-9, 18 + stepOff, 7.5, 5, 0, 0, Math.PI * 2); ctx.ellipse(9, 18 - stepOff, 7.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-16, -4, 32, 24, 8); ctx.fill();
+  ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(-15, -3, 30, 20, 6); ctx.fill();
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(-14, 2, 28, 3.5); ctx.fillRect(-14, 9, 28, 3.5);
+
+  ctx.strokeStyle = '#ffd1a8'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath();
+  if (carrying) { ctx.moveTo(-15, 2); ctx.lineTo(-22, -26); ctx.moveTo(15, 2); ctx.lineTo(22, -26); }
+  else { ctx.moveTo(-16, 2); ctx.lineTo(-21, 12 - stepOff * 0.5); ctx.moveTo(16, 2); ctx.lineTo(21, 12 + stepOff * 0.5); }
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffd1a8'; ctx.beginPath(); ctx.arc(0, -14, 14, 0, Math.PI * 2); ctx.fill();
+  const ex = w.dirX * 3.5, ey = w.dirY * 2.5;
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-5 + ex, -12 + ey, 2.3, 0, Math.PI * 2); ctx.arc(5 + ex, -12 + ey, 2.3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, -19, 15, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.roundRect(-18, -21, 36, 5, 3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-5, -26, 5, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (carrying) {
+    ctx.font = '800 14.5px "Work Sans",Arial';
+    const cw = Math.max(158, Math.min(216, ctx.measureText(carrying.label).width + 40));
+    drawCrate(w.x, w.y - 54, cw, 58, carrying.label, 0, true);
+  }
+}
+
+function drawEffects(){
+  for (const p of particles) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  for (const f of floaters) {
+    ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+    ctx.font = '800 24px "Barlow Condensed","Work Sans",Arial'; ctx.textAlign = 'center';
+    ctx.fillStyle = f.color; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10;
+    ctx.fillText(f.text, f.x, f.y); ctx.restore();
+  }
+  if (banner.timer > 0) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, banner.timer * 3);
+    ctx.font = '800 18px "Barlow Condensed","Work Sans",Arial';
+    const tw = Math.min(W - 30, ctx.measureText(banner.text).width + 38), by = BELT_BOT + 48;
+    ctx.fillStyle = 'rgba(17,21,25,0.95)'; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 20, tw, 40, 8); ctx.fill();
+    ctx.strokeStyle = banner.color; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = banner.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(banner.text, W/2, by, tw - 20); ctx.restore();
+  }
+}
+
+function draw(){
+  ctx.save();
+  if (shakeTimer > 0) {
+    const mag = shakeTimer * 22;
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+  drawWarehouseFloor();
+  drawConveyorBelt();
+
+  const beltSpan = W - TUNNEL_W - FURNACE_W;
+  for (const p of packages) {
+    const danger = demoMode ? 0 : (p.x - TUNNEL_W) / Math.max(1, beltSpan);
+    drawCrate(p.x, p.y + Math.sin(frame * 0.08 + p.bob) * 1.5, p.w, p.h, p.label, danger, false);
+    if (demoMode && !carrying && !demoDone) {
+      const py = BELT_BOT + 30 + Math.sin(frame * 0.16) * 5;
+      ctx.save();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(p.x - p.w/2 - 5, p.y - p.h/2 - 5, p.w + 10, p.h + 10, 10); ctx.stroke();
+      ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.roundRect(p.x - 86, py - 12, 172, 24, 8); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.font = '800 11.5px "Work Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⬆ WALK HERE TO GRAB!', p.x, py);
+      ctx.restore();
+    }
+  }
+
+  drawDropBins();
+  drawWorker();
+  drawEffects();
+  ctx.restore();
+}
+
+// === GAME LOOP ===
+function update(dt){
+  frame++;
+  const st = getStageParams();
+
+  if (!demoDone) {
+    beltOffset += st.beltSpeed * dt;
+    if (!demoMode) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && spawnedCount < SHIFT_TOTAL && packages.length < st.maxOnBelt) {
+        if (spawnPackage()) spawnTimer = st.interval;
+        else spawnTimer = 0.35;
+      }
+    }
+
+    const furnaceX = W - FURNACE_W;
+    for (let i = packages.length - 1; i >= 0; i--) {
+      const p = packages[i];
+      p.x += st.beltSpeed * dt;
+      if (demoMode) {
+        if (p.x + p.w / 2 >= furnaceX - 30) p.x = TUNNEL_W + p.w / 2 + 12;
+      } else if (p.x + p.w / 2 >= furnaceX + 8) {
+        packages.splice(i, 1);
+        resolvedCount++;
+        streak = 0;
+        score -= 40;
+        shakeTimer = 0.4;
+        audio.sfx('burn');
+        spawnParticles(furnaceX, p.y, '#ef4444', 24, 6);
+        spawnParticles(furnaceX, p.y, '#facc15', 14, 4.5);
+        spawnFloater(furnaceX - 30, p.y + 34, '🔥 −40', '#fb7185');
+        showBanner('🔥 BURNED! "' + p.label + '" was ' + p.category + ' (−40)', '#fb7185', 2.0);
+        updateHud();
+        checkStageAnnouncement();
+        if (resolvedCount >= SHIFT_TOTAL) { endGame(); return; }
+      }
+    }
+
+    let ix = 0, iy = 0;
+    if (keys.ArrowLeft || keys.a || keys.A) ix -= 1;
+    if (keys.ArrowRight || keys.d || keys.D) ix += 1;
+    if (keys.ArrowUp || keys.w || keys.W) iy -= 1;
+    if (keys.ArrowDown || keys.s || keys.S) iy += 1;
+
+    if (ix !== 0 || iy !== 0) {
+      worker.target = null;
+      const len = Math.hypot(ix, iy);
+      ix /= len; iy /= len;
+    } else if (worker.target) {
+      const dx = worker.target.x - worker.x, dy = worker.target.y - worker.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) { ix = dx / dist; iy = dy / dist; }
+      else worker.target = null;
+    }
+
+    const moveSpeed = carrying ? 435 : 405;
+    worker.vx = ix * moveSpeed; worker.vy = iy * moveSpeed;
+    worker.x = Math.max(36, Math.min(W - 36, worker.x + worker.vx * dt));
+    worker.y = Math.max(BELT_BOT + 28, Math.min(H - 32, worker.y + worker.vy * dt));
+
+    if (ix !== 0 || iy !== 0) {
+      worker.dirX = ix; worker.dirY = iy; worker.walkPhase += dt * 15;
+    }
+
+    if (!carrying) {
+      tryPickup(false);
+    } else {
+      const bins = getBins();
+      for (const bin of bins) {
+        if (worker.x >= bin.x + 12 && worker.x <= bin.x + bin.w - 12 && worker.y >= bin.y + 28) {
+          dropIntoBin(bin);
+          if (!playing) return;
+          break;
+        }
+      }
+    }
+  }
+
+  if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+  if (banner.timer > 0) banner.timer = Math.max(0, banner.timer - dt);
+  for (const k of Object.keys(binFlash)) {
+    binFlash[k].timer -= dt;
+    if (binFlash[k].timer <= 0) delete binFlash[k];
+  }
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= dt; }
+  floaters = floaters.filter(f => f.life > 0);
+  for (const f of floaters) { f.y -= 48 * dt; f.life -= dt; }
+}
+
+function loop(ts){
+  if (!playing) return;
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts;
+  if (!paused) update(dt);
+  draw();
+  if (playing) raf = requestAnimationFrame(loop);
+}
+
+function startDemo(){
+  cancelAnimationFrame(raf);
+  audio.stopMusic(); audio.sfx('click');
+  $('intro').style.display = 'none';
+  $('gameOverOverlay').style.display = 'none';
+  $('pauseOverlay').style.display = 'none';
+  setupDemo();
+  playing = true; paused = false; lastTs = 0;
+  raf = requestAnimationFrame(loop);
+}
+
+async function startGame(){
+  if (starting) return;
+  starting = true;
+  try {
+    if (playing && !demoMode) {
+      playing = false;
+      cancelAnimationFrame(raf);
+      audio.stopMusic();
+      await window.FinPlayBridge.finishAttempt(Math.max(0, score));
+    }
+    const res = await window.FinPlayBridge.beginAttempt();
+    if (!res.ok) return;
+    cancelAnimationFrame(raf);
+    demoMode = false; demoDone = false;
+    $('demoHud').classList.remove('show');
+    $('demoDoneBar').classList.remove('show');
+    $('intro').style.display = 'none';
+    $('gameOverOverlay').style.display = 'none';
+    $('pauseOverlay').style.display = 'none';
+    resetGame();
+    playing = true; paused = false; lastTs = 0;
+    audio.sfx('start'); audio.startMusic();
+    raf = requestAnimationFrame(loop);
+  } finally {
+    starting = false;
+  }
+}
+
+function pauseGame(){
+  if (!playing || paused || demoMode) return;
+  paused = true; keys = {};
+  audio.pauseMusic(); audio.sfx('click');
+  $('pauseBtn').textContent = '▶ Resume';
+  $('pauseOverlay').style.display = 'grid';
+}
+
+function resumeGame(){
+  if (!playing || !paused) return;
+  paused = false; lastTs = 0;
+  audio.resumeMusic(); audio.sfx('click');
+  $('pauseBtn').textContent = '⏸ Pause';
+  $('pauseOverlay').style.display = 'none';
+}
+
+function handleActionKey(){
+  if (!playing || paused || demoDone) return;
+  if (!carrying) {
+    tryPickup(true);
+  } else {
+    const bins = getBins();
+    const hit = bins.find(b => worker.x >= b.x && worker.x <= b.x + b.w && worker.y >= b.y - 38);
+    if (hit) dropIntoBin(hit);
+  }
+}
+
+// === CONTROLS ===
+$('startBtn').onclick = startGame;
+$('demoBtn').onclick = startDemo;
+$('demoHudBtn').onclick = startDemo;
+$('skipDemoBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('demoStartRealBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('playAgainBtn').onclick = startGame;
+$('restartBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+$('resumeBtn').onclick = resumeGame;
+
+function syncMusicBtn(){ $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+syncMusicBtn();
+$('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+
+$('fullscreenBtn').onclick = async () => {
+  audio.sfx('click');
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch(_){}
+};
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full';
+  setTimeout(resizeCanvas, 60);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing && !paused && !demoMode) pauseGame();
+});
+window.addEventListener('blur', () => { keys = {}; });
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (playing && !demoMode) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); }
+    return;
+  }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') {
+    handleActionKey();
+    return;
+  }
+  keys[e.key] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+canvas.addEventListener('pointerdown', e => {
+  if (!playing || paused || demoDone) return;
+  const r = canvas.getBoundingClientRect();
+  const tx = (e.clientX - r.left) * W / r.width;
+  const ty = (e.clientY - r.top) * H / r.height;
+  worker.target = { x: tx, y: Math.max(BELT_BOT + 28, Math.min(H - 35, ty)) };
+});
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+resetGame();
+window.FinPlayBridge.init('ledger-factory').then(() => setTimeout(resizeCanvas, 50));
+})();
+</script>
+</body>
+</html>

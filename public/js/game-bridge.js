@@ -7,8 +7,8 @@
     game: null,
     isAdmin: false,
     attemptsUsed: 0,
-    maxAttempts: 3,
-    attemptsLeft: 3,
+    maxAttempts: 1,
+    attemptsLeft: 1,
     bestScore: 0,
     sessionId: null,
     ready: false
@@ -173,7 +173,7 @@
 
     const triesLabel = state.isAdmin
       ? '👑 Admin Preview'
-      : `🎮 ${state.attemptsLeft} / ${state.maxAttempts} tries left`;
+      : `🎮 ${state.attemptsLeft} / ${state.maxAttempts} ${state.maxAttempts === 1 ? 'try' : 'tries'} left`;
 
     bar.innerHTML = `
       <div class="fp-left">
@@ -339,32 +339,46 @@
       return { ok: false, attemptsLeft: state.attemptsLeft, bestScore: state.bestScore };
     }
     const sid = state.sessionId;
-    state.sessionId = null;
-    try {
-      const res = await fetch(`/api/games/${encodeURIComponent(state.slug)}/submit`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sid, score: Math.max(0, Math.round(Number(score) || 0)) })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        state.bestScore = data.bestScore ?? state.bestScore;
-        state.attemptsUsed = data.attemptsUsed ?? state.attemptsUsed;
-        state.maxAttempts = data.maxAttempts ?? state.maxAttempts;
-        state.attemptsLeft = data.attemptsLeft ?? state.attemptsLeft;
-        renderBar();
-        if (data.isNewBest && score > 0) {
-          celebrate();
-          toast(`🎉 New Personal Best: ${data.bestScore.toLocaleString()}!`);
-        } else if (!data.isAdmin) {
-          toast(`Score saved! Best: ${state.bestScore.toLocaleString()}`);
-        }
-        return { ok: true, ...data };
+    const cleanScore = Math.max(0, Math.round(Number(score) || 0));
+    const delays = [0, 450, 1200];
+
+    for (let attempt = 0; attempt < delays.length; attempt++) {
+      if (delays[attempt] > 0) {
+        await new Promise(r => setTimeout(r, delays[attempt]));
       }
-    } catch (_) {
-      toast('Could not save score due to network issue.');
+      try {
+        const res = await fetch(`/api/games/${encodeURIComponent(state.slug)}/submit`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId: sid, score: cleanScore })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          state.sessionId = null;
+          state.bestScore = data.bestScore ?? state.bestScore;
+          state.attemptsUsed = data.attemptsUsed ?? state.attemptsUsed;
+          state.maxAttempts = data.maxAttempts ?? state.maxAttempts;
+          state.attemptsLeft = data.attemptsLeft ?? state.attemptsLeft;
+          renderBar();
+          if (data.isNewBest && cleanScore > 0) {
+            celebrate();
+            toast(`🎉 New Personal Best: ${data.bestScore.toLocaleString()}!`);
+          } else if (!data.isAdmin) {
+            toast(`✅ Score saved: ${cleanScore.toLocaleString()} (Best: ${state.bestScore.toLocaleString()})`);
+          }
+          return { ok: true, ...data };
+        }
+        if (res.status >= 400 && res.status < 500) {
+          state.sessionId = null;
+          break;
+        }
+      } catch (_) {
+        // Transient network hiccup — retry automatically
+      }
     }
+    toast('Could not save score due to network issue. Please check your connection.');
     return { ok: false, attemptsLeft: state.attemptsLeft, bestScore: state.bestScore };
   }
 
@@ -373,6 +387,7 @@
     beginAttempt,
     finishAttempt,
     showLockOverlay,
+    celebrate,
     getState: () => ({ ...state })
   };
 })();

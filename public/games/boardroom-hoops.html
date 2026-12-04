@@ -6,157 +6,263 @@
 <title>Boardroom Hoops | FinPlay Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#090d22;--panel:#151f46;--line:rgba(255,168,76,.3);
-  --orange:#ff7b29;--gold:#ffd147;--cyan:#22e5d2;--coral:#ff5e8a;--mint:#34d399;--violet:#a78bfa;
-  --ink:#f5f8ff;--muted:#a8b8dc;
+  --bg:#19090b;
+  --crimson:#7f1d1d;
+  --crimson-deep:#3b0a0e;
+  --gold:#fbbf24;
+  --amber:#f59e0b;
+  --orange:#ea580c;
+  --mint:#22c55e;
+  --danger:#ef4444;
+  --ivory:#fefce8;
+  --ink:#fffbeb;
+  --muted:#e2c6c6;
+  --line:rgba(251,191,36,.32);
 }
 *{box-sizing:border-box}
 html,body{
   margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
   background:var(--bg);color:var(--ink);
-  font-family:'Outfit',system-ui,Segoe UI,Arial,sans-serif;
+  font-family:'DM Sans',system-ui,Segoe UI,Arial,sans-serif;
   display:flex;flex-direction:column;
   user-select:none;-webkit-user-select:none;touch-action:none;
 }
 .app{
   flex:1;min-height:0;width:100%;
   display:flex;flex-direction:column;
-  padding:8px 12px 10px;gap:7px;overflow:hidden;
-  background:radial-gradient(circle at 18% 10%,rgba(255,123,41,.22),transparent 36%),
-             radial-gradient(circle at 86% 12%,rgba(34,229,210,.16),transparent 36%),
-             linear-gradient(160deg,#080c1f 0%,#141c42 58%,#0b1029 100%);
+  padding:5px 12px 7px;gap:6px;overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 0%,rgba(251,191,36,.16),transparent 36%),
+    radial-gradient(circle at 82% 8%,rgba(185,28,28,.28),transparent 42%),
+    linear-gradient(180deg,#240a0e 0%,#140709 100%);
 }
+/* Arena Scoreboard HUD */
 .hudbar{
   flex-shrink:0;
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
-  background:linear-gradient(135deg,rgba(24,34,78,.95),rgba(14,21,50,.95));
-  border:1px solid rgba(255,168,76,.34);border-radius:16px;padding:7px 14px;
-  box-shadow:0 10px 26px rgba(0,0,0,.38);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  background:linear-gradient(180deg,#491016 0%,#2b090d 100%);
+  border:2px solid rgba(251,191,36,.45);border-radius:12px;padding:5px 12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.48);
 }
-.hud-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hud-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .logo{
-  width:38px;height:38px;border-radius:12px;flex-shrink:0;
-  background:linear-gradient(135deg,#ff7b29,#ff4757);
-  display:grid;place-items:center;font-size:21px;
-  box-shadow:0 4px 14px rgba(255,123,41,.48);
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#f59e0b,#dc2626);
+  border:1.5px solid #fde68a;
+  display:grid;place-items:center;font-size:20px;
+  box-shadow:0 4px 14px rgba(234,88,12,.45);
 }
-.brand-title{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;font-weight:700;letter-spacing:.3px;margin-right:2px}
-.brand-title span{color:var(--orange)}
+.brand-title{
+  font-family:'Oswald','DM Sans',sans-serif;
+  font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  margin-right:3px;color:#fffbeb;
+}
+.brand-title span{color:var(--gold)}
 .stat{
-  background:rgba(9,13,34,.75);border:1px solid rgba(139,172,255,.26);
-  border-radius:11px;padding:4px 10px;min-width:62px;text-align:center;line-height:1.15;
+  background:#140709;border:1.5px solid rgba(251,191,36,.32);
+  border-radius:8px;padding:3px 10px;min-width:62px;text-align:center;line-height:1.12;
 }
-.stat small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.stat b{font-family:'Fredoka','Outfit',sans-serif;font-size:17px}
+.stat small{display:block;font-size:9px;font-weight:700;color:#d4a3a3;text-transform:uppercase;letter-spacing:.09em}
+.stat b{font-family:'Oswald','DM Sans',sans-serif;font-size:18px;letter-spacing:.03em;transition:color .18s}
 #scoreVal{color:var(--gold)}
-#livesVal{color:var(--coral);letter-spacing:1px}
-#shotVal{color:var(--cyan)}
-#streakVal{color:var(--mint)}
+#scoreVal.neg{color:#fb7185}
+#shotVal{color:#fde68a}
+#streakVal{color:#4ade80}
 .round-pill{
-  font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:99px;
-  background:rgba(255,123,41,.18);border:1px solid rgba(255,123,41,.52);color:#ffb37a;
+  font-family:'Oswald','DM Sans',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.08em;padding:5px 12px;border-radius:7px;
+  background:rgba(251,191,36,.15);border:1.5px solid rgba(251,191,36,.55);color:#fde68a;
   white-space:nowrap;text-transform:uppercase;
 }
 .hud-right{display:flex;align-items:center;gap:6px}
 .icon-btn{
-  border:1px solid rgba(139,172,255,.3);border-radius:10px;padding:7px 10px;
-  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:12px;
+  border:1.5px solid rgba(251,191,36,.34);border-radius:8px;padding:6px 10px;
+  background:rgba(255,255,255,.07);color:#fffbeb;font:inherit;font-weight:700;font-size:12px;
   cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s;
 }
-.icon-btn:hover{background:rgba(255,123,41,.24);border-color:var(--orange)}
+.icon-btn:hover{background:rgba(251,191,36,.2);border-color:var(--gold)}
 
-.timer-row{flex-shrink:0;display:flex;align-items:center;gap:10px}
-.shot-clock-tag{
-  font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffb37a;
-  background:rgba(255,123,41,.14);border:1px solid rgba(255,123,41,.38);
-  padding:2px 8px;border-radius:7px;white-space:nowrap;
-}
-.timer-bar{flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
-.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--orange),var(--gold));transition:width .08s linear}
-.timer-num{font-family:'Fredoka','Outfit',sans-serif;font-size:13px;min-width:44px;text-align:right;color:var(--gold)}
-
-.question-bar{
+/* Authentic Stadium LED Shot Clock + Jumbotron Question Banner */
+.jumbotron{
   flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
-  background:linear-gradient(135deg,rgba(22,33,76,.97),rgba(13,20,52,.97));
-  border:1.5px solid rgba(255,209,71,.52);
-  border-radius:15px;padding:10px 18px;
-  box-shadow:0 8px 24px rgba(0,0,0,.38);
-  transition:border-color .2s;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,#181012 0%,#0c0708 100%);
+  border:2px solid var(--gold);
+  border-radius:12px;padding:7px 14px;
+  box-shadow:0 6px 22px rgba(0,0,0,.55), inset 0 1px 0 rgba(251,191,36,.2);
+  transition:border-color .2s,box-shadow .2s;
 }
-.question-bar.aiming{border-color:rgba(255,123,41,.75)}
+.jumbotron.aiming{
+  border-color:#4ade80;
+  box-shadow:0 0 22px rgba(74,222,128,.28);
+}
+.question-col{
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;
+}
+.q-top-row{
+  display:flex;align-items:center;gap:10px;
+}
 .q-badge{
-  font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  padding:4px 10px;border-radius:99px;white-space:nowrap;
-  background:rgba(255,123,41,.18);border:1px solid rgba(255,123,41,.5);color:#ffbe7b;
+  font-family:'Oswald','DM Sans',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 10px;border-radius:5px;white-space:nowrap;
+  background:#7f1d1d;border:1px solid var(--gold);color:#fde68a;
+}
+.timer-bar{
+  flex:1;height:10px;background:#261316;border:1px solid rgba(251,191,36,.3);
+  border-radius:99px;overflow:hidden;
+}
+.timer-fill{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,#ea580c,#fbbf24);
+  transition:width .08s linear;
 }
 .q-text{
-  font-family:'Fredoka','Outfit',sans-serif;
-  font-size:clamp(17px,2.1vw,23px);font-weight:700;color:#fff;
-  text-align:center;line-height:1.25;
+  font-family:'DM Sans',sans-serif;
+  font-size:clamp(18px,2.2vw,25px);font-weight:800;color:#ffffff;
+  line-height:1.22;letter-spacing:-.01em;
+}
+/* LED Shot Clock Box */
+.shot-clock-box{
+  flex-shrink:0;min-width:104px;
+  background:#060405;border:2.5px solid #991b1b;border-radius:10px;
+  padding:5px 12px;text-align:center;
+  box-shadow:inset 0 0 12px rgba(239,68,68,.22), 0 0 14px rgba(0,0,0,.6);
+}
+.shot-clock-box.urgent{
+  border-color:#ef4444;
+  box-shadow:inset 0 0 16px rgba(239,68,68,.48), 0 0 16px rgba(239,68,68,.4);
+}
+.shot-clock-tag{
+  display:block;font-family:'Oswald','DM Sans',sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.14em;color:#fca5a5;
+}
+.timer-num{
+  font-family:'Oswald','DM Sans',sans-serif;
+  font-size:26px;font-weight:700;line-height:1.05;letter-spacing:.04em;
+  color:#fbbf24;text-shadow:0 0 10px rgba(251,191,36,.5);
 }
 
 .stage{
   flex:1;min-height:0;width:100%;position:relative;
-  border-radius:18px;overflow:hidden;
-  border:1.5px solid rgba(255,123,41,.44);
-  background:#0a0f28;
-  box-shadow:0 16px 46px rgba(0,0,0,.55);
+  border-radius:14px;overflow:hidden;
+  border:2.5px solid rgba(251,191,36,.55);
+  background:#1d0b0d;
+  box-shadow:0 16px 46px rgba(0,0,0,.62);
 }
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 
 .insight-bar{
-  flex-shrink:0;min-height:36px;
+  flex-shrink:0;min-height:32px;
   display:flex;align-items:center;justify-content:center;text-align:center;
-  border-radius:12px;padding:6px 14px;font-size:13px;font-weight:700;
-  background:rgba(9,13,34,.82);border:1px solid rgba(139,172,255,.26);color:var(--muted);
+  border-radius:10px;padding:5px 14px;font-size:13px;font-weight:700;
+  background:#220b0e;border:1.5px solid rgba(251,191,36,.3);color:#f5d0a9;
   transition:all .2s;
 }
-.insight-bar.good{color:#a7f3d0;border-color:rgba(52,211,153,.58);background:rgba(16,185,129,.17)}
-.insight-bar.bad{color:#fecdd3;border-color:rgba(255,94,138,.62);background:rgba(255,94,138,.17)}
+.insight-bar.good{color:#bbf7d0;border-color:#22c55e;background:rgba(20,83,45,.55)}
+.insight-bar.bad{color:#fecaca;border-color:#ef4444;background:rgba(127,29,29,.65)}
+
+/* Guided Interactive Demo HUD Overlay */
+.demo-hud{
+  position:absolute;inset:32px 12px auto 12px;
+  display:none;align-items:flex-start;justify-content:space-between;gap:10px;
+  pointer-events:none;z-index:12;
+}
+.demo-hud.show{display:flex}
+.demo-card{
+  max-width:440px;
+  background:rgba(24,6,9,.94);border:2px solid var(--gold);border-radius:13px;
+  padding:9px 14px;color:#fffbeb;box-shadow:0 10px 26px rgba(0,0,0,.55);pointer-events:auto;
+}
+.demo-card small{
+  display:block;font-family:'Oswald','DM Sans',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px;
+}
+.demo-card p{margin:0;font-size:13px;font-weight:700;line-height:1.38;color:#fffbeb}
+.demo-skip{
+  pointer-events:auto;border:1.5px solid var(--gold);
+  background:rgba(43,9,13,.94);color:#fde68a;border-radius:10px;
+  padding:8px 14px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.42);transition:background .15s,transform .1s;
+}
+.demo-skip:hover{background:#7f1d1d;transform:translateY(-1px)}
+
+.demo-done-bar{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  display:none;align-items:center;gap:14px;
+  background:rgba(24,6,9,.96);border:2.5px solid #4ade80;border-radius:15px;
+  padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.65);z-index:14;max-width:92%;
+}
+.demo-done-bar.show{display:flex}
+.demo-done-bar b{font-family:'Oswald','DM Sans',sans-serif;font-size:19px;letter-spacing:.03em;color:var(--gold);display:block}
+.demo-done-bar span{font-size:12.5px;color:#f3dcdc;font-weight:600}
 
 .overlay{
-  position:fixed;inset:0;background:rgba(7,10,26,.88);backdrop-filter:blur(8px);
-  display:grid;place-items:center;padding:16px;z-index:80;
+  position:fixed;inset:0;background:rgba(18,5,7,.88);backdrop-filter:blur(7px);
+  display:grid;place-items:center;padding:14px;z-index:80;
 }
 .modal{
-  max-width:550px;width:100%;
-  background:linear-gradient(160deg,#1d295c,#111838);
-  border:1px solid rgba(255,168,76,.52);border-radius:24px;
-  padding:25px 24px;text-align:center;
-  box-shadow:0 24px 70px rgba(0,0,0,.64);
+  max-width:590px;width:100%;
+  background:linear-gradient(165deg,#3f0d14 0%,#1c070a 100%);
+  border:2px solid var(--gold);border-radius:18px;
+  padding:22px 24px;text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.72);
 }
-.emoji{font-size:48px;line-height:1.1}
-.modal h2{font-family:'Fredoka','Outfit',sans-serif;margin:8px 0 6px;font-size:30px;color:var(--gold)}
-.modal p{font-size:14px;line-height:1.55;color:#c7d6f2;margin:8px 0}
-.round-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
-.rp-box{background:rgba(9,13,34,.75);border:1px solid rgba(139,172,255,.26);border-radius:13px;padding:10px 8px;font-size:11.5px;color:var(--muted)}
-.rp-box b{display:block;color:#fff;font-size:12.5px;margin:4px 0 2px}
-.rules-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
-.rules-pills span{font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,168,76,.32);color:#eef4ff}
+.emoji{font-size:46px;line-height:1.1}
+.modal h2{
+  font-family:'Oswald','DM Sans',sans-serif;
+  margin:6px 0 6px;font-size:32px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);
+}
+.modal p{font-size:14px;line-height:1.5;color:#f3dcdc;margin:6px 0}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left}
+.guide-card{
+  background:rgba(14,4,6,.78);border:1.5px solid rgba(251,191,36,.32);border-radius:13px;
+  padding:11px 13px;font-size:12.5px;color:#f3dcdc;line-height:1.46;
+}
+.guide-card h3{
+  margin:0 0 6px;font-family:'Oswald','DM Sans',sans-serif;font-size:15.5px;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--gold);
+}
+.guide-card ul{margin:0;padding-left:16px}
+.guide-card li{margin:3px 0}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .primary-btn{
-  margin-top:12px;min-width:215px;border:0;border-radius:14px;padding:13px 24px;
-  font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;
-  background:linear-gradient(135deg,#ff9f43,#ff6b2b);color:#1d0a00;
-  box-shadow:0 4px 0 #b84208;transition:transform .12s;
+  min-width:195px;border:0;border-radius:11px;padding:12px 22px;
+  font-family:'Oswald','DM Sans',sans-serif;font-weight:700;font-size:17.5px;letter-spacing:.06em;
+  text-transform:uppercase;cursor:pointer;
+  background:linear-gradient(180deg,#fbbf24,#d97706);color:#1f0a00;
+  box-shadow:0 4px 0 #92400e;transition:transform .12s,filter .12s;
 }
+.primary-btn:hover{filter:brightness(1.06)}
 .primary-btn:active{transform:translateY(2px)}
-.final-score{font-family:'Fredoka','Outfit',sans-serif;font-size:44px;font-weight:700;color:var(--cyan);margin:6px 0}
+.secondary-btn{
+  min-width:190px;border:2px solid #4ade80;border-radius:11px;padding:11px 18px;
+  font-family:'Oswald','DM Sans',sans-serif;font-weight:700;font-size:16.5px;letter-spacing:.05em;
+  text-transform:uppercase;cursor:pointer;
+  background:rgba(34,197,94,.16);color:#ecfdf5;
+  box-shadow:0 4px 0 #15803d;transition:transform .12s,background .15s;
+}
+.secondary-btn:hover{background:rgba(34,197,94,.28)}
+.secondary-btn:active{transform:translateY(2px)}
+.star-row{font-size:32px;letter-spacing:6px;margin:2px 0 4px}
+.final-score{font-family:'Oswald','DM Sans',sans-serif;font-size:46px;font-weight:700;color:var(--gold);margin:4px 0}
 .stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.sum-card{background:rgba(9,13,34,.68);border:1px solid rgba(139,172,255,.26);border-radius:12px;padding:8px}
-.sum-card small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
-.sum-card b{font-family:'Fredoka','Outfit',sans-serif;font-size:19px;color:#fff}
+.sum-card{background:rgba(14,4,6,.72);border:1.5px solid rgba(251,191,36,.3);border-radius:10px;padding:8px}
+.sum-card small{display:block;font-size:10px;color:#d4a3a3;text-transform:uppercase;font-weight:700}
+.sum-card b{font-family:'Oswald','DM Sans',sans-serif;font-size:21px;color:#fff}
 
 @media(max-width:900px){
-  .hudbar{padding:6px 10px;gap:6px}
+  .hudbar{padding:5px 10px;gap:6px}
   .logo,.brand-title,.round-pill{display:none}
   .stat{min-width:54px;padding:3px 7px}
-  .stat b{font-size:15px}
-  .round-preview{grid-template-columns:1fr}
+  .stat b{font-size:16px}
+  .shot-clock-box{min-width:84px;padding:4px 8px}
+  .timer-num{font-size:22px}
 }
+@media(max-width:680px){.guide-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -166,13 +272,13 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
       <div class="logo">🏀</div>
       <div class="brand-title">Boardroom <span>Hoops</span></div>
       <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
-      <div class="stat"><small>Lives</small><b id="livesVal">♥ ♥ ♥</b></div>
-      <div class="stat"><small>Shot</small><b id="shotVal">1 / 18</b></div>
+      <div class="stat"><small>Shot</small><b id="shotVal">1 / 13</b></div>
       <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
-      <span class="round-pill" id="roundPill">Q1 · ACCOUNTING VS FINANCE</span>
+      <span class="round-pill" id="roundPill">STAGE 1 · ACCOUNTING VS FINANCE</span>
     </div>
 
     <div class="hud-right">
+      <button class="icon-btn" id="demoHudBtn" title="Interactive 10-second Tutorial Demo">🎓 Demo</button>
       <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
       <button class="icon-btn" id="pauseBtn" title="Pause Game (P / Esc)">⏸ Pause</button>
       <button class="icon-btn" id="restartBtn" title="Restart">↻ Restart</button>
@@ -180,18 +286,35 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
     </div>
   </header>
 
-  <div class="timer-row">
-    <span class="shot-clock-tag">⏱ SHOT CLOCK</span>
-    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-    <div class="timer-num" id="timerNum">15.0s</div>
-  </div>
-
-  <div class="question-bar" id="questionBar">
-    <span class="q-badge" id="qBadge">🏀 READ &amp; SHOOT</span>
-    <div class="q-text" id="qText">Step onto the hardwood — get ready to shoot!</div>
+  <div class="jumbotron" id="questionBar">
+    <div class="question-col">
+      <div class="q-top-row">
+        <span class="q-badge" id="qBadge">🏀 READ &amp; SHOOT</span>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+      <div class="q-text" id="qText">Step onto the hardwood — get ready to shoot!</div>
+    </div>
+    <div class="shot-clock-box" id="shotClockBox">
+      <span class="shot-clock-tag">SHOT CLOCK</span>
+      <div class="timer-num" id="timerNum">15.0s</div>
+    </div>
   </div>
 
   <div class="stage" id="stage">
+    <div class="demo-hud" id="demoHud">
+      <div class="demo-card">
+        <small id="demoStepLabel">🎓 GUIDED DEMO · STEP 1 OF 2</small>
+        <p id="demoStepText">Move with Mouse or ← / → to line up under ACCOUNTING, then HOLD Click or Space to charge!</p>
+      </div>
+      <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+    </div>
+    <div class="demo-done-bar" id="demoDoneBar">
+      <div>
+        <b>🎉 Swish! You’ve got it!</b>
+        <span>Recording daily sales invoices is ACCOUNTING — ready for all 13 championship shots?</span>
+      </div>
+      <button class="primary-btn" id="demoStartRealBtn" style="min-width:165px;padding:10px 18px;font-size:15.5px">▶ Start Game</button>
+    </div>
     <canvas id="game" aria-label="Boardroom Hoops Arcade Basketball Game"></canvas>
   </div>
 
@@ -200,24 +323,34 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
   </div>
 </div>
 
-<!-- INTRO MODAL -->
+<!-- CLEAN START MODAL -->
 <div class="overlay" id="intro">
   <div class="modal">
     <div class="emoji">🏀</div>
     <h2>Boardroom Hoops</h2>
-    <p>Step onto the <b>FinPlay Arena</b> hardwood! Read each Chapter 1 scenario up top, dribble across the 3-point arc to line up with the right backboard, and <b>HOLD &amp; RELEASE</b> in the green zone to sink a <b>SWISH</b>!</p>
-    <div class="round-preview">
-      <div class="rp-box"><span style="font-size:22px">🧭</span><b>Quarter 1 (6)</b>2 Hoops: Accounting vs. Finance</div>
-      <div class="rp-box"><span style="font-size:22px">🏢</span><b>Quarter 2 (7)</b>3 Swaying Hoops: Dept Decisions</div>
-      <div class="rp-box"><span style="font-size:22px">🛡️</span><b>Quarter 3 (5)</b>3 Hoops + Defender Bot!</div>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🎯 How to Play</h3>
+        <ul>
+          <li>Read the business scenario on the Jumbotron above.</li>
+          <li>Move with <b>← / →</b>, <b>A / D</b>, or <b>Mouse</b> to line up under the matching hoop.</li>
+          <li><b>HOLD &amp; RELEASE</b> <b>Space / ↑ / Click</b> inside the <b>GREEN Swish Zone</b> — time past the Stage 2 Blocker!</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>🏆 Rules &amp; Scoring</h3>
+        <ul>
+          <li><b>2 Stages · 13 Shots Total</b> (Stage 1: Accounting vs Finance · Stage 2: Dept Decisions + Blocker).</li>
+          <li><b>No Lives</b> — play both full stages! Mistakes deduct points instead.</li>
+          <li><b>+125</b> Swish · <b>+100</b> Bucket · <b>+25/+50</b> Streak (3+/5+).</li>
+          <li><b>−40</b> Wrong Hoop · <b>−30</b> Shot Clock Violation (bricks &amp; blocks rebound!).</li>
+        </ul>
+      </div>
     </div>
-    <div class="rules-pills">
-      <span>⬅️➡️ / A D / Mouse: Dribble &amp; Aim</span>
-      <span>⚡ Hold &amp; Release Space / Click: Shoot!</span>
-      <span>🔥 Green Zone = +125 Swish!</span>
-      <span>❤️ 3 Lives · Brick = Rebound!</span>
+    <div class="btn-row">
+      <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+      <button class="primary-btn" id="startBtn">▶ Start Game</button>
     </div>
-    <button class="primary-btn" id="startBtn">🏀 Tip-Off — Play Now!</button>
   </div>
 </div>
 
@@ -227,296 +360,100 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
     <div class="emoji">⏸️</div>
     <h2>Timeout Called</h2>
     <p>Catch your breath — the shot clock and court action are safely paused.</p>
-    <button class="primary-btn" id="resumeBtn">▶ Back on Court</button>
+    <div class="btn-row">
+      <button class="primary-btn" id="resumeBtn">▶ Back on Court</button>
+    </div>
   </div>
 </div>
 
-<!-- GAME OVER / VICTORY MODAL -->
+<!-- END SCORECARD MODAL -->
 <div class="overlay" id="endOverlay" style="display:none">
   <div class="modal">
     <div class="emoji" id="endEmoji">🏆</div>
     <h2 id="endTitle">Arena MVP!</h2>
-    <p id="endSubtitle">Every Chapter 1 shot drained like a pro!</p>
+    <div class="star-row" id="endStars">⭐⭐⭐</div>
+    <p id="endSubtitle">All 13 shots completed!</p>
     <div class="final-score" id="finalScore">0</div>
     <div class="stats-summary">
-      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#ffd147">0</b></div>
-      <div class="sum-card"><small>Buckets Made</small><b id="sumAcc" style="color:#34d399">0 / 18</b></div>
-      <div class="sum-card"><small>Swishes / Streak</small><b id="sumStreak" style="color:#22e5d2">0 / 0</b></div>
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#fbbf24">0</b></div>
+      <div class="sum-card"><small>Buckets Made</small><b id="sumAcc" style="color:#4ade80">0 / 13</b></div>
+      <div class="sum-card"><small>Swishes / Streak</small><b id="sumStreak" style="color:#fde68a">0 / 0</b></div>
     </div>
     <p id="endTriesNote" style="font-size:13px;margin:4px 0 6px;"></p>
-    <button class="primary-btn" id="playAgainBtn">🏀 Play Rematch</button>
+    <div class="btn-row">
+      <button class="primary-btn" id="playAgainBtn">▶ Play Again</button>
+    </div>
   </div>
 </div>
 
-<script>
-(() => {
-  'use strict';
-  const state = {
-    slug: 'offline',
-    isAdmin: true,
-    isLocked: false,
-    attemptsUsed: 0,
-    maxAttempts: 999,
-    attemptsLeft: 999,
-    bestScore: 0
-  };
-
-  function storageKey() {
-    return 'finplay_offline_best_' + state.slug;
-  }
-
-  function loadBest() {
-    try {
-      const v = Number(localStorage.getItem(storageKey()) || 0);
-      return Number.isFinite(v) && v > 0 ? v : 0;
-    } catch (_) {
-      return 0;
-    }
-  }
-
-  function saveBest(val) {
-    try {
-      localStorage.setItem(storageKey(), String(val));
-    } catch (_) {}
-  }
-
-  function injectStyles() {
-    if (document.getElementById('finplay-offline-style')) return;
-    const style = document.createElement('style');
-    style.id = 'finplay-offline-style';
-    style.textContent = `
-      .fp-topbar {
-        position: sticky; top: 0; z-index: 900; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-        padding: 7px 16px;
-        background: rgba(10, 15, 38, 0.94);
-        border-bottom: 1px solid rgba(139, 172, 255, 0.25);
-        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-        color: #f3f7ff;
-      }
-      .fp-brand { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; color: #22e5d2; }
-      .fp-brand span { color: #ffd147; }
-      .fp-pills { display: flex; align-items: center; gap: 8px; }
-      .fp-pill {
-        padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-        border: 1px solid rgba(139, 172, 255, 0.3); background: rgba(21, 30, 68, 0.9);
-      }
-      .fp-pill.gold { color: #ffd147; border-color: rgba(255, 209, 71, 0.45); }
-      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
-      .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
-      .fp-toast {
-        position: fixed; bottom: 18px; right: 18px; z-index: 980;
-        background: #17214a; border: 1px solid #22e5d2; color: #fff;
-        padding: 10px 16px; border-radius: 13px;
-        font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; font-size: 13px;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function renderBar() {
-    let bar = document.getElementById('finplay-topbar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'finplay-topbar';
-      bar.className = 'fp-topbar';
-      document.body.prepend(bar);
-    }
-    bar.innerHTML = `
-      <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · 🏀 Boardroom Hoops</div>
-      <div class="fp-pills">
-        <span class="fp-pill ok">⚡ Local Edition</span>
-        <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
-      </div>
-    `;
-  }
-
-  function toast(msg) {
-    const el = document.createElement('div');
-    el.className = 'fp-toast';
-    el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
-  }
-
-  function celebrate() {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'fp-confetti';
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399'];
-    const parts = Array.from({ length: 70 }, () => ({
-      x: Math.random() * canvas.width,
-      y: -15 - Math.random() * 100,
-      w: 8, h: 5,
-      vx: (Math.random() - 0.5) * 5,
-      vy: 3 + Math.random() * 5,
-      r: Math.random() * 6,
-      vr: (Math.random() - 0.5) * 0.25,
-      c: colors[Math.floor(Math.random() * colors.length)]
-    }));
-    let f = 0;
-    function tick() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      parts.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-        ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, p.w, p.h);
-        ctx.restore();
-      });
-      if (++f < 95) requestAnimationFrame(tick);
-      else canvas.remove();
-    }
-    requestAnimationFrame(tick);
-  }
-
-  window.FinPlayBridge = {
-    async init(slug) {
-      state.slug = slug;
-      state.bestScore = loadBest();
-      injectStyles();
-      renderBar();
-      return true;
-    },
-    async beginAttempt() {
-      return { ok: true, attemptsLeft: 999, bestScore: state.bestScore, isAdmin: true };
-    },
-    async finishAttempt(score) {
-      const s = Math.max(0, Math.round(Number(score) || 0));
-      const isNewBest = s > state.bestScore;
-      if (isNewBest) {
-        state.bestScore = s;
-        saveBest(s);
-        renderBar();
-        if (s > 0) {
-          celebrate();
-          toast('🎉 New Personal Best: ' + s.toLocaleString() + '!');
-        }
-      }
-      return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
-    },
-    showLockOverlay() {},
-    getState: () => ({ ...state })
-  };
-})();
-</script>
+<script src="/js/game-bridge.js"></script>
 <script>
 (() => {
   'use strict';
 
-  // Five distinct procedural arcade soundtracks synthesized via Web Audio API (zero external MP3s).
-  // MIDI note helper -> frequency in Hz
   function midi(n) {
     return 440 * Math.pow(2, (n - 69) / 12);
   }
 
   const TRACKS = {
-    // 1. Flappy Finance — bright, bouncy C-major flight chiptune
     flappy: {
-      bpm: 132,
-      leadWave: 'triangle',
-      bassWave: 'sine',
-      leadGain: 0.045,
-      bassGain: 0.04,
+      bpm: 132, leadWave: 'triangle', bassWave: 'sine', leadGain: 0.045, bassGain: 0.04,
       lead: [72, 76, 79, 84, 79, 76, 74, 79, 77, 81, 84, 81, 79, 76, 74, 0,
              72, 76, 79, 86, 84, 81, 79, 76, 77, 74, 71, 74, 72, 0, 79, 0],
       bass: [48, 0, 55, 0, 52, 0, 55, 0, 53, 0, 60, 0, 55, 0, 50, 0,
              48, 0, 55, 0, 57, 0, 52, 0, 53, 0, 55, 0, 48, 0, 55, 0]
     },
-    // 2. Finance Hangman — quirky detective mystery groove in A minor
     hangman: {
-      bpm: 106,
-      leadWave: 'sine',
-      bassWave: 'triangle',
-      leadGain: 0.048,
-      bassGain: 0.042,
+      bpm: 106, leadWave: 'sine', bassWave: 'triangle', leadGain: 0.048, bassGain: 0.042,
       lead: [69, 0, 72, 76, 75, 0, 72, 0, 71, 0, 74, 76, 72, 0, 69, 0,
              69, 72, 76, 81, 80, 0, 76, 0, 74, 72, 71, 68, 69, 0, 0, 0],
       bass: [45, 0, 52, 0, 45, 0, 48, 0, 47, 0, 52, 0, 45, 0, 40, 0,
              45, 0, 52, 0, 44, 0, 52, 0, 50, 0, 47, 0, 45, 0, 45, 0]
     },
-    // 3. Finance Blaster — high-energy neon synthwave action pulse in E minor
     blaster: {
-      bpm: 146,
-      leadWave: 'sawtooth',
-      bassWave: 'square',
-      leadGain: 0.026,
-      bassGain: 0.024,
+      bpm: 146, leadWave: 'sawtooth', bassWave: 'square', leadGain: 0.026, bassGain: 0.024,
       lead: [64, 67, 71, 76, 71, 67, 74, 71, 72, 76, 79, 76, 74, 71, 69, 67,
              64, 71, 76, 79, 78, 76, 74, 71, 72, 74, 76, 74, 71, 67, 64, 0],
       bass: [40, 40, 52, 40, 40, 40, 50, 40, 48, 48, 60, 48, 47, 47, 55, 47,
              40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 50, 50, 47, 47, 40, 0]
     },
-    // 4. Cash Collector — cheerful adventure platformer chiptune in G major
     collector: {
-      bpm: 138,
-      leadWave: 'square',
-      bassWave: 'triangle',
-      leadGain: 0.025,
-      bassGain: 0.042,
+      bpm: 138, leadWave: 'square', bassWave: 'triangle', leadGain: 0.025, bassGain: 0.042,
       lead: [67, 71, 74, 79, 76, 74, 71, 0, 72, 76, 79, 76, 74, 0, 71, 0,
              67, 71, 74, 81, 79, 76, 74, 71, 72, 74, 76, 78, 79, 0, 0, 0],
       bass: [43, 0, 50, 0, 47, 0, 50, 0, 48, 0, 55, 0, 50, 0, 50, 0,
              43, 0, 50, 0, 52, 0, 47, 0, 48, 0, 50, 0, 43, 0, 50, 0]
     },
-    // 5. Accounting Crossword — calm, crisp Lo-Fi puzzle synth in F major
     crossword: {
-      bpm: 94,
-      leadWave: 'sine',
-      bassWave: 'sine',
-      leadGain: 0.044,
-      bassGain: 0.036,
+      bpm: 94, leadWave: 'sine', bassWave: 'sine', leadGain: 0.044, bassGain: 0.036,
       lead: [65, 69, 72, 77, 76, 72, 69, 0, 67, 70, 74, 79, 77, 74, 70, 0,
              69, 72, 76, 81, 79, 76, 72, 0, 70, 74, 72, 69, 65, 0, 0, 0],
       bass: [41, 0, 48, 0, 45, 0, 48, 0, 43, 0, 50, 0, 46, 0, 50, 0,
              45, 0, 52, 0, 48, 0, 52, 0, 46, 0, 48, 0, 41, 0, 48, 0]
     },
-    // 6. Debit Drift — outrun synthwave highway driving groove
     racer: {
-      bpm: 146,
-      leadWave: 'sawtooth',
-      bassWave: 'triangle',
-      leadGain: 0.022,
-      bassGain: 0.042,
+      bpm: 146, leadWave: 'sawtooth', bassWave: 'triangle', leadGain: 0.022, bassGain: 0.042,
       lead: [64, 0, 67, 71, 74, 0, 71, 67, 69, 0, 72, 76, 74, 71, 69, 67,
              64, 67, 71, 76, 79, 0, 76, 74, 72, 0, 71, 67, 69, 0, 64, 0],
       bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 59, 47,
              40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 60, 48, 47, 47, 40, 40]
     },
-    // 7. Ledger Factory — upbeat D-major warehouse chiptune
     factory: {
-      bpm: 136,
-      leadWave: 'square',
-      bassWave: 'triangle',
-      leadGain: 0.02,
-      bassGain: 0.04,
+      bpm: 136, leadWave: 'square', bassWave: 'triangle', leadGain: 0.02, bassGain: 0.04,
       lead: [74, 0, 78, 81, 79, 78, 76, 0, 73, 0, 76, 79, 78, 0, 74, 0,
              74, 78, 81, 86, 85, 83, 81, 79, 78, 76, 74, 73, 74, 0, 0, 0],
       bass: [50, 0, 57, 0, 55, 0, 57, 0, 52, 0, 57, 0, 50, 0, 57, 0,
              50, 0, 57, 0, 55, 0, 59, 0, 57, 0, 52, 0, 50, 0, 57, 0]
     },
-    // 8. Boardroom Hoops — upbeat stadium organ & bass arena groove in A minor / C major
     hoops: {
-      bpm: 152,
-      leadWave: 'square',
-      bassWave: 'triangle',
-      leadGain: 0.02,
-      bassGain: 0.044,
+      bpm: 152, leadWave: 'square', bassWave: 'triangle', leadGain: 0.02, bassGain: 0.044,
       lead: [69, 0, 72, 0, 74, 0, 72, 69, 67, 0, 69, 0, 72, 0, 76, 0,
              69, 0, 72, 74, 76, 0, 74, 72, 69, 0, 72, 0, 69, 0, 0, 0],
       bass: [45, 45, 48, 50, 45, 45, 52, 50, 43, 43, 45, 48, 50, 48, 45, 43,
              45, 45, 48, 50, 52, 52, 50, 48, 45, 45, 43, 43, 45, 0, 45, 0]
     },
-    // 9. Quadrant Slingshot — futuristic synth-plucked arcade groove in D major
     slingshot: {
-      bpm: 150,
-      leadWave: 'triangle',
-      bassWave: 'sine',
-      leadGain: 0.036,
-      bassGain: 0.044,
+      bpm: 150, leadWave: 'triangle', bassWave: 'sine', leadGain: 0.036, bassGain: 0.044,
       lead: [74, 0, 78, 81, 0, 78, 76, 0, 71, 0, 74, 78, 76, 0, 74, 0,
              74, 78, 81, 86, 0, 81, 78, 76, 71, 0, 74, 76, 74, 0, 0, 0],
       bass: [50, 50, 57, 50, 47, 47, 54, 47, 43, 43, 50, 43, 45, 45, 52, 45,
@@ -534,19 +471,15 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
       this.step = 0;
       this.timer = null;
     }
-
     ensureCtx() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       return this.ctx;
     }
-
     tone(freq, duration = 0.12, wave = 'sine', vol = 0.04, delay = 0) {
       if (this.muted || !freq) return;
       const ctx = this.ensureCtx();
@@ -566,7 +499,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
         osc.stop(now + duration + 0.02);
       } catch (_) {}
     }
-
     noise(duration = 0.14, vol = 0.05, freq = 2400, delay = 0) {
       if (this.muted) return;
       const ctx = this.ensureCtx();
@@ -588,37 +520,15 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
         src.start(ctx.currentTime + delay);
       } catch (_) {}
     }
-
-    startMusic() {
-      this.playingMusic = true;
-      this.pausedMusic = false;
-      this._scheduleLoop();
-    }
-
-    stopMusic() {
-      this.playingMusic = false;
-      this.pausedMusic = false;
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-
-    pauseMusic() {
-      this.pausedMusic = true;
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-
-    resumeMusic() {
-      if (!this.playingMusic) return;
-      this.pausedMusic = false;
-      this._scheduleLoop();
-    }
-
+    startMusic() { this.playingMusic = true; this.pausedMusic = false; this._scheduleLoop(); }
+    stopMusic() { this.playingMusic = false; this.pausedMusic = false; clearInterval(this.timer); this.timer = null; }
+    pauseMusic() { this.pausedMusic = true; clearInterval(this.timer); this.timer = null; }
+    resumeMusic() { if (!this.playingMusic) return; this.pausedMusic = false; this._scheduleLoop(); }
     _scheduleLoop() {
       clearInterval(this.timer);
       if (this.muted || !this.playingMusic || this.pausedMusic) return;
       const t = TRACKS[this.trackName];
-      const stepMs = Math.round((60000 / t.bpm) / 2); // eighth notes
+      const stepMs = Math.round((60000 / t.bpm) / 2);
       this.ensureCtx();
       this.timer = setInterval(() => {
         if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return;
@@ -630,37 +540,16 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
         this.step++;
       }, stepMs);
     }
-
     toggleMute() {
       this.muted = !this.muted;
       try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {}
-      if (this.muted) {
-        clearInterval(this.timer);
-        this.timer = null;
-      } else {
-        this.ensureCtx();
-        this._scheduleLoop();
-        this.sfx('click');
-      }
+      if (this.muted) { clearInterval(this.timer); this.timer = null; }
+      else { this.ensureCtx(); this._scheduleLoop(); this.sfx('click'); }
       return this.muted;
     }
-
     sfx(kind) {
       if (this.muted) return;
       switch (kind) {
-        case 'pickup':
-          this.tone(420, 0.06, 'triangle', 0.05, 0);
-          this.tone(580, 0.07, 'triangle', 0.045, 0.04);
-          break;
-        case 'burn':
-          this.tone(240, 0.12, 'sawtooth', 0.05, 0);
-          this.tone(160, 0.18, 'square', 0.045, 0.09);
-          this.tone(110, 0.24, 'sawtooth', 0.05, 0.19);
-          break;
-        case 'ding':
-          this.tone(1046, 0.14, 'sine', 0.055, 0);
-          this.tone(1568, 0.28, 'sine', 0.045, 0.08);
-          break;
         case 'dribble':
           this.tone(130, 0.06, 'sine', 0.045, 0);
           this.tone(72, 0.05, 'sine', 0.035, 0.02);
@@ -689,72 +578,34 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
           this.tone(2100, 0.14, 'sine', 0.038, 0);
           this.tone(2450, 0.14, 'sine', 0.036, 0.13);
           break;
-        case 'stretch':
-          this.tone(210, 0.05, 'triangle', 0.026, 0);
-          break;
-        case 'launch':
-          this.tone(220, 0.08, 'triangle', 0.06, 0);
-          this.tone(520, 0.11, 'sine', 0.05, 0.03);
-          break;
-        case 'bullseye':
-          this.tone(587.3, 0.1, 'triangle', 0.07, 0);
-          this.tone(880, 0.12, 'triangle', 0.075, 0.07);
-          this.tone(1174.6, 0.22, 'sine', 0.08, 0.15);
-          break;
-        case 'hit':
-          this.tone(523.2, 0.1, 'triangle', 0.065, 0);
-          this.tone(784, 0.16, 'triangle', 0.07, 0.08);
-          break;
-        case 'boing':
-          this.tone(240, 0.09, 'sine', 0.07, 0);
-          this.tone(480, 0.12, 'triangle', 0.055, 0.05);
-          break;
-        case 'miss':
-          this.tone(260, 0.12, 'triangle', 0.045, 0);
-          this.tone(160, 0.12, 'triangle', 0.04, 0.06);
-          break;
-        case 'wave':
-          this.tone(440, 0.1, 'triangle', 0.055, 0);
-          this.tone(659.2, 0.15, 'triangle', 0.06, 0.09);
-          break;
-        case 'steer':
-          this.tone(360, 0.045, 'triangle', 0.035);
-          break;
-        case 'bump':
-          this.tone(145, 0.16, 'square', 0.05);
-          this.tone(105, 0.18, 'sawtooth', 0.045, 0.08);
-          break;
-        case 'flap':
-          this.tone(440, 0.05, 'triangle', 0.045);
-          break;
-        case 'jump':
-          this.tone(340, 0.06, 'square', 0.03);
-          this.tone(520, 0.07, 'square', 0.028, 0.04);
-          break;
         case 'shoot':
           this.tone(580, 0.05, 'sawtooth', 0.03);
           this.tone(260, 0.07, 'sawtooth', 0.025, 0.03);
-          break;
-        case 'good':
-          this.tone(660, 0.08, 'triangle', 0.05);
-          this.tone(880, 0.12, 'triangle', 0.05, 0.06);
-          break;
-        case 'levelup':
-          this.tone(523, 0.08, 'triangle', 0.05);
-          this.tone(659, 0.08, 'triangle', 0.05, 0.07);
-          this.tone(784, 0.09, 'triangle', 0.05, 0.14);
-          this.tone(1046, 0.16, 'triangle', 0.055, 0.21);
           break;
         case 'bad':
           this.tone(190, 0.14, 'sawtooth', 0.045);
           this.tone(140, 0.18, 'sawtooth', 0.04, 0.09);
           break;
-        case 'hanged':
-          // Dramatic descending cartoon-defeat cadence
-          this.tone(330, 0.18, 'sawtooth', 0.045, 0);
-          this.tone(294, 0.18, 'sawtooth', 0.045, 0.18);
-          this.tone(262, 0.22, 'sawtooth', 0.045, 0.36);
-          this.tone(196, 0.42, 'sawtooth', 0.05, 0.58);
+        case 'start':
+          this.tone(392, 0.09, 'triangle', 0.055, 0);
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(659.2, 0.16, 'triangle', 0.065, 0.16);
+          break;
+        case 'charge':
+          this.tone(320, 0.045, 'triangle', 0.032, 0);
+          break;
+        case 'streak':
+          this.tone(987.8, 0.08, 'sine', 0.058, 0.08);
+          this.tone(1318.5, 0.16, 'sine', 0.062, 0.14);
+          break;
+        case 'tick':
+          this.tone(760, 0.045, 'triangle', 0.045, 0);
+          break;
+        case 'demoOk':
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+          this.tone(659.2, 0.09, 'triangle', 0.06, 0.08);
+          this.tone(784, 0.12, 'triangle', 0.065, 0.16);
+          this.tone(1046.5, 0.24, 'sine', 0.07, 0.24);
           break;
         case 'win':
           this.tone(523, 0.1, 'triangle', 0.055, 0);
@@ -772,7 +623,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
     create: trackName => new ArcadeAudio(trackName)
   };
 })();
-
 </script>
 <script>
 (()=>{
@@ -793,54 +643,54 @@ const ROUND2_BANK = [
   {
     pitch:'Offer extra customer discounts to close deals faster!',
     hoops:[
-      { icon:'📉', title:'Lower Revenue & Margin', sub:'Profit per sale shrinks', correct:true, color:'#ff5e8a' },
+      { icon:'📉', title:'Lower Revenue & Margin', sub:'Profit per sale shrinks', correct:true, color:'#fb7185' },
       { icon:'📦', title:'Higher Inventory Stock', sub:'More goods in warehouse', correct:false, color:'#38bdf8' },
-      { icon:'✂️', title:'Lower Operating Costs', sub:'Day-to-day bills fall', correct:false, color:'#34d399' }
+      { icon:'✂️', title:'Lower Operating Costs', sub:'Day-to-day bills fall', correct:false, color:'#4ade80' }
     ],
     tip:'Sales discounts reduce revenue per unit and squeeze profit margins.'
   },
   {
     pitch:'Launch a big nationwide advertising campaign!',
     hoops:[
-      { icon:'📣', title:'Higher Expense → Future Sales', sub:'Upfront spend for growth', correct:true, color:'#a78bfa' },
-      { icon:'🏦', title:'Instant Debt Reduction', sub:'Loans disappear today', correct:false, color:'#22e5d2' },
-      { icon:'🧊', title:'Zero Financial Effect', sub:'No impact on profit', correct:false, color:'#ffd147' }
+      { icon:'📣', title:'Higher Expense → Future Sales', sub:'Upfront spend for growth', correct:true, color:'#fbbf24' },
+      { icon:'🏦', title:'Instant Debt Reduction', sub:'Loans disappear today', correct:false, color:'#38bdf8' },
+      { icon:'🧊', title:'Zero Financial Effect', sub:'No impact on profit', correct:false, color:'#f97316' }
     ],
     tip:'Ad campaigns increase expenses now aiming for potential future revenue.'
   },
   {
     pitch:'Recruit 10 additional full-time employees!',
     hoops:[
-      { icon:'💼', title:'Higher Salary & Staff Costs', sub:'Payroll expenses rise', correct:true, color:'#ffd147' },
-      { icon:'📉', title:'Lower Selling Price', sub:'Products get cheaper', correct:false, color:'#ff5e8a' },
-      { icon:'💵', title:'Instant Cash Inflow', sub:'Cash enters bank now', correct:false, color:'#34d399' }
+      { icon:'💼', title:'Higher Salary & Staff Costs', sub:'Payroll expenses rise', correct:true, color:'#fbbf24' },
+      { icon:'📉', title:'Lower Selling Price', sub:'Products get cheaper', correct:false, color:'#fb7185' },
+      { icon:'💵', title:'Instant Cash Inflow', sub:'Cash enters bank now', correct:false, color:'#4ade80' }
     ],
     tip:'Recruiting staff increases recurring salary and employee-related costs.'
   },
   {
     pitch:'Expand factory floor to increase production capacity!',
     hoops:[
-      { icon:'🏗️', title:'Higher Investment & Running Cost', sub:'More machines + upkeep', correct:true, color:'#fb923c' },
+      { icon:'🏗️', title:'Higher Investment & Running Cost', sub:'More machines + upkeep', correct:true, color:'#f97316' },
       { icon:'📦', title:'Fewer Raw Materials', sub:'Less material needed', correct:false, color:'#38bdf8' },
-      { icon:'⚡', title:'Faster Customer Cash', sub:'Invoices paid quicker', correct:false, color:'#34d399' }
+      { icon:'⚡', title:'Faster Customer Cash', sub:'Invoices paid quicker', correct:false, color:'#4ade80' }
     ],
     tip:'Expanding production capacity requires higher investment and operating costs.'
   },
   {
     pitch:'Buy raw materials in massive bulk for a discount!',
     hoops:[
-      { icon:'⚖️', title:'Cost Savings, Higher Inventory', sub:'Cheaper unit, cash tied up', correct:true, color:'#22e5d2' },
-      { icon:'📉', title:'Lower Sales Revenue', sub:'Customers pay less', correct:false, color:'#ff5e8a' },
-      { icon:'💼', title:'Higher Staff Payroll', sub:'More HR salary bills', correct:false, color:'#a78bfa' }
+      { icon:'⚖️', title:'Cost Savings, Higher Inventory', sub:'Cheaper unit, cash tied up', correct:true, color:'#2dd4bf' },
+      { icon:'📉', title:'Lower Sales Revenue', sub:'Customers pay less', correct:false, color:'#fb7185' },
+      { icon:'💼', title:'Higher Staff Payroll', sub:'More HR salary bills', correct:false, color:'#fbbf24' }
     ],
     tip:'Bulk buying lowers unit cost, but ties up cash in higher inventory investment!'
   },
   {
     pitch:'Streamline workflow & improve process efficiency!',
     hoops:[
-      { icon:'✂️', title:'Reduced Operating Costs', sub:'Leaner operations save cash', correct:true, color:'#34d399' },
-      { icon:'🏦', title:'Higher Bank Borrowing', sub:'Forces taking a new loan', correct:false, color:'#ff5e8a' },
-      { icon:'📉', title:'Lower Product Demand', sub:'Customers buy less', correct:false, color:'#ffd147' }
+      { icon:'✂️', title:'Reduced Operating Costs', sub:'Leaner operations save cash', correct:true, color:'#4ade80' },
+      { icon:'🏦', title:'Higher Bank Borrowing', sub:'Forces taking a new loan', correct:false, color:'#fb7185' },
+      { icon:'📉', title:'Lower Product Demand', sub:'Customers buy less', correct:false, color:'#fbbf24' }
     ],
     tip:'Improving process efficiency removes waste and reduces operating costs.'
   },
@@ -848,8 +698,8 @@ const ROUND2_BANK = [
     pitch:'Implement company-wide workflow automation!',
     hoops:[
       { icon:'⏳', title:'Upfront Cost → Long-Term Savings', sub:'Invest now, save later', correct:true, color:'#38bdf8' },
-      { icon:'📦', title:'Higher Warehouse Rent', sub:'Needs extra storage', correct:false, color:'#ffd147' },
-      { icon:'📉', title:'Permanent Profit Drop', sub:'Hurts margin forever', correct:false, color:'#ff5e8a' }
+      { icon:'📦', title:'Higher Warehouse Rent', sub:'Needs extra storage', correct:false, color:'#fbbf24' },
+      { icon:'📉', title:'Permanent Profit Drop', sub:'Hurts margin forever', correct:false, color:'#fb7185' }
     ],
     tip:'IT automation needs upfront investment now to unlock long-term savings.'
   }
@@ -873,11 +723,11 @@ const H = 560;
 let W = 1140;
 
 let queue = [], idx = 0;
-let score = 0, lives = 3, streak = 0, bestStreak = 0, correctCount = 0, swishCount = 0;
-let playing = false, paused = false, starting = false, raf = 0, lastTs = 0, frame = 0;
-let timeLimit = 15, timeLeft = 15;
+let score = 0, streak = 0, bestStreak = 0, correctCount = 0, swishCount = 0;
+let playing = false, paused = false, starting = false, demoMode = false, demoDone = false, raf = 0, lastTs = 0, frame = 0;
+let timeLimit = 15, timeLeft = 15, lastTickSec = 4;
 let keys = {};
-let phase = 'splash'; // 'splash' | 'ready' | 'charging' | 'flying' | 'rebound' | 'result'
+let phase = 'splash';
 let phaseTimer = 0, shakeTimer = 0, splashInfo = null;
 
 let hoops = [];
@@ -885,12 +735,12 @@ let player = { x: 570, y: 478, vx: 0, dribbleT: 0, shootPose: 0 };
 let charge = { active: false, val: 0, dir: 1, speed: 1.25, sweetMin: 0.62, sweetMax: 0.84, okMin: 0.44, okMax: 0.94 };
 let targetHoopIdx = 0;
 let ball = { x: 570, y: 460, startX: 570, startY: 460, tx: 570, ty: 200, t: 0, dur: 0.72, arcH: 170, rot: 0, quality: 'swish', hoopIdx: 0, trail: [], vx: 0, vy: 0 };
-let defender = { active: false, x: 570, y: 345, dir: 1, speed: 175, armWave: 0 };
+let defender = { active: false, x: 570, y: 325, jumpY: 0, dir: 1, speed: 215, armWave: 0, swatTimer: 0 };
 let particles = [], floaters = [];
 let crowd = Array.from({ length: 42 }, (_, i) => ({
   u: (i + 0.5) / 42,
   row: i % 2,
-  color: ['#ff7b29','#22e5d2','#ffd147','#a78bfa','#ff5e8a','#34d399','#38bdf8'][i % 7],
+  color: ['#fbbf24','#ef4444','#fde68a','#f97316','#ffffff','#dc2626','#f59e0b'][i % 7],
   phase: Math.random() * Math.PI * 2,
   jump: 0
 }));
@@ -906,9 +756,8 @@ function shuffle(arr){
 
 function buildQueue(){
   const r1 = shuffle(ROUND1_BANK).slice(0, 6).map(x => ({ ...x, round: 1, limit: 15 }));
-  const r2 = shuffle(ROUND2_BANK).map(x => ({ ...x, round: 2, limit: 17 }));
-  const r3 = shuffle(ROUND3_BANK).map(x => ({ ...x, round: 3, limit: 15 }));
-  return [...r1, ...r2, ...r3];
+  const r2 = shuffle(ROUND2_BANK).map(x => ({ ...x, round: 2, limit: 18 }));
+  return [...r1, ...r2];
 }
 
 function layoutHoopPositions(){
@@ -957,26 +806,38 @@ function setInsight(text, cls=''){ const el = $('insightBar'); el.className = 'i
 function exciteCrowd(){ crowd.forEach(c => { c.jump = 0.7 + Math.random() * 0.5; }); }
 
 function updateHud(){
-  const cur = queue[Math.min(idx, queue.length - 1)];
-  $('scoreVal').textContent = score.toLocaleString();
-  $('livesVal').textContent = '♥ '.repeat(Math.max(0, lives)).trim() || '—';
-  $('shotVal').textContent = Math.min(idx + 1, queue.length) + ' / ' + queue.length;
-  $('streakVal').textContent = streak >= 3 ? streak + ' 🔥' : String(streak);
-  if (cur) {
+  const cur = queue[Math.min(idx, Math.max(0, queue.length - 1))];
+  const scoreEl = $('scoreVal');
+  scoreEl.textContent = demoMode ? 'DEMO' : score.toLocaleString();
+  scoreEl.classList.toggle('neg', !demoMode && score < 0);
+  $('shotVal').textContent = demoMode ? 'PRACTICE' : (Math.min(idx + 1, queue.length) + ' / ' + queue.length);
+  $('streakVal').textContent = demoMode ? '—' : (streak >= 3 ? streak + ' 🔥' : String(streak));
+  if (demoMode) {
+    $('roundPill').textContent = '🎓 GUIDED DEMO';
+  } else if (cur) {
     $('roundPill').textContent = {
-      1: 'Q1 · ACCOUNTING VS FINANCE',
-      2: 'Q2 · 7 DEPT DECISIONS',
-      3: 'Q3 · 3 STATEMENTS + BLOCKER'
+      1: 'STAGE 1 · ACCOUNTING VS FINANCE',
+      2: 'STAGE 2 · DECISIONS + BLOCKER'
     }[cur.round];
   }
 }
 
 function updateTimerUi(){
+  if (demoMode) {
+    $('timerFill').style.width = '100%';
+    $('timerFill').style.background = 'linear-gradient(90deg,#22c55e,#fbbf24)';
+    $('timerNum').textContent = 'DEMO';
+    $('timerNum').style.color = '#4ade80';
+    $('shotClockBox').classList.remove('urgent');
+    return;
+  }
   const pct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+  const urgent = timeLeft <= 3.5;
   $('timerFill').style.width = pct + '%';
-  $('timerFill').style.background = timeLeft <= 3.5 ? 'linear-gradient(90deg,#ff3b5c,#ff8a5b)' : 'linear-gradient(90deg,#ff7b29,#ffd147)';
+  $('timerFill').style.background = urgent ? 'linear-gradient(90deg,#dc2626,#fb7185)' : 'linear-gradient(90deg,#ea580c,#fbbf24)';
   $('timerNum').textContent = Math.max(0, timeLeft).toFixed(1) + 's';
-  $('timerNum').style.color = timeLeft <= 3.5 ? '#ff5e8a' : '#ffd147';
+  $('timerNum').style.color = urgent ? '#f87171' : '#fbbf24';
+  $('shotClockBox').classList.toggle('urgent', urgent);
 }
 
 function nearestHoopIndex(px){
@@ -985,35 +846,58 @@ function nearestHoopIndex(px){
   return best;
 }
 
+function setupDemoStage(){
+  demoMode = true;
+  demoDone = false;
+  hoops = [
+    { key:'ACCOUNTING', icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#38bdf8', correct: true,  flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 },
+    { key:'FINANCE',    icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#fbbf24', correct: false, flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 }
+  ];
+  charge.speed = 0.92; charge.sweetMin = 0.52; charge.sweetMax = 0.86; charge.okMin = 0.34; charge.okMax = 0.96;
+  defender.active = false;
+  layoutHoopPositions();
+  player.x = Math.round(W * 0.5); player.vx = 0; player.dribbleT = 0; player.shootPose = 0;
+  targetHoopIdx = nearestHoopIndex(player.x);
+  charge.active = false; charge.val = 0; charge.dir = 1;
+  ball.trail = [];
+  phase = 'ready';
+
+  $('demoHud').classList.add('show');
+  $('demoDoneBar').classList.remove('show');
+  $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 1 OF 2';
+  $('demoStepText').textContent = 'Move with Mouse or ← / → to line up under ACCOUNTING, then HOLD Click or Space to charge!';
+  $('questionBar').classList.remove('aiming');
+  $('qBadge').textContent = '🎓 PRACTICE SHOT · GUIDED DEMO';
+  $('qText').textContent = 'Record daily sales invoices & vouchers accurately.';
+  setInsight('🎓 Guided Demo: No shot clock, no penalty! Line up under ACCOUNTING and HOLD & RELEASE in GREEN!');
+  updateHud();
+  updateTimerUi();
+}
+
 function setupShot(){
-  if (idx >= queue.length) { endGame(true); return; }
+  if (idx >= queue.length) { endGame(); return; }
   const item = queue[idx];
-  timeLimit = item.limit; timeLeft = item.limit;
+  timeLimit = item.limit; timeLeft = item.limit; lastTickSec = 4;
 
   if (item.round === 1) {
     hoops = [
-      { key:'ACCOUNTING', icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#22e5d2', correct: item.answer === 'ACCOUNTING', flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 },
-      { key:'FINANCE',    icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#ffd147', correct: item.answer === 'FINANCE',    flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 }
+      { key:'ACCOUNTING', icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#38bdf8', correct: item.answer === 'ACCOUNTING', flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 },
+      { key:'FINANCE',    icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#fbbf24', correct: item.answer === 'FINANCE',    flash:null, netWave:0, swayAmp:0, swayFreq:0, swayPhase:0 }
     ];
     charge.speed = 1.15; charge.sweetMin = 0.58; charge.sweetMax = 0.86; charge.okMin = 0.40; charge.okMax = 0.95;
     defender.active = false;
-  } else if (item.round === 2) {
+    defender.jumpY = 0; defender.swatTimer = 0;
+  } else {
     hoops = shuffle(item.hoops).map((h, i) => ({
       ...h, flash:null, netWave:0,
-      swayAmp: 18, swayFreq: 1.15 + i * 0.22, swayPhase: i * 2.1
+      swayAmp: 14, swayFreq: 1.1 + i * 0.2, swayPhase: i * 2.1
     }));
     charge.speed = 1.32; charge.sweetMin = 0.60; charge.sweetMax = 0.84; charge.okMin = 0.42; charge.okMax = 0.94;
-    defender.active = false;
-  } else {
-    hoops = [
-      { key:'PNL',      icon:'📊', title:'PROFIT & LOSS', sub:'Revenues, Costs & Profit', color:'#34d399', correct: item.answer === 'PNL',      flash:null, netWave:0, swayAmp:12, swayFreq:1.3, swayPhase:0 },
-      { key:'CASHFLOW', icon:'💵', title:'CASH FLOW',     sub:'Cash Inflows & Outflows',  color:'#22e5d2', correct: item.answer === 'CASHFLOW', flash:null, netWave:0, swayAmp:12, swayFreq:1.5, swayPhase:2.2 },
-      { key:'BALANCE',  icon:'🏛️', title:'BALANCE SHEET', sub:'Assets, Debt & Strength',  color:'#a78bfa', correct: item.answer === 'BALANCE',  flash:null, netWave:0, swayAmp:12, swayFreq:1.35, swayPhase:4.4 }
-    ];
-    charge.speed = 1.42; charge.sweetMin = 0.62; charge.sweetMax = 0.83; charge.okMin = 0.44; charge.okMax = 0.93;
     defender.active = true;
     defender.x = W * 0.5;
-    defender.speed = 190 + (idx - 13) * 18;
+    defender.jumpY = 0;
+    defender.swatTimer = 0;
+    defender.speed = 215 + (idx - 6) * 14;
   }
 
   layoutHoopPositions();
@@ -1024,11 +908,11 @@ function setupShot(){
   phase = 'ready';
 
   $('questionBar').classList.remove('aiming');
-  $('qBadge').textContent = item.round === 3 ? '🛡️ WATCH THE BLOCKER!' : '🏀 LINE UP & SHOOT';
+  $('qBadge').textContent = item.round === 2 ? '🛡️ STAGE 2 · WATCH THE BLOCKER!' : '🏀 STAGE 1 · LINE UP & SHOOT';
   $('qText').textContent = item.pitch;
   setInsight(
-    item.round === 3
-      ? '🛡️ Quarter 3: Watch out for the Blocker Bot! Time your shot when the lane is clear!'
+    item.round === 2
+      ? '🛡️ Stage 2: The Blocker jumps to swat shots in his lane! Wait until he moves past your target hoop!'
       : '🏀 Move ← / → (or hover Mouse) to aim at the matching Hoop, then HOLD & RELEASE Space / Click in the GREEN zone!'
   );
   updateHud();
@@ -1037,9 +921,8 @@ function setupShot(){
 
 function triggerRoundSplash(roundNum){
   const map = {
-    1: { e:'🧭', t:'QUARTER 1: ACCOUNTING VS. FINANCE', d:'2 Hoops on the baseline! Line up & release in the GREEN Swish zone!' },
-    2: { e:'🏢', t:'QUARTER 2: 7 DEPARTMENT DECISIONS', d:'3 Swaying Hoops open! Read the decision & sink the true financial impact!' },
-    3: { e:'🛡️', t:'QUARTER 3: 3 STATEMENTS + BLOCKER', d:'A Blocker Bot patrols the paint! Wait for an open lane & drain the clutch shot!' }
+    1: { e:'🧭', t:'STAGE 1: ACCOUNTING VS. FINANCE', d:'2 Hoops on the baseline! Line up & release in the GREEN Swish zone!' },
+    2: { e:'🛡️', t:'STAGE 2: DECISIONS + BLOCKER!', d:'3 Swaying Hoops + a jumping Blocker patrolling the paint! Wait for an open lane!' }
   };
   splashInfo = map[roundNum];
   phase = 'splash';
@@ -1048,10 +931,15 @@ function triggerRoundSplash(roundNum){
 }
 
 function startCharge(){
-  if (!playing || paused || phase !== 'ready') return;
+  if (!playing || paused || demoDone || phase !== 'ready') return;
   charge.active = true; charge.val = 0.08; charge.dir = 1;
   phase = 'charging';
+  audio.sfx('charge');
   $('questionBar').classList.add('aiming');
+  if (demoMode && !demoDone) {
+    $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 2 OF 2';
+    $('demoStepText').textContent = 'Release Click or Space when the power bar hits the GREEN Swish zone!';
+  }
 }
 
 function releaseShot(){
@@ -1085,10 +973,34 @@ function releaseShot(){
 }
 
 function resolveScore(hIdx, quality){
-  const item = queue[idx];
   const h = hoops[hIdx];
   h.netWave = 1.0;
 
+  if (demoMode) {
+    if (h.correct) {
+      h.flash = 'good';
+      demoDone = true;
+      const isSwish = quality === 'swish';
+      audio.sfx(isSwish ? 'swish' : 'bucket');
+      audio.sfx('demoOk');
+      exciteCrowd();
+      spawnParticles(h.x, h.rimY + 12, '#fbbf24', 40);
+      spawnFloater(h.x, h.rimY - 22, isSwish ? '🔥 DEMO SWISH!' : '🏀 DEMO BUCKET!', '#fbbf24');
+      $('demoStepLabel').textContent = '✅ DEMO COMPLETE!';
+      $('demoStepText').textContent = 'Bucket! Recording daily sales invoices is ACCOUNTING. Click Start Game below!';
+      $('demoDoneBar').classList.add('show');
+      setInsight('🎉 Nice shot! Click "Start Game" to tip off all 13 championship shots!', 'good');
+      phase = 'demoDone';
+    } else {
+      h.flash = 'bad';
+      setTimeout(() => { h.flash = null; }, 550);
+      triggerRebound('Try again! Shoot ACCOUNTING!', '#fbbf24', 'rim');
+      setInsight('🎓 Almost! Line up under the glowing ACCOUNTING hoop and release in the GREEN zone.');
+    }
+    return;
+  }
+
+  const item = queue[idx];
   if (h.correct) {
     h.flash = 'good';
     correctCount++;
@@ -1097,14 +1009,15 @@ function resolveScore(hIdx, quality){
     const isSwish = quality === 'swish';
     if (isSwish) swishCount++;
     const basePts = isSwish ? 125 : 100;
-    const streakBonus = streak >= 3 ? 25 : 0;
+    const streakBonus = streak >= 5 ? 50 : streak >= 3 ? 25 : 0;
     const totalAdd = basePts + streakBonus;
     score += totalAdd;
     audio.sfx(isSwish ? 'swish' : 'bucket');
+    if (streakBonus > 0) audio.sfx('streak');
     exciteCrowd();
-    spawnParticles(h.x, h.rimY + 12, isSwish ? '#ffd147' : '#34d399', isSwish ? 36 : 24);
+    spawnParticles(h.x, h.rimY + 12, isSwish ? '#fbbf24' : '#4ade80', isSwish ? 36 : 24);
     const label = isSwish ? `🔥 SWISH! +${totalAdd}` : `🏀 BUCKET! +${totalAdd}`;
-    spawnFloater(h.x, h.rimY - 22, label, isSwish ? '#ffd147' : '#34d399');
+    spawnFloater(h.x, h.rimY - 22, label, isSwish ? '#fbbf24' : '#4ade80');
     setInsight((isSwish ? '🔥 NOTHING BUT NET! ' : '🏀 Nice bucket! ') + item.tip, 'good');
     phase = 'result';
     phaseTimer = 1.35;
@@ -1112,14 +1025,14 @@ function resolveScore(hIdx, quality){
     h.flash = 'bad';
     hoops.forEach(hp => { if (hp.correct) hp.flash = 'good'; });
     streak = 0;
-    lives = Math.max(0, lives - 1);
+    score -= 40;
     shakeTimer = 0.42;
     audio.sfx('bad');
-    spawnParticles(h.x, h.rimY + 10, '#ff5e8a', 26);
-    spawnFloater(h.x, h.rimY - 22, '❌ WRONG HOOP! −1 ♥', '#ff5e8a');
-    setInsight('❌ Wrong basket! CFO Takeaway: ' + item.tip, 'bad');
+    spawnParticles(h.x, h.rimY + 10, '#ef4444', 26);
+    spawnFloater(h.x, h.rimY - 22, '❌ WRONG HOOP! −40', '#fca5a5');
+    setInsight('❌ Wrong basket (−40 pts)! CFO Takeaway: ' + item.tip, 'bad');
     phase = 'result';
-    phaseTimer = 2.25;
+    phaseTimer = 2.15;
   }
   updateHud();
 }
@@ -1139,34 +1052,38 @@ function handleTimeout(){
   const item = queue[idx];
   hoops.forEach(hp => { if (hp.correct) hp.flash = 'good'; });
   streak = 0;
-  lives = Math.max(0, lives - 1);
+  score -= 30;
   shakeTimer = 0.45;
   audio.sfx('bad');
-  spawnFloater(W / 2, H * 0.46, '⏱️ SHOT CLOCK VIOLATION! −1 ♥', '#ff5e8a');
-  setInsight('⏱️ Shot clock expired! CFO Takeaway: ' + item.tip, 'bad');
+  spawnFloater(W / 2, H * 0.46, '⏱️ SHOT CLOCK! −30', '#fca5a5');
+  setInsight('⏱️ Shot clock expired (−30 pts)! CFO Takeaway: ' + item.tip, 'bad');
   updateHud();
   phase = 'result';
-  phaseTimer = 2.15;
+  phaseTimer = 2.05;
 }
 
-async function endGame(won){
+async function endGame(){
   if (!playing) return;
-  playing = false; paused = false;
+  playing = false; paused = false; demoMode = false;
   cancelAnimationFrame(raf);
   audio.stopMusic();
-  audio.sfx(won ? 'win' : 'bad');
+  audio.sfx('win');
 
   const res = await window.FinPlayBridge.finishAttempt(score);
   const st = window.FinPlayBridge.getState();
   const rem = res.attemptsLeft ?? st.attemptsLeft;
   const canAgain = st.isAdmin || rem > 0;
 
-  $('endEmoji').textContent = won || res.isNewBest ? '🏆' : '🏀';
-  $('endTitle').textContent = won ? 'Arena MVP!' : (res.isNewBest ? 'New Personal Best!' : 'Buzzer Sounded!');
-  $('endSubtitle').textContent = won
-    ? 'Clutch performance! You conquered all 3 quarters of Chapter 1!'
-    : 'Out of lives — review the CFO takeaways and hit the court for a rematch!';
+  const stars = correctCount >= 10 ? '⭐⭐⭐' : correctCount >= 6 ? '⭐⭐' : '⭐';
+  const title = correctCount >= 10 ? 'Arena MVP!' : correctCount >= 6 ? 'All-Star Shooter!' : 'Game Complete!';
+  $('endEmoji').textContent = correctCount >= 10 || res.isNewBest ? '🏆' : '🏀';
+  $('endTitle').textContent = title;
+  $('endStars').textContent = stars;
+  $('endSubtitle').textContent = correctCount >= 10
+    ? 'Clutch performance! You conquered both championship stages!'
+    : 'All 13 shots completed — hit the court again to beat your high score!';
   $('finalScore').textContent = score.toLocaleString() + ' pts';
+  $('finalScore').style.color = score < 0 ? '#fb7185' : 'var(--gold)';
   $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
   $('sumAcc').textContent = correctCount + ' / ' + queue.length;
   $('sumStreak').textContent = swishCount + ' 🔥 / ' + bestStreak;
@@ -1177,55 +1094,74 @@ async function endGame(won){
     btn.textContent = '🕹️ Back to Arcade Hub';
     btn.onclick = () => { location.href = '/'; };
   } else {
-    btn.textContent = st.isAdmin ? '🏀 Play Rematch' : '🏀 Play Rematch (' + rem + ' left)';
+    btn.textContent = st.isAdmin ? '▶ Play Again' : '▶ Play Again (' + rem + ' left)';
     btn.onclick = startGame;
   }
   $('endOverlay').style.display = 'grid';
 }
 
+// === CHAMPIONSHIP HARDWOOD ARENA RENDERING ===
 function drawArenaBackground(){
+  // Deep burgundy stadium upper bowl
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#070a1c'); bg.addColorStop(0.45, '#131b40'); bg.addColorStop(1, '#1e140c');
+  bg.addColorStop(0, '#180608');
+  bg.addColorStop(0.44, '#360b11');
+  bg.addColorStop(1, '#261209');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
+  // Warm golden championship arena spotlights
   for (let i = 0; i < 3; i++) {
     const sx = W * (0.2 + i * 0.3);
-    const cone = ctx.createRadialGradient(sx, 0, 10, sx, 220, 290);
-    cone.addColorStop(0, 'rgba(255,220,150,0.16)');
-    cone.addColorStop(1, 'rgba(255,220,150,0)');
+    const cone = ctx.createRadialGradient(sx, 0, 12, sx, 220, 310);
+    cone.addColorStop(0, 'rgba(254,240,138,0.22)');
+    cone.addColorStop(1, 'rgba(254,240,138,0)');
     ctx.fillStyle = cone;
-    ctx.beginPath(); ctx.moveTo(sx - 35, 0); ctx.lineTo(sx + 35, 0); ctx.lineTo(sx + 230, 320); ctx.lineTo(sx - 230, 320); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(sx - 40, 0); ctx.lineTo(sx + 40, 0); ctx.lineTo(sx + 240, 320); ctx.lineTo(sx - 240, 320); ctx.closePath(); ctx.fill();
   }
 
-  ctx.fillStyle = '#0d1330';
-  ctx.fillRect(0, 22, W, 220);
-  ctx.strokeStyle = 'rgba(255,168,76,0.22)'; ctx.lineWidth = 2;
+  // Stadium crowd stands + gold divider rail
+  ctx.fillStyle = '#24080c';
+  ctx.fillRect(0, 26, W, 216);
+  ctx.strokeStyle = 'rgba(251,191,36,0.45)'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(0, 240); ctx.lineTo(W, 240); ctx.stroke();
 
-  ctx.fillStyle = 'rgba(18,27,66,0.92)'; ctx.fillRect(0, 0, W, 26);
-  ctx.fillStyle = '#ffd147'; ctx.font = '800 11px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏀 FINPLAY ARENA — CHAPTER 1 SHOOTOUT CHAMPIONSHIP', W / 2, 13);
+  // Championship arena LED ribbon board across top
+  ctx.fillStyle = '#450a0a'; ctx.fillRect(0, 0, W, 26);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(W, 26); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = '700 12px "Oswald","DM Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏆 FINPLAY CHAMPIONSHIP ARENA — BOARDROOM SHOOTOUT FINALS 🏆', W / 2, 13);
 
+  // Animated fans in crimson/gold jerseys
   for (const c of crowd) {
     const cx = c.u * W;
     const bob = Math.sin(frame * 0.08 + c.phase) * 2 + (c.jump > 0 ? Math.abs(Math.sin(c.jump * 16)) * 12 : 0);
     const cy = (c.row === 0 ? 222 : 204) - bob;
     ctx.fillStyle = c.color;
-    ctx.globalAlpha = c.row === 0 ? 0.42 : 0.25;
+    ctx.globalAlpha = c.row === 0 ? 0.5 : 0.28;
     ctx.beginPath(); ctx.arc(cx, cy - 8, 6, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.roundRect(cx - 8, cy - 2, 16, 16, 5); ctx.fill();
   }
   ctx.globalAlpha = 1;
 
+  // Varnished Warm Golden Maple Hardwood Court
   const courtTop = 242;
   const wood = ctx.createLinearGradient(0, courtTop, 0, H);
-  wood.addColorStop(0, '#8d5324');
-  wood.addColorStop(0.45, '#b87234');
-  wood.addColorStop(1, '#d28942');
+  wood.addColorStop(0, '#c2803c');
+  wood.addColorStop(0.45, '#dfa159');
+  wood.addColorStop(1, '#ebc07e');
   ctx.fillStyle = wood;
   ctx.fillRect(0, courtTop, W, H - courtTop);
 
-  ctx.strokeStyle = 'rgba(72,34,10,0.22)'; ctx.lineWidth = 1.5;
+  // Subtle varnished court shine reflection
+  const sheen = ctx.createRadialGradient(W * 0.5, 340, 20, W * 0.5, 360, W * 0.45);
+  sheen.addColorStop(0, 'rgba(255,250,235,0.22)');
+  sheen.addColorStop(1, 'rgba(255,250,235,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, courtTop, W, H - courtTop);
+
+  // Maple perspective floorboards
+  ctx.strokeStyle = 'rgba(110,58,18,0.22)'; ctx.lineWidth = 1.5;
   const planks = 14;
   for (let i = -planks; i <= planks; i++) {
     const topX = W / 2 + i * (W / 18);
@@ -1237,8 +1173,9 @@ function drawArenaBackground(){
     ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
   }
 
+  // Deep Crimson Painted Key + Crisp White & Championship Gold Lines
   ctx.save();
-  ctx.fillStyle = 'rgba(20,32,78,0.52)';
+  ctx.fillStyle = 'rgba(127,29,29,0.78)';
   ctx.beginPath();
   ctx.moveTo(W * 0.34, courtTop);
   ctx.lineTo(W * 0.66, courtTop);
@@ -1246,77 +1183,95 @@ function drawArenaBackground(){
   ctx.lineTo(W * 0.26, 425);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 3.2; ctx.stroke();
 
+  // Free throw circle
   ctx.beginPath();
   ctx.ellipse(W / 2, 425, W * 0.14, 30, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,251,235,0.78)'; ctx.lineWidth = 2.8; ctx.stroke();
 
+  // 3-Point Championship Arc
   ctx.beginPath();
   ctx.ellipse(W / 2, 488, W * 0.44, 52, 0, Math.PI, Math.PI * 2);
-  ctx.strokeStyle = '#ffd147'; ctx.lineWidth = 4;
-  ctx.shadowColor = 'rgba(255,209,71,0.55)'; ctx.shadowBlur = 12;
+  ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 5;
   ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5;
+  ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4;
+  // Baseline crisp white stripe
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(0, courtTop + 2); ctx.lineTo(W, courtTop + 2); ctx.stroke();
   ctx.restore();
 }
 
 function drawHoop(h, isTargeted){
   ctx.save();
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(h.x - 10, h.y + h.h / 2 - 4, 20, 246 - (h.y + h.h / 2));
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(h.x - 16, 232, 32, 12);
+  // Heavy padded crimson arena stanchion post
+  ctx.fillStyle = '#450a0a';
+  ctx.fillRect(h.x - 11, h.y + h.h / 2 - 4, 22, 246 - (h.y + h.h / 2));
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(h.x - 17, 232, 34, 12);
 
   let border = h.color;
-  let fill = 'rgba(14,22,52,0.92)';
-  if (h.flash === 'good') { border = '#34d399'; fill = 'rgba(16,185,129,0.36)'; }
-  else if (h.flash === 'bad') { border = '#ff5e8a'; fill = 'rgba(255,59,92,0.36)'; }
+  let fill = 'rgba(24,10,12,0.92)';
+  if (h.flash === 'good') { border = '#4ade80'; fill = 'rgba(20,83,45,0.88)'; }
+  else if (h.flash === 'bad') { border = '#ef4444'; fill = 'rgba(153,27,27,0.88)'; }
   else if (isTargeted && (phase === 'ready' || phase === 'charging')) {
-    fill = 'rgba(28,44,98,0.96)';
+    fill = 'rgba(55,14,18,0.96)';
     ctx.shadowColor = h.color; ctx.shadowBlur = 22;
   }
 
   const bx = h.x - h.w / 2, by = h.y - h.h / 2;
   ctx.fillStyle = fill;
-  ctx.beginPath(); ctx.roundRect(bx, by, h.w, h.h, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(bx, by, h.w, h.h, 12); ctx.fill();
   ctx.shadowBlur = 0;
 
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  // Tempered glass glare stripe
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
   ctx.beginPath(); ctx.moveTo(bx + 14, by + 4); ctx.lineTo(bx + 68, by + 4); ctx.lineTo(bx + 36, by + h.h - 4); ctx.lineTo(bx + 4, by + h.h - 4); ctx.closePath(); ctx.fill();
 
   ctx.strokeStyle = border;
-  ctx.lineWidth = isTargeted || h.flash ? 3.8 : 2.2;
-  ctx.beginPath(); ctx.roundRect(bx, by, h.w, h.h, 14); ctx.stroke();
+  ctx.lineWidth = isTargeted || h.flash ? 4 : 2.5;
+  ctx.beginPath(); ctx.roundRect(bx, by, h.w, h.h, 12); ctx.stroke();
+
+  if (demoMode && !demoDone && h.correct) {
+    const pad = 6 + Math.sin(frame * 0.14) * 3;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.roundRect(bx - pad, by - pad, h.w + pad * 2, h.h + pad * 2, 15); ctx.stroke();
+    ctx.setLineDash([]);
+    const bob = Math.sin(frame * 0.14) * 4;
+    ctx.fillStyle = '#fde047'; ctx.font = '800 11.5px "DM Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⬇ SHOOT HERE ⬇', h.x, by - 26 + bob);
+  }
 
   if (isTargeted && (phase === 'ready' || phase === 'charging')) {
-    ctx.fillStyle = '#ffd147';
-    ctx.beginPath(); ctx.roundRect(h.x - 46, by - 14, 92, 20, 99); ctx.fill();
-    ctx.fillStyle = '#140b00'; ctx.font = '900 10px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🎯 AIMED', h.x, by - 4);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.roundRect(h.x - 48, by - 14, 96, 21, 99); ctx.fill();
+    ctx.fillStyle = '#1c0700'; ctx.font = '800 10.5px "DM Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🎯 AIMED', h.x, by - 3.5);
   }
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '24px Outfit,Arial';
-  ctx.fillText(h.icon, h.x, by + 24);
+  ctx.font = '24px "DM Sans",Arial';
+  ctx.fillText(h.icon, h.x, by + 23);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 ' + (hoops.length === 2 ? '20px' : '15.5px') + ' Fredoka,Outfit,Arial';
-  ctx.fillText(h.title, h.x, by + 54, h.w - 20);
-  ctx.fillStyle = '#bed0ee';
-  ctx.font = '600 11.5px Outfit,Arial';
-  ctx.fillText(h.sub, h.x, by + 78, h.w - 20);
+  ctx.font = '700 ' + (hoops.length === 2 ? '21px' : '16.5px') + ' "Oswald","DM Sans",Arial';
+  ctx.fillText(h.title, h.x, by + 54, h.w - 18);
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '600 11.5px "DM Sans",Arial';
+  ctx.fillText(h.sub, h.x, by + 78, h.w - 18);
 
-  ctx.strokeStyle = 'rgba(255,123,41,0.55)'; ctx.lineWidth = 2;
+  // Authentic backboard shooter's square
+  ctx.strokeStyle = 'rgba(251,191,36,0.72)'; ctx.lineWidth = 2;
   ctx.strokeRect(h.x - 24, by + h.h - 14, 48, 14);
 
   const rimW = 54;
   const wave = h.netWave > 0 ? Math.sin(h.netWave * 22) * h.netWave * 11 : 0;
   const netTopY = h.rimY + 2;
   const netBotY = h.rimY + 40;
-  ctx.strokeStyle = 'rgba(248,250,252,0.88)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 2;
   const strands = 7;
   for (let i = 0; i < strands; i++) {
     const u = i / (strands - 1);
@@ -1324,7 +1279,7 @@ function drawHoop(h, isTargeted){
     const bxNet = h.x - (rimW * 0.56) / 2 + u * (rimW * 0.56) + wave;
     ctx.beginPath(); ctx.moveTo(tx, netTopY); ctx.quadraticCurveTo((tx + bxNet)/2 + wave*0.4, (netTopY+netBotY)/2, bxNet, netBotY); ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(248,250,252,0.55)'; ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.4;
   for (let row = 1; row <= 3; row++) {
     const ry = netTopY + (netBotY - netTopY) * (row / 3.4);
     const rw = rimW * (1 - row * 0.12);
@@ -1334,9 +1289,10 @@ function drawHoop(h, isTargeted){
     ctx.stroke();
   }
 
-  ctx.strokeStyle = '#ff5719'; ctx.lineWidth = 6;
+  // Pro breakaway orange rim
+  ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.ellipse(h.x, h.rimY, rimW / 2, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = '#ffbe76'; ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.ellipse(h.x, h.rimY - 1, rimW / 2 - 1, 5.5, 0, Math.PI, Math.PI * 2); ctx.stroke();
 
   ctx.restore();
@@ -1344,35 +1300,60 @@ function drawHoop(h, isTargeted){
 
 function drawDefender(){
   if (!defender.active) return;
-  const x = defender.x, y = defender.y;
-  const wave = Math.sin(defender.armWave) * 8;
+  const x = defender.x, baseY = defender.y, y = baseY - defender.jumpY;
+  const wave = Math.sin(defender.armWave) * 7;
+  const isSwat = defender.swatTimer > 0;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(x, y + 34, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#334155';
-  ctx.beginPath(); ctx.roundRect(x - 16, y + 14, 32, 16, 6); ctx.fill();
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath(); ctx.roundRect(x - 22, y - 16, 44, 34, 10); ctx.fill();
-  ctx.strokeStyle = '#ffd147'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = '900 10px Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('BLOCK', x, y + 2);
-  ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  // Ground shadow stays on hardwood floor & shrinks as he leaps
+  const shadowScale = Math.max(0.45, 1 - defender.jumpY / 170);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath(); ctx.ellipse(x, baseY + 34, 28 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Warning lane zone glow behind blocker so players clearly see his block reach
+  ctx.fillStyle = isSwat ? 'rgba(239,68,68,0.28)' : 'rgba(239,68,68,0.09)';
+  ctx.fillRect(x - 48, 170, 96, baseY - 140);
+
+  // Legs
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 8; ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(x - 20, y - 8); ctx.lineTo(x - 36, y - 36 + wave);
-  ctx.moveTo(x + 20, y - 8); ctx.lineTo(x + 36, y - 36 - wave);
+  ctx.moveTo(x - 9, y + 18); ctx.lineTo(x - 13, y + 34);
+  ctx.moveTo(x + 9, y + 18); ctx.lineTo(x + 13, y + 34);
   ctx.stroke();
-  ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(x, y - 27, 13, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ff5e8a'; ctx.fillRect(x - 8, y - 30, 16, 5);
+
+  // Armored Blocker torso
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.roundRect(x - 24, y - 18, 48, 38, 11); ctx.fill();
+  ctx.strokeStyle = isSwat ? '#fde047' : '#ef4444'; ctx.lineWidth = isSwat ? 3.5 : 2.5; ctx.stroke();
+  ctx.fillStyle = '#fca5a5'; ctx.font = '700 11.5px "Oswald","DM Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('BLOCK', x, y + 2);
+
+  // Tall outstretched blocking arms & glowing red gloves
+  const armLift = defender.jumpY > 15 || isSwat ? -58 : -44;
+  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 22, y - 10); ctx.lineTo(x - 40, y + armLift + wave);
+  ctx.moveTo(x + 22, y - 10); ctx.lineTo(x + 40, y + armLift - wave);
+  ctx.stroke();
+  // Big swat gloves
+  ctx.fillStyle = isSwat ? '#fde047' : '#ef4444';
+  ctx.beginPath();
+  ctx.arc(x - 40, y + armLift + wave, 9, 0, Math.PI * 2);
+  ctx.arc(x + 40, y + armLift - wave, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head + glowing visor
+  ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(x, y - 29, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = isSwat ? '#fde047' : '#ef4444'; ctx.fillRect(x - 9, y - 32, 18, 5.5);
   ctx.restore();
 }
 
 function drawBasketball(x, y, radius, rot, onFire=false){
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  if (onFire) { ctx.shadowColor = '#ff7b29'; ctx.shadowBlur = 20; }
+  if (onFire) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 20; }
   const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.15, 0, 0, radius);
-  grad.addColorStop(0, '#ffae42');
-  grad.addColorStop(0.55, '#f26419');
-  grad.addColorStop(1, '#9a2f06');
+  grad.addColorStop(0, '#fdba74');
+  grad.addColorStop(0.55, '#ea580c');
+  grad.addColorStop(1, '#7c2d12');
   ctx.fillStyle = grad;
   ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
@@ -1399,42 +1380,44 @@ function drawPlayerAndAim(){
       const t = i / 15;
       const px = (x + 14) + (h.x - (x + 14)) * t;
       const py = (y - 42) + (h.rimY - (y - 42)) * t - Math.sin(t * Math.PI) * arcH;
-      const r = 4.2 * (1 - t * 0.35);
+      const r = 4.4 * (1 - t * 0.35);
       ctx.fillStyle = phase === 'charging'
-        ? (charge.val >= charge.sweetMin && charge.val <= charge.sweetMax ? '#34d399' : '#ffd147')
-        : 'rgba(255,255,255,0.42)';
-      ctx.globalAlpha = 0.85 - t * 0.45;
+        ? (charge.val >= charge.sweetMin && charge.val <= charge.sweetMax ? '#4ade80' : '#fbbf24')
+        : 'rgba(255,255,255,0.65)';
+      ctx.globalAlpha = 0.9 - t * 0.45;
       ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath(); ctx.ellipse(x, y + 36, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
 
   const stride = Math.abs(player.vx) > 10 ? Math.sin(frame * 0.32) * 8 : 0;
-  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 8; ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(x - 7, y + 10); ctx.lineTo(x - 10 - stride, y + 32);
   ctx.moveTo(x + 7, y + 10); ctx.lineTo(x + 10 + stride, y + 32);
   ctx.stroke();
 
-  ctx.fillStyle = '#ff7b29';
+  // Crimson & gold championship sneakers
+  ctx.fillStyle = '#dc2626';
   ctx.beginPath(); ctx.roundRect(x - 17 - stride, y + 29, 14, 7, 3); ctx.fill();
   ctx.beginPath(); ctx.roundRect(x + 3 + stride, y + 29, 14, 7, 3); ctx.fill();
 
-  ctx.fillStyle = '#2563eb';
+  // Crimson & gold championship jersey #01
+  ctx.fillStyle = '#991b1b';
   ctx.beginPath(); ctx.roundRect(x - 17, y - 22, 34, 36, 10); ctx.fill();
-  ctx.strokeStyle = '#ffd147'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#ffd147'; ctx.font = '900 15px Fredoka,Outfit,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = '700 17px "Oswald","DM Sans",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('01', x, y - 3);
 
   ctx.fillStyle = '#f5c29b';
   ctx.beginPath(); ctx.arc(x, y - 36, 13, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = '#1c1917';
   ctx.beginPath(); ctx.arc(x, y - 40, 13, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#ff7b29';
+  ctx.fillStyle = '#fbbf24';
   ctx.fillRect(x - 13, y - 42, 26, 4.5);
 
   const raising = phase === 'charging' || player.shootPose > 0;
@@ -1466,27 +1449,27 @@ function drawPlayerAndAim(){
   if (phase === 'ready' || phase === 'charging') {
     const mx = x + 52 > W - 36 ? x - 64 : x + 52;
     const my = y - 64;
-    const mw = 16, mh = 96;
+    const mw = 17, mh = 98;
 
-    ctx.fillStyle = 'rgba(8,12,32,0.88)';
-    ctx.beginPath(); ctx.roundRect(mx - 3, my - 3, mw + 6, mh + 6, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(20,7,9,0.92)';
+    ctx.beginPath(); ctx.roundRect(mx - 3, my - 3, mw + 6, mh + 6, 9); ctx.fill();
+    ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 1.8; ctx.stroke();
 
     const okTop = my + mh * (1 - charge.okMax);
     const okBot = my + mh * (1 - charge.okMin);
-    ctx.fillStyle = 'rgba(255,209,71,0.36)';
+    ctx.fillStyle = 'rgba(251,191,36,0.38)';
     ctx.fillRect(mx, okTop, mw, okBot - okTop);
 
     const swTop = my + mh * (1 - charge.sweetMax);
     const swBot = my + mh * (1 - charge.sweetMin);
-    ctx.fillStyle = 'rgba(52,211,153,0.85)';
+    ctx.fillStyle = 'rgba(74,222,128,0.88)';
     ctx.fillRect(mx, swTop, mw, swBot - swTop);
 
     if (phase === 'charging') {
       const fillH = mh * charge.val;
       const inSwish = charge.val >= charge.sweetMin && charge.val <= charge.sweetMax;
       const inOk = charge.val >= charge.okMin && charge.val <= charge.okMax;
-      ctx.fillStyle = inSwish ? '#34d399' : inOk ? '#ffd147' : '#ff5e8a';
+      ctx.fillStyle = inSwish ? '#4ade80' : inOk ? '#fbbf24' : '#ef4444';
       ctx.beginPath(); ctx.roundRect(mx, my + mh - fillH, mw, fillH, 5); ctx.fill();
 
       const py = my + mh - fillH;
@@ -1494,8 +1477,10 @@ function drawPlayerAndAim(){
       ctx.fillRect(mx - 5, py - 2.5, mw + 10, 5);
     }
 
-    ctx.fillStyle = '#34d399'; ctx.font = '900 9px Outfit,Arial'; ctx.textAlign = 'center';
-    ctx.fillText('SWISH', mx + mw / 2, my - 9);
+    ctx.fillStyle = '#1c0709';
+    ctx.beginPath(); ctx.roundRect(mx - 10, my - 21, mw + 20, 15, 4); ctx.fill();
+    ctx.fillStyle = '#4ade80'; ctx.font = '700 10px "Oswald","DM Sans",Arial'; ctx.textAlign = 'center';
+    ctx.fillText('SWISH', mx + mw / 2, my - 10);
   }
   ctx.restore();
 }
@@ -1507,7 +1492,7 @@ function drawFlyingBall(){
     const tr = ball.trail[i];
     const alpha = (i + 1) / ball.trail.length * 0.45;
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.fillStyle = ball.quality === 'swish' || streak >= 3 ? '#ffd147' : '#ff7b29';
+    ctx.fillStyle = ball.quality === 'swish' || streak >= 3 ? '#fbbf24' : '#ea580c';
     ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r * 0.72, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -1537,17 +1522,17 @@ function draw(){
   }
   for (const f of floaters) {
     ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-    ctx.font = '800 23px Fredoka,Outfit,Arial'; ctx.textAlign = 'center';
-    ctx.fillStyle = f.color; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10;
+    ctx.font = '700 25px "Oswald","DM Sans",Arial'; ctx.textAlign = 'center';
+    ctx.fillStyle = f.color; ctx.shadowColor = 'rgba(0,0,0,0.88)'; ctx.shadowBlur = 10;
     ctx.fillText(f.text, f.x, f.y); ctx.restore();
   }
 
   if (phase === 'splash' && splashInfo) {
-    ctx.save(); ctx.fillStyle = 'rgba(8,12,32,0.88)'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.fillStyle = 'rgba(24,6,9,0.9)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '56px Outfit,Arial'; ctx.fillText(splashInfo.e, W / 2, H / 2 - 58);
-    ctx.fillStyle = '#ffd147'; ctx.font = '800 30px Fredoka,Outfit,Arial'; ctx.fillText(splashInfo.t, W / 2, H / 2);
-    ctx.fillStyle = '#c7d6f2'; ctx.font = '600 16px Outfit,Arial'; ctx.fillText(splashInfo.d, W / 2, H / 2 + 40);
+    ctx.font = '56px "DM Sans",Arial'; ctx.fillText(splashInfo.e, W / 2, H / 2 - 58);
+    ctx.fillStyle = '#fbbf24'; ctx.font = '700 34px "Oswald","DM Sans",Arial'; ctx.fillText(splashInfo.t, W / 2, H / 2);
+    ctx.fillStyle = '#f3dcdc'; ctx.font = '600 16px "DM Sans",Arial'; ctx.fillText(splashInfo.d, W / 2, H / 2 + 42);
     ctx.restore();
   }
   ctx.restore();
@@ -1574,13 +1559,22 @@ function update(dt){
     const minX = W * 0.14, maxX = W * 0.86;
     if (defender.x < minX) { defender.x = minX; defender.dir = 1; }
     if (defender.x > maxX) { defender.x = maxX; defender.dir = -1; }
+    if (defender.swatTimer > 0) defender.swatTimer = Math.max(0, defender.swatTimer - dt);
+    const shouldLeap = phase === 'flying' && ball.t > 0.10 && ball.t < 0.88 && Math.abs(ball.x - defender.x) < 115;
+    const targetJump = shouldLeap ? 115 : 0;
+    defender.jumpY += (targetJump - defender.jumpY) * Math.min(1, dt * 14);
   }
 
   crowd.forEach(c => { if (c.jump > 0) c.jump = Math.max(0, c.jump - dt); });
   if (player.shootPose > 0) player.shootPose = Math.max(0, player.shootPose - dt);
 
-  if (phase === 'ready' || phase === 'charging' || phase === 'flying' || phase === 'rebound') {
+  if (!demoMode && (phase === 'ready' || phase === 'charging' || phase === 'flying' || phase === 'rebound')) {
     timeLeft -= dt;
+    const sec = Math.ceil(timeLeft);
+    if (sec <= 3 && sec >= 1 && sec < lastTickSec) {
+      lastTickSec = sec;
+      audio.sfx('tick');
+    }
     if (timeLeft <= 0) { timeLeft = 0; updateTimerUi(); handleTimeout(); return; }
     updateTimerUi();
   }
@@ -1623,11 +1617,14 @@ function update(dt){
     ball.trail.push({ x: ball.x, y: ball.y, r: 16 * (1 - t * 0.34) });
     if (ball.trail.length > 10) ball.trail.shift();
 
-    if (defender.active && t > 0.32 && t < 0.56) {
+    if (defender.active && t > 0.18 && t < 0.84) {
       const dx = Math.abs(ball.x - defender.x);
-      const dy = Math.abs(ball.y - (defender.y - 26));
-      if (dx < 44 && dy < 48) {
-        triggerRebound('🚫 BLOCKED! SHOOT AGAIN!', '#ff5e8a', 'block');
+      const blockTopY = (defender.y - defender.jumpY) - 110;
+      const blockBotY = (defender.y - defender.jumpY) + 30;
+      if (dx < 52 && ball.y >= blockTopY && ball.y <= blockBotY) {
+        defender.swatTimer = 0.55;
+        spawnParticles(ball.x, ball.y, '#ef4444', 28);
+        triggerRebound('🚫 BLOCKED! WAIT FOR OPEN LANE!', '#fca5a5', 'block');
         return;
       }
     }
@@ -1637,7 +1634,7 @@ function update(dt){
         resolveScore(ball.hoopIdx, ball.quality);
       } else {
         const msg = ball.quality === 'short' ? '🧱 TOO SHORT — REBOUND!' : '🧱 TOO STRONG — REBOUND!';
-        triggerRebound(msg, '#ffd147', 'rim');
+        triggerRebound(msg, '#fbbf24', 'rim');
       }
     }
   } else if (phase === 'rebound') {
@@ -1649,15 +1646,16 @@ function update(dt){
     ball.trail = [];
     if (phaseTimer <= 0) {
       phase = 'ready';
-      setInsight('🏀 Grabbed the rebound! Line up and release inside the GREEN Swish zone!');
+      setInsight(demoMode
+        ? '🎓 Grabbed the rebound! Line up under ACCOUNTING & release in the GREEN Swish zone!'
+        : '🏀 Grabbed the rebound! Line up and release inside the GREEN Swish zone!');
     }
   } else if (phase === 'result') {
     phaseTimer -= dt;
     if (phaseTimer <= 0) {
-      if (lives <= 0) { endGame(false); return; }
       const prevRound = queue[idx].round;
       idx++;
-      if (idx >= queue.length) { endGame(true); return; }
+      if (idx >= queue.length) { endGame(); return; }
       if (queue[idx].round !== prevRound) triggerRoundSplash(queue[idx].round);
       else setupShot();
     }
@@ -1679,33 +1677,51 @@ function loop(ts){
   if (playing) raf = requestAnimationFrame(loop);
 }
 
+function startDemo(){
+  cancelAnimationFrame(raf);
+  audio.stopMusic();
+  audio.sfx('click');
+  playing = true; paused = false;
+  keys = {}; particles = []; floaters = []; shakeTimer = 0;
+  $('intro').style.display = 'none'; $('endOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
+  setupDemoStage();
+  lastTs = 0; raf = requestAnimationFrame(loop);
+}
+
 async function startGame(){
   if (starting) return;
   starting = true;
   try {
-    if (playing) {
+    if (playing && !demoMode) {
       playing = false; cancelAnimationFrame(raf); audio.stopMusic();
       await window.FinPlayBridge.finishAttempt(score);
+    } else {
+      cancelAnimationFrame(raf);
     }
     const res = await window.FinPlayBridge.beginAttempt();
     if (!res.ok) return;
-    queue = buildQueue(); idx = 0; score = 0; lives = 3; streak = 0; bestStreak = 0; correctCount = 0; swishCount = 0;
+    demoMode = false; demoDone = false;
+    $('demoHud').classList.remove('show');
+    $('demoDoneBar').classList.remove('show');
+    queue = buildQueue(); idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0; swishCount = 0;
     playing = true; paused = false; keys = {}; particles = []; floaters = []; shakeTimer = 0;
     player.x = W / 2; player.vx = 0; player.dribbleT = 0; player.shootPose = 0;
     $('intro').style.display = 'none'; $('endOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
-    updateHud(); audio.startMusic(); triggerRoundSplash(1);
+    updateHud(); audio.sfx('start'); audio.startMusic(); triggerRoundSplash(1);
     lastTs = 0; raf = requestAnimationFrame(loop);
   } finally { starting = false; }
 }
 
 function pauseGame(){
-  if (!playing || paused) return;
-  paused = true; keys = {}; audio.pauseMusic();
+  if (!playing || paused || demoMode) return;
+  paused = true; keys = {};
+  if (phase === 'charging') { charge.active = false; charge.val = 0; phase = 'ready'; $('questionBar').classList.remove('aiming'); }
+  audio.pauseMusic(); audio.sfx('click');
   $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid';
 }
 function resumeGame(){
   if (!playing || !paused) return;
-  paused = false; lastTs = 0; audio.resumeMusic();
+  paused = false; lastTs = 0; audio.resumeMusic(); audio.sfx('click');
   $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none';
 }
 
@@ -1715,7 +1731,7 @@ function canvasXFromEvent(e){
 }
 
 canvas.addEventListener('pointermove', e => {
-  if (!playing || paused) return;
+  if (!playing || paused || demoDone) return;
   if (phase === 'ready' || phase === 'charging') {
     const cx = canvasXFromEvent(e);
     player.x = Math.max(84, Math.min(W - 84, cx));
@@ -1724,7 +1740,7 @@ canvas.addEventListener('pointermove', e => {
 });
 
 canvas.addEventListener('pointerdown', e => {
-  if (!playing || paused) return;
+  if (!playing || paused || demoDone) return;
   const cx = canvasXFromEvent(e);
   player.x = Math.max(84, Math.min(W - 84, cx));
   targetHoopIdx = nearestHoopIndex(player.x);
@@ -1735,14 +1751,20 @@ window.addEventListener('pointerup', () => {
   if (phase === 'charging') releaseShot();
 });
 
+window.addEventListener('blur', () => {
+  keys = {};
+  if (phase === 'charging') { charge.active = false; charge.val = 0; phase = 'ready'; $('questionBar').classList.remove('aiming'); }
+  if (playing && !paused && !demoMode) pauseGame();
+});
+
 window.addEventListener('keydown', e => {
   if (['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)) e.preventDefault();
-  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && playing) {
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && playing && !demoMode) {
     if (paused) resumeGame(); else pauseGame();
     return;
   }
   keys[e.key] = true;
-  if (!playing || paused) return;
+  if (!playing || paused || demoDone) return;
   if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && !e.repeat && phase === 'ready') {
     startCharge();
   }
@@ -1756,6 +1778,10 @@ window.addEventListener('keyup', e => {
 });
 
 $('startBtn').onclick = startGame;
+$('demoBtn').onclick = startDemo;
+$('demoHudBtn').onclick = startDemo;
+$('skipDemoBtn').onclick = startGame;
+$('demoStartRealBtn').onclick = startGame;
 $('playAgainBtn').onclick = startGame;
 $('restartBtn').onclick = startGame;
 $('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
@@ -1766,15 +1792,16 @@ syncMusicBtn();
 $('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
 
 $('fullscreenBtn').onclick = async () => {
+  audio.sfx('click');
   try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(_){}
 };
 document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(resizeCanvas, 60); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused && !demoMode) pauseGame(); });
 window.addEventListener('resize', resizeCanvas);
 
 hoops = [
-  { icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#22e5d2', flash:null, netWave:0, swayAmp:0 },
-  { icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#ffd147', flash:null, netWave:0, swayAmp:0 }
+  { icon:'📒', title:'ACCOUNTING', sub:'Records · Past · Compliance', color:'#38bdf8', flash:null, netWave:0, swayAmp:0 },
+  { icon:'📈', title:'FINANCE',    sub:'Decisions · Future · Value',  color:'#fbbf24', flash:null, netWave:0, swayAmp:0 }
 ];
 resizeCanvas();
 layoutHoopPositions();

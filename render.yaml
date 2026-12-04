@@ -28,4 +28,4 @@ services:
       - key: ADMIN_NAME
         value: FinPlay Admin
       - key: DEFAULT_MAX_ATTEMPTS
-        value: "3"
+        value: "1"

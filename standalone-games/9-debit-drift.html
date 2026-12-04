@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Debit Drift | Desert Sunset Highway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1f091f;--panel:#34112e;--line:rgba(251,146,60,.36);
+  --amber:#fb923c;--gold:#fde047;--crimson:#f43f5e;--teal:#2dd4bf;
+  --ink:#fff7ed;--muted:#fed7aa;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:'Chakra Petch',system-ui,Segoe UI,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.app{
+  flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;
+  padding:5px 10px 7px;gap:6px;overflow:hidden;
+  background:linear-gradient(180deg,#2a0a2e 0%,#6b143b 48%,#b43d18 100%);
+}
+.hudbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:rgba(26,8,26,.93);border:2px solid #fb923c;border-radius:13px;padding:5px 12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.42);
+}
+.hud-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.logo{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,#fde047,#ea580c);
+  display:grid;place-items:center;font-size:19px;
+}
+.brand-title{font-family:'Russo One',sans-serif;font-size:18.5px;letter-spacing:.5px;margin-right:3px;color:#fff7ed}
+.brand-title span{color:#fde047}
+.stat{
+  background:rgba(15,4,15,.82);border:1.5px solid var(--line);
+  border-radius:9px;padding:3px 9px;min-width:62px;text-align:center;line-height:1.12;
+}
+.stat small{display:block;font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat b{font-family:'Russo One',sans-serif;font-size:15.5px}
+#scoreVal{color:#fde047;transition:color .18s}
+#scoreVal.neg{color:#fb7185}
+#streakVal{color:#4ade80}
+#qVal{color:#2dd4bf}
+#distVal{color:#fb923c}
+.zone-pill{
+  font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px;
+  background:rgba(251,146,60,.2);border:1.5px solid #fb923c;color:#ffedd5;white-space:nowrap;
+}
+.hud-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.icon-btn{
+  border:1.5px solid rgba(253,224,71,.4);border-radius:9px;padding:6px 9px;
+  background:rgba(255,255,255,.08);color:#fff7ed;font:inherit;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.icon-btn:hover{background:rgba(251,146,60,.28);border-color:#fde047}
+
+.prog-bar{flex-shrink:0;height:7px;background:rgba(0,0,0,.38);border-radius:99px;overflow:hidden;border:1px solid rgba(251,146,60,.4)}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,#fde047,#fb923c,#f43f5e);transition:width .25s}
+
+.stage{
+  flex:1;min-height:0;width:100%;position:relative;
+  border-radius:15px;overflow:hidden;border:2.5px solid #fb923c;
+  background:#220826;box-shadow:0 16px 46px rgba(0,0,0,.52);
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+/* Guided Demo Overlay inside Stage */
+.demo-hud{
+  position:absolute;inset:10px 12px auto 12px;
+  display:none;align-items:flex-start;justify-content:space-between;gap:10px;
+  pointer-events:none;z-index:12;
+}
+.demo-hud.show{display:flex}
+.demo-card{
+  max-width:440px;background:rgba(26,8,26,.94);border:2px solid #fde047;
+  border-radius:13px;padding:9px 14px;color:#fff7ed;
+  box-shadow:0 10px 26px rgba(0,0,0,.52);pointer-events:auto;
+}
+.demo-card small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fde047;margin-bottom:2px}
+.demo-card p{margin:0;font-size:13px;font-weight:700;line-height:1.38;color:#ffedd5}
+.demo-skip{
+  pointer-events:auto;border:1.5px solid #fde047;background:rgba(26,8,26,.94);color:#fde047;
+  border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);transition:background .15s,transform .1s;white-space:nowrap;
+}
+.demo-skip:hover{background:rgba(234,88,12,.45);transform:translateY(-1px)}
+
+.demo-done-bar{
+  position:absolute;left:50%;bottom:66px;transform:translateX(-50%);
+  display:none;align-items:center;gap:14px;
+  background:rgba(26,8,26,.96);border:2.5px solid #2dd4bf;border-radius:15px;
+  padding:11px 18px;box-shadow:0 16px 40px rgba(0,0,0,.62);z-index:14;max-width:92%;
+}
+.demo-done-bar.show{display:flex}
+.demo-done-bar b{font-family:'Russo One',sans-serif;font-size:17px;color:#fde047;display:block}
+.demo-done-bar span{font-size:12.5px;color:#ffedd5;font-weight:600}
+
+.lane-hints{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
+.steer-btn{
+  pointer-events:auto;border:2px solid #fde047;border-radius:11px;
+  background:rgba(26,8,26,.84);color:#fff7ed;font-family:'Russo One',sans-serif;font-size:12.5px;
+  padding:9px 16px;cursor:pointer;transition:background .12s,transform .1s;
+}
+.steer-btn:hover,.steer-btn:active{background:rgba(251,146,60,.45);transform:scale(.97)}
+
+.overlay{position:fixed;inset:0;background:rgba(24,6,24,.88);backdrop-filter:blur(7px);display:grid;place-items:center;padding:14px;z-index:80}
+.modal{
+  max-width:580px;width:100%;background:linear-gradient(160deg,#3d1030,#1f0820);
+  border:2.5px solid #fb923c;border-radius:20px;padding:22px 22px 24px;text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.68);
+}
+.emoji{font-size:44px;line-height:1.1}
+.modal h2{font-family:'Russo One',sans-serif;margin:6px 0 6px;font-size:28px;color:#fde047}
+.modal p{font-size:13.5px;line-height:1.5;color:#ffedd5;margin:6px 0}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left}
+.guide-card{
+  background:rgba(15,4,15,.78);border:1.5px solid rgba(251,146,60,.42);border-radius:13px;
+  padding:11px 13px;font-size:12.5px;color:#ffedd5;line-height:1.45;
+}
+.guide-card h3{margin:0 0 6px;font-family:'Russo One',sans-serif;font-size:14.5px;color:#fde047;letter-spacing:.03em}
+.guide-card ul{margin:0;padding-left:16px}
+.guide-card li{margin:3px 0}
+
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.primary-btn{
+  min-width:190px;border:0;border-radius:12px;padding:12px 22px;
+  font-family:'Russo One',sans-serif;font-size:15px;cursor:pointer;
+  background:linear-gradient(135deg,#fde047,#f97316);color:#260800;
+  box-shadow:0 4px 0 #9a3412;transition:transform .12s,filter .12s;
+}
+.primary-btn:hover{filter:brightness(1.06)}
+.primary-btn:active{transform:translateY(2px)}
+.secondary-btn{
+  min-width:185px;border:2px solid #2dd4bf;border-radius:12px;padding:11px 18px;
+  font-family:'Russo One',sans-serif;font-size:14.5px;cursor:pointer;
+  background:rgba(45,212,191,.16);color:#fff7ed;box-shadow:0 4px 0 #0f766e;
+  transition:transform .12s,background .15s;
+}
+.secondary-btn:hover{background:rgba(45,212,191,.3)}
+.secondary-btn:active{transform:translateY(2px)}
+
+.star-row{font-size:32px;letter-spacing:6px;margin:2px 0 4px}
+.final-score{font-family:'Russo One',sans-serif;font-size:42px;color:#fde047;margin:4px 0}
+.final-score.neg{color:#fb7185}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sum-card{background:rgba(15,4,15,.74);border:1px solid var(--line);border-radius:11px;padding:8px}
+.sum-card small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
+.sum-card b{font-family:'Russo One',sans-serif;font-size:18px;color:#fff}
+
+@media(max-width:960px){.hudbar{padding:5px 9px;gap:6px}.logo,.brand-title,.zone-pill{display:none}.stat{min-width:54px;padding:3px 6px}.stat b{font-size:13.5px}}
+@media(max-width:660px){.guide-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.app{padding:5px;gap:5px}.icon-btn{padding:5px 7px;font-size:11px}.steer-btn{padding:8px 11px;font-size:11.5px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hudbar">
+    <div class="hud-left">
+      <div class="logo">🏎️</div>
+      <div class="brand-title">DEBIT <span>DRIFT</span></div>
+      <div class="stat"><small>Score</small><b id="scoreVal">0</b></div>
+      <div class="stat"><small>Streak</small><b id="streakVal">0</b></div>
+      <div class="stat"><small>Gate</small><b id="qVal">1 / 25</b></div>
+      <div class="stat"><small>Distance</small><b id="distVal">0 m</b></div>
+      <span class="zone-pill" id="zonePill">STAGE 1 · SUNSET CRUISE</span>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn" id="demoHudBtn" title="Interactive 10-second Tutorial Demo">🎓 Demo</button>
+      <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause Game (P / Esc)">⏸ Pause</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↻ Restart</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
+    </div>
+  </header>
+
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+
+  <div class="stage" id="stage">
+    <div class="demo-hud" id="demoHud">
+      <div class="demo-card">
+        <small id="demoStepLabel">🎓 GUIDED DEMO · STEP 1 OF 2</small>
+        <p id="demoStepText">Cash in Hand is an Asset (DEBIT). Press → / D or tap the right lane to steer into DEBIT!</p>
+      </div>
+      <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+    </div>
+    <div class="demo-done-bar" id="demoDoneBar">
+      <div>
+        <b>🎉 Smooth Driving! You’ve got it!</b>
+        <span>You steered cleanly into the right Debit/Credit gate — ready for all 25 highway gates?</span>
+      </div>
+      <button class="primary-btn" id="demoStartRealBtn" style="min-width:165px;padding:10px 16px;font-size:14.5px">🏎️ Start Race</button>
+    </div>
+    <canvas id="game" aria-label="Debit Drift Car Racing Game"></canvas>
+    <div class="lane-hints">
+      <button class="steer-btn" id="leftBtn">◀ LEFT (← / A)</button>
+      <button class="steer-btn" id="rightBtn">RIGHT (→ / D) ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO MODAL -->
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="emoji">🏎️</div>
+    <h2>DEBIT DRIFT</h2>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🎯 How to Play</h3>
+        <ul>
+          <li>Read the account on the overhead highway sign.</li>
+          <li>Steer with <b>← / →</b>, <b>A / D</b>, or click/tap the left or right lane.</li>
+          <li><b>DEBIT:</b> Assets, Expenses &amp; Drawings · <b>CREDIT:</b> Liabilities, Income &amp; Capital.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>🏆 Rules &amp; Scoring</h3>
+        <ul>
+          <li><b>25 Randomized Gates</b> across 4 speed stages — no lives, race the full highway!</li>
+          <li><b>+100 pts</b> Right Gate · <b>+25 / +50</b> Streak Turbo Bonus.</li>
+          <li><b>−40 pts</b> Wrong Gate · <b>−30 pts</b> Road Bump hit.</li>
+          <li>Speed &amp; bumps rise from Gate 1 to Gate 25.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="secondary-btn" id="demoBtn">🎓 Guided Demo (10s)</button>
+      <button class="primary-btn" id="startBtn">🏎️ START RACE</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji">⏸️</div>
+    <h2>RACE PAUSED</h2>
+    <p>Take a break — your car, speed, and progress are safely paused.</p>
+    <div class="btn-row">
+      <button class="primary-btn" id="resumeBtn">▶ RESUME RACE</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL SCORECARD MODAL -->
+<div class="overlay" id="gameOverOverlay" style="display:none">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">HIGHWAY CHAMPION!</h2>
+    <div class="star-row" id="endStars">⭐⭐⭐</div>
+    <p id="endSubtitle">All 25 Debit/Credit gates completed!</p>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="stats-summary">
+      <div class="sum-card"><small>Best Score</small><b id="sumBest" style="color:#fde047">0</b></div>
+      <div class="sum-card"><small>Correct Gates</small><b id="sumQ" style="color:#4ade80">0 / 25</b></div>
+      <div class="sum-card"><small>Best Streak</small><b id="sumStreak" style="color:#2dd4bf">0</b></div>
+    </div>
+    <p id="endTriesNote" style="font-size:12.5px;margin:4px 0 6px;"></p>
+    <div class="btn-row">
+      <button class="primary-btn" id="playAgainBtn">🏎️ RACE AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const state = {
+    slug: 'offline',
+    isAdmin: true,
+    isLocked: false,
+    attemptsUsed: 0,
+    maxAttempts: 999,
+    attemptsLeft: 999,
+    bestScore: 0
+  };
+
+  function storageKey() {
+    return 'finplay_offline_best_' + state.slug;
+  }
+
+  function loadBest() {
+    try {
+      const v = Number(localStorage.getItem(storageKey()) || 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBest(val) {
+    try {
+      localStorage.setItem(storageKey(), String(val));
+    } catch (_) {}
+  }
+
+  function injectStyles() {
+    if (document.getElementById('finplay-offline-style')) return;
+    const style = document.createElement('style');
+    style.id = 'finplay-offline-style';
+    style.textContent = `
+      .fp-topbar {
+        position: sticky; top: 0; z-index: 900; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 7px 16px;
+        background: rgba(11, 17, 32, 0.94);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        color: #f1f5f9;
+      }
+      .fp-brand { font-weight: 700; font-size: 13.5px; color: #14b8a6; }
+      .fp-brand span { color: #f59e0b; }
+      .fp-pills { display: flex; align-items: center; gap: 8px; }
+      .fp-pill {
+        padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+        border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.9);
+      }
+      .fp-pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+      .fp-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+      .fp-toast {
+        position: fixed; bottom: 18px; right: 18px; z-index: 980;
+        background: #131c2e; border: 1px solid #14b8a6; color: #fff;
+        padding: 10px 16px; border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 600; font-size: 13px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderBar() {
+    let bar = document.getElementById('finplay-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'finplay-topbar';
+      bar.className = 'fp-topbar';
+      document.body.prepend(bar);
+    }
+    bar.innerHTML = `
+      <div class="fp-brand">🎮 FinPlay <span>Arcade</span> · 🏎️ Debit Drift</div>
+      <div class="fp-pills">
+        <span class="fp-pill ok">Offline Edition</span>
+        <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
+      </div>
+    `;
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'fp-toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function celebrate() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fp-confetti';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#6366f1', '#10b981'];
+    const parts = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -15 - Math.random() * 100,
+      w: 8, h: 5,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.25,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let f = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-4, -2.5, p.w, p.h);
+        ctx.restore();
+      });
+      if (++f < 95) requestAnimationFrame(tick);
+      else canvas.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.FinPlayBridge = {
+    async init(slug) {
+      state.slug = slug;
+      state.bestScore = loadBest();
+      injectStyles();
+      renderBar();
+      return true;
+    },
+    async beginAttempt() {
+      return { ok: true, attemptsLeft: 999, bestScore: state.bestScore, isAdmin: true };
+    },
+    async finishAttempt(score) {
+      const s = Math.max(0, Math.round(Number(score) || 0));
+      const isNewBest = s > state.bestScore;
+      if (isNewBest) {
+        state.bestScore = s;
+        saveBest(s);
+        renderBar();
+        if (s > 0) {
+          celebrate();
+          toast('🎉 New Personal Best: ' + s.toLocaleString() + '!');
+        }
+      }
+      return { ok: true, score: s, bestScore: state.bestScore, isNewBest, attemptsLeft: 999, isAdmin: true };
+    },
+    showLockOverlay() {},
+    celebrate,
+    getState: () => ({ ...state })
+  };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  const TRACKS = {
+    racer: {
+      bpm: 146, leadWave: 'sawtooth', bassWave: 'triangle', leadGain: 0.02, bassGain: 0.04,
+      lead: [64, 0, 67, 71, 74, 0, 71, 67, 69, 0, 72, 76, 74, 71, 69, 67, 64, 67, 71, 76, 79, 0, 76, 74, 72, 0, 71, 67, 69, 0, 64, 0],
+      bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 59, 47, 40, 40, 52, 40, 43, 43, 55, 43, 48, 48, 60, 48, 47, 47, 40, 40]
+    }
+  };
+  class ArcadeAudio {
+    constructor(trackName) { this.trackName = TRACKS[trackName] ? trackName : 'racer'; this.ctx = null; this.muted = localStorage.getItem('finplay_muted') === '1'; this.playingMusic = false; this.pausedMusic = false; this.step = 0; this.timer = null; }
+    ensureCtx() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return this.ctx; }
+    tone(freq, duration = 0.12, wave = 'sine', vol = 0.04, delay = 0) { if (this.muted || !freq) return; const ctx = this.ensureCtx(); if (!ctx) return; try { const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = wave; osc.frequency.setValueAtTime(freq, now); gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.02); } catch (_) {} }
+    startMusic() { this.playingMusic = true; this.pausedMusic = false; this._scheduleLoop(); }
+    stopMusic() { this.playingMusic = false; this.pausedMusic = false; clearInterval(this.timer); this.timer = null; }
+    pauseMusic() { this.pausedMusic = true; clearInterval(this.timer); this.timer = null; }
+    resumeMusic() { if (!this.playingMusic) return; this.pausedMusic = false; this._scheduleLoop(); }
+    _scheduleLoop() { clearInterval(this.timer); if (this.muted || !this.playingMusic || this.pausedMusic) return; const t = TRACKS[this.trackName], stepMs = Math.round((60000 / t.bpm) / 2); this.ensureCtx(); this.timer = setInterval(() => { if (this.muted || !this.playingMusic || this.pausedMusic || document.hidden) return; const i = this.step % t.lead.length; if (t.lead[i]) this.tone(midi(t.lead[i]), (stepMs / 1000) * 0.9, t.leadWave, t.leadGain); if (t.bass[i]) this.tone(midi(t.bass[i]), (stepMs / 1000) * 1.1, t.bassWave, t.bassGain); this.step++; }, stepMs); }
+    toggleMute() { this.muted = !this.muted; try { localStorage.setItem('finplay_muted', this.muted ? '1' : '0'); } catch (_) {} if (this.muted) { clearInterval(this.timer); this.timer = null; } else { this.ensureCtx(); this._scheduleLoop(); this.sfx('click'); } return this.muted; }
+    sfx(kind) {
+      if (this.muted) return;
+      switch (kind) {
+        case 'start':
+          this.tone(330, 0.08, 'sawtooth', 0.04, 0);
+          this.tone(440, 0.08, 'sawtooth', 0.045, 0.08);
+          this.tone(659.2, 0.18, 'triangle', 0.06, 0.16);
+          break;
+        case 'click':
+          this.tone(560, 0.045, 'sine', 0.035);
+          break;
+        case 'steer':
+          this.tone(360, 0.045, 'triangle', 0.038, 0);
+          this.tone(480, 0.035, 'sine', 0.025, 0.02);
+          break;
+        case 'good':
+          this.tone(660, 0.08, 'triangle', 0.055, 0);
+          this.tone(880, 0.13, 'triangle', 0.058, 0.06);
+          break;
+        case 'turbo':
+          this.tone(587.3, 0.07, 'triangle', 0.055, 0);
+          this.tone(880, 0.09, 'triangle', 0.06, 0.055);
+          this.tone(1174.6, 0.16, 'sine', 0.068, 0.11);
+          break;
+        case 'bump':
+          this.tone(145, 0.15, 'square', 0.052, 0);
+          this.tone(100, 0.18, 'sawtooth', 0.048, 0.07);
+          break;
+        case 'bad':
+          this.tone(195, 0.14, 'sawtooth', 0.048, 0);
+          this.tone(138, 0.18, 'sawtooth', 0.044, 0.09);
+          break;
+        case 'stage':
+          this.tone(440, 0.09, 'triangle', 0.055, 0);
+          this.tone(554.4, 0.09, 'triangle', 0.055, 0.08);
+          this.tone(659.2, 0.16, 'triangle', 0.06, 0.16);
+          break;
+        case 'demoOk':
+          this.tone(523.2, 0.09, 'triangle', 0.06, 0);
+          this.tone(659.2, 0.1, 'triangle', 0.062, 0.07);
+          this.tone(784, 0.14, 'triangle', 0.065, 0.14);
+          this.tone(1046.5, 0.24, 'sine', 0.068, 0.21);
+          break;
+        case 'win':
+          this.tone(523, 0.1, 'triangle', 0.058, 0);
+          this.tone(659, 0.1, 'triangle', 0.058, 0.09);
+          this.tone(784, 0.12, 'triangle', 0.06, 0.18);
+          this.tone(1046, 0.3, 'triangle', 0.065, 0.28);
+          break;
+        default:
+          this.tone(540, 0.05, 'sine', 0.035);
+      }
+    }
+  }
+  window.FinPlayAudio = { create: trackName => new ArcadeAudio(trackName) };
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+
+const ITEMS = [
+  ["Cash in Hand", "DEBIT"],["Machinery", "DEBIT"],["Building", "DEBIT"],["Furniture", "DEBIT"],
+  ["Trade Debtors", "DEBIT"],["Inventory", "DEBIT"],["Office Rent", "DEBIT"],["Salaries Paid", "DEBIT"],
+  ["Direct Wages", "DEBIT"],["Advertisement", "DEBIT"],["Discount Allowed", "DEBIT"],["Purchases", "DEBIT"],["Drawings", "DEBIT"],
+  ["Sales Revenue", "CREDIT"],["Owner's Capital", "CREDIT"],["Bank Loan", "CREDIT"],["Trade Creditors", "CREDIT"],
+  ["Bank Overdraft", "CREDIT"],["Commission Received", "CREDIT"],["Interest Received", "CREDIT"],["Rent Received", "CREDIT"],
+  ["Discount Received", "CREDIT"],["Bills Payable", "CREDIT"],["Outstanding Wages", "CREDIT"],["Unearned Income", "CREDIT"]
+];
+const TOTAL_QUESTIONS = ITEMS.length;
+
+const $ = id => document.getElementById(id);
+const canvas = $('game'), stageEl = $('stage'), ctx = canvas.getContext('2d');
+const audio = window.FinPlayAudio.create('racer');
+
+const H = 620; let W = 1120;
+const ROAD_W = 460, LANE_W = ROAD_W / 2, CAR_Y = H - 115;
+
+let playing = false, paused = false, starting = false, raf = 0, lastTs = 0, frame = 0;
+let score = 0, qIndex = 0, correctCount = 0, distance = 0, streak = 0, bestStreak = 0;
+let lane = 0, carX = 0, carTilt = 0;
+let turboTimer = 0, slowTimer = 0, shakeTimer = 0, invulnTimer = 0, roadOffset = 0;
+let deck = [], gate = null, bumps = [], particles = [], floaters = [];
+let banner = { text: '', color: '#4ade80', timer: 0 }, roadsideObjects = [], finishTriggered = false;
+let demoMode = false, demoDone = false;
+
+function roadLeft(){ return (W - ROAD_W) / 2; }
+function laneCenterX(ln){ return roadLeft() + LANE_W * (ln + 0.5); }
+function shuffle(arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function initRoadside(){
+  roadsideObjects = [];
+  for (let i = 0; i < 16; i++) roadsideObjects.push({ y: i * 85 - 80, side: i % 2 === 0 ? -1 : 1, kind: i % 3 === 0 ? 'lamp' : 'cactus', offset: 48 + (i % 4) * 32 });
+}
+
+function resizeCanvas(){
+  const r = stageEl.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  W = Math.round(Math.max(620, Math.min(1480, H * (r.width / r.height))));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  carX = laneCenterX(lane);
+  draw();
+}
+
+function spawnParticles(x, y, color, count=18, speed=5){ for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 1.2 + Math.random() * speed; particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, r: 2.5 + Math.random()*3.8, life: 0.65, maxLife: 0.65, color }); } }
+function spawnFloater(x, y, text, color){ floaters.push({ x, y, text, color, life: 1.0, maxLife: 1.0 }); }
+function showBanner(text, color='#4ade80', secs=1.45){ banner = { text, color, timer: secs }; }
+
+function getStageInfo(qNum){
+  if (qNum >= 20) return { name: 'STAGE 4 · DESERT TURBO 🔥', bumpCount: 3, sky1: '#1c0519', sky2: '#881337', rail: '#fde047' };
+  if (qNum >= 13) return { name: 'STAGE 3 · CANYON RUSH',     bumpCount: 2, sky1: '#2e0824', sky2: '#9a3412', rail: '#fb923c' };
+  if (qNum >= 6)  return { name: 'STAGE 2 · HIGHWAY BUMPS',   bumpCount: 1, sky1: '#3b0b28', sky2: '#b45309', rail: '#f43f5e' };
+  return { name: 'STAGE 1 · SUNSET CRUISE', bumpCount: 0, sky1: '#2d0b2c', sky2: '#c2410c', rail: '#fb923c' };
+}
+
+function currentBaseSpeed(){
+  if (demoMode) return 82;
+  const progress = Math.min(1, qIndex / (TOTAL_QUESTIONS - 1));
+  return 120 + progress * 210;
+}
+
+function spawnDemoGate(){
+  bumps = [];
+  gate = {
+    y: -90, qNum: 1, item: 'Cash in Hand', answer: 'DEBIT',
+    lanes: [
+      { label: 'CREDIT', correct: false, state: 'open' },
+      { label: 'DEBIT',  correct: true,  state: 'open' }
+    ],
+    resolved: false
+  };
+}
+
+function spawnNextQuestionWave(){
+  if (qIndex >= TOTAL_QUESTIONS) { finishTriggered = true; endGame(); return; }
+  const qNum = qIndex + 1, item = deck[qIndex], stage = getStageInfo(qNum);
+  if (qNum === 6) { showBanner('⚠️ STAGE 2 — ROAD BUMPS AHEAD!', '#fde047', 1.8); audio.sfx('stage'); }
+  else if (qNum === 13) { showBanner('⚡ STAGE 3 — FASTER + DOUBLE BUMPS!', '#fb923c', 1.8); audio.sfx('stage'); }
+  else if (qNum === 20) { showBanner('🔥 FINAL STAGE — TURBO + TRIPLE BUMPS!', '#fde047', 2.0); audio.sfx('stage'); }
+  bumps = []; let cursorY = -75, lastLane = Math.random() < 0.5 ? 0 : 1;
+  for (let i = 0; i < stage.bumpCount; i++) { const bLane = i === 0 ? lastLane : (Math.random() < 0.72 ? 1 - lastLane : lastLane); lastLane = bLane; bumps.push({ lane: bLane, y: cursorY, hit: false }); cursorY -= 215; }
+  const gateY = stage.bumpCount > 0 ? cursorY - 120 : -110, debitLeft = Math.random() < 0.5;
+  const leftLabel = debitLeft ? 'DEBIT' : 'CREDIT', rightLabel = debitLeft ? 'CREDIT' : 'DEBIT';
+  gate = { y: gateY, qNum, item: item[0], answer: item[1], lanes: [{ label: leftLabel, correct: leftLabel === item[1], state: 'open' }, { label: rightLabel, correct: rightLabel === item[1], state: 'open' }], resolved: false };
+  updateHud();
+}
+
+function updateHud(){
+  if (demoMode) {
+    $('scoreVal').textContent = 'DEMO';
+    $('scoreVal').classList.remove('neg');
+    $('streakVal').textContent = '—';
+    $('qVal').textContent = 'SAMPLE';
+    $('distVal').textContent = '—';
+    $('zonePill').textContent = '🎓 GUIDED DEMO';
+    $('progFill').style.width = demoDone ? '100%' : '50%';
+    return;
+  }
+  const qDisplay = Math.min(TOTAL_QUESTIONS, qIndex + 1);
+  const sStr = (score < 0 ? '−' : '') + Math.abs(score).toLocaleString();
+  $('scoreVal').textContent = sStr;
+  $('scoreVal').classList.toggle('neg', score < 0);
+  $('streakVal').textContent = streak >= 3 ? (streak + ' 🔥') : String(streak);
+  $('qVal').textContent = qDisplay + ' / ' + TOTAL_QUESTIONS;
+  $('distVal').textContent = Math.floor(distance).toLocaleString() + ' m';
+  $('zonePill').textContent = getStageInfo(qDisplay).name;
+  $('progFill').style.width = ((qIndex / TOTAL_QUESTIONS) * 100) + '%';
+}
+
+function resetGame(){
+  score = 0; qIndex = 0; correctCount = 0; distance = 0; streak = 0; bestStreak = 0;
+  lane = 0; carX = laneCenterX(lane); carTilt = 0;
+  turboTimer = 0; slowTimer = 0; shakeTimer = 0; invulnTimer = 0; roadOffset = 0; finishTriggered = false;
+  deck = shuffle(ITEMS); particles = []; floaters = []; bumps = []; banner = { text: '', color: '#4ade80', timer: 0 };
+  spawnNextQuestionWave(); updateHud(); draw();
+}
+
+function setupDemo(){
+  demoMode = true; demoDone = false;
+  lane = 0; carX = laneCenterX(0); carTilt = 0;
+  turboTimer = 0; slowTimer = 0; shakeTimer = 0; invulnTimer = 0; roadOffset = 0;
+  particles = []; floaters = []; banner = { text: '', color: '#4ade80', timer: 0 };
+  spawnDemoGate();
+  $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 1 OF 2';
+  $('demoStepText').textContent = 'Cash in Hand is an Asset (DEBIT). Press → / D or tap the RIGHT lane to steer into DEBIT!';
+  $('demoHud').classList.add('show');
+  $('demoDoneBar').classList.remove('show');
+  updateHud(); draw();
+}
+
+function steer(targetLane){
+  if (!playing || paused || demoDone) return;
+  if (lane !== targetLane) {
+    lane = targetLane;
+    audio.sfx('steer');
+    if (demoMode && !demoDone && lane === 1) {
+      $('demoStepLabel').textContent = '🎓 GUIDED DEMO · STEP 2 OF 2';
+      $('demoStepText').textContent = 'Awesome steering! Hold steady as you cruise right through the glowing DEBIT gate!';
+    }
+  }
+}
+
+function penalize(reason, detail=''){
+  streak = 0; shakeTimer = 0.36; slowTimer = 0.5;
+  if (reason === 'bump') {
+    score -= 30; invulnTimer = 1.25; audio.sfx('bump');
+    spawnParticles(carX, CAR_Y - 16, '#fde047', 22, 5.5);
+    spawnFloater(carX, CAR_Y - 48, '💥 −30', '#fb7185');
+    showBanner('💥 HIT A ROAD BUMP! −30 pts', '#fb7185', 1.35);
+  } else {
+    score -= 40; audio.sfx('bad');
+    spawnParticles(carX, CAR_Y - 20, '#f43f5e', 22, 5.5);
+    spawnFloater(carX, CAR_Y - 50, '−40 ✗', '#fb7185');
+    showBanner('❌ WRONG! ' + detail, '#fb7185', 1.6);
+  }
+  updateHud();
+}
+
+async function endGame(){
+  if (!playing) return;
+  playing = false; paused = false; cancelAnimationFrame(raf);
+  audio.stopMusic(); audio.sfx('win');
+  $('progFill').style.width = '100%';
+  const res = await window.FinPlayBridge.finishAttempt(score), st = window.FinPlayBridge.getState(), rem = res.attemptsLeft ?? st.attemptsLeft, canAgain = st.isAdmin || rem > 0;
+  const stars = (correctCount >= 21 && score >= 2000) ? '⭐⭐⭐' : ((correctCount >= 14 && score >= 900) ? '⭐⭐' : '⭐');
+  if (correctCount >= 14 && !res.isNewBest) window.FinPlayBridge.celebrate();
+  $('endEmoji').textContent = correctCount >= 21 ? '🏆' : (correctCount >= 14 ? '🎉' : '🏁');
+  $('endTitle').textContent = correctCount >= 21 ? 'HIGHWAY CHAMPION!' : (correctCount >= 14 ? 'GREAT DRIVE!' : 'RACE COMPLETE!');
+  $('endStars').textContent = stars;
+  $('endSubtitle').textContent = `All ${TOTAL_QUESTIONS} Debit/Credit gates completed · Distance: ${Math.floor(distance).toLocaleString()} m`;
+  const sStr = (score < 0 ? '−' : '') + Math.abs(score).toLocaleString() + ' pts';
+  $('finalScore').textContent = sStr;
+  $('finalScore').classList.toggle('neg', score < 0);
+  $('sumBest').textContent = (res.bestScore ?? st.bestScore).toLocaleString();
+  $('sumQ').textContent = correctCount + ' / ' + TOTAL_QUESTIONS;
+  $('sumStreak').textContent = String(bestStreak);
+  $('endTriesNote').textContent = st.isAdmin ? '' : ('Tries remaining: ' + rem);
+  const btn = $('playAgainBtn');
+  if (!canAgain) { btn.textContent = '🕹️ BACK TO HUB'; btn.onclick = () => { location.href = '/'; }; }
+  else { btn.textContent = st.isAdmin ? '🏎️ RACE AGAIN' : '🏎️ RACE AGAIN (' + rem + ' LEFT)'; btn.onclick = startGame; }
+  $('gameOverOverlay').style.display = 'grid';
+}
+
+// === SUNSET DESERT HIGHWAY ARTWORK ===
+function drawRoadAndScenery(){
+  const zone = demoMode ? getStageInfo(1) : getStageInfo(Math.min(TOTAL_QUESTIONS, qIndex + 1));
+  const rl = roadLeft(), rr = rl + ROAD_W;
+
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, zone.sky1);
+  bgGrad.addColorStop(0.5, '#7c1d3c');
+  bgGrad.addColorStop(1, zone.sky2);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Warm desert sand grid lines
+  ctx.strokeStyle = 'rgba(253,224,71,0.12)'; ctx.lineWidth = 1;
+  const gOff = roadOffset % 50;
+  for (let y = gOff; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(rl, y); ctx.moveTo(rr, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Roadside desert cacti & amber highway lamps
+  for (const obj of roadsideObjects) {
+    const ox = obj.side < 0 ? rl - obj.offset : rr + obj.offset;
+    if (ox < -40 || ox > W + 40) continue;
+    ctx.save();
+    if (obj.kind === 'lamp') {
+      const lg = ctx.createRadialGradient(ox, obj.y, 2, ox, obj.y, 28);
+      lg.addColorStop(0, 'rgba(253,224,71,0.52)'); lg.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(ox, obj.y, 28, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ox, obj.y, 5, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#2d4a2b';
+      ctx.beginPath(); ctx.arc(ox, obj.y, 13, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#65a30d'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Dark asphalt desert highway
+  const roadGrad = ctx.createLinearGradient(rl, 0, rr, 0);
+  roadGrad.addColorStop(0, '#1c1917'); roadGrad.addColorStop(0.5, '#292524'); roadGrad.addColorStop(1, '#1c1917');
+  ctx.fillStyle = roadGrad; ctx.fillRect(rl, 0, ROAD_W, H);
+
+  // Demo glowing guide lane highlight on the right DEBIT lane
+  if (demoMode && !demoDone) {
+    const pulse = 0.14 + 0.08 * Math.sin(frame * 0.12);
+    ctx.fillStyle = `rgba(45,212,191,${pulse.toFixed(2)})`;
+    ctx.fillRect(rl + LANE_W, 0, LANE_W, H);
+    const arrowY = CAR_Y - 125 + Math.sin(frame * 0.14) * 8;
+    const cx = laneCenterX(1);
+    ctx.save();
+    ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.roundRect(cx - 82, arrowY - 17, 164, 34, 11); ctx.fill();
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = '700 12.5px "Chakra Petch",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(lane === 1 ? '★ GREAT! STAY HERE!' : '★ STEER RIGHT! (DEBIT)', cx, arrowY);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = 'rgba(253,224,71,0.06)';
+    ctx.fillRect(rl + lane * LANE_W, 0, LANE_W, H);
+  }
+
+  // Amber & white highway shoulders
+  ctx.fillStyle = '#1c1917'; ctx.fillRect(rl - 14, 0, 14, H); ctx.fillRect(rr, 0, 14, H);
+  const stripLen = 36, sOff = roadOffset % (stripLen * 2);
+  for (let y = sOff - stripLen * 2; y < H + stripLen; y += stripLen * 2) {
+    ctx.fillStyle = zone.rail; ctx.fillRect(rl - 9, y, 5, stripLen); ctx.fillRect(rr + 4, y, 5, stripLen);
+  }
+  ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(rl, 0); ctx.lineTo(rl, H); ctx.moveTo(rr, 0); ctx.lineTo(rr, H); ctx.stroke();
+
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([34, 28]); ctx.lineDashOffset = -roadOffset;
+  ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+
+  if (turboTimer > 0) {
+    ctx.strokeStyle = 'rgba(253,224,71,0.45)'; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 10; i++) {
+      const lx = i < 5 ? 18 + i * 24 : W - 18 - (i - 5) * 24, ly = ((frame * 24 + i * 97) % (H + 80)) - 40;
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 44); ctx.stroke();
+    }
+  }
+}
+
+function drawBump(b){
+  const cx = laneCenterX(b.lane), cy = b.y, bw = LANE_W - 44, bh = 28;
+  ctx.save(); if (b.hit) ctx.globalAlpha = 0.3;
+  ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(cx - bw/2, cy - bh/2, bw, bh, 9); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(cx - bw/2 + 2, cy - bh/2 + 2, bw - 4, bh - 4, 7); ctx.clip();
+  ctx.fillStyle = '#fde047';
+  for (let sx = cx - bw/2 - 20; sx < cx + bw/2 + 20; sx += 28) { ctx.beginPath(); ctx.moveTo(sx, cy + bh/2); ctx.lineTo(sx + 12, cy - bh/2); ctx.lineTo(sx + 22, cy - bh/2); ctx.lineTo(sx + 10, cy + bh/2); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.roundRect(cx - 48, cy - 10, 96, 20, 8); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.font = '700 11px "Chakra Petch",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('⚠️ BUMP −30', cx, cy + 0.5); ctx.restore();
+}
+
+function drawGates(){
+  if (!gate) return;
+  const rl = roadLeft(), gy = gate.y, gateH = 74;
+
+  // HUGE ULTRA-LEGIBLE OVERHEAD HIGHWAY GANTRY QUESTION SIGN
+  if (!gate.resolved && gy < 125 && !demoMode) {
+    ctx.save();
+    const previewY = 56, fade = gy < 30 ? 1 : Math.max(0, (125 - gy) / 95);
+    ctx.globalAlpha = fade;
+    ctx.font = '400 28px "Russo One",Arial';
+    const textW = Math.max(320, ctx.measureText(gate.item).width + 72);
+    ctx.fillStyle = '#fffbeb';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.roundRect(W/2 - textW/2, previewY - 34, textW, 68, 14); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#b45309'; ctx.font = '700 11.5px "Chakra Petch",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('GATE ' + gate.qNum + ' OF ' + TOTAL_QUESTIONS + ' · STEER TO DEBIT OR CREDIT', W/2, previewY - 17);
+    ctx.fillStyle = '#1c1917'; ctx.font = '400 27px "Russo One",Arial';
+    ctx.fillText(gate.item, W/2, previewY + 11);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.fillStyle = '#292524'; ctx.fillRect(rl - 16, gy - gateH/2 - 10, ROAD_W + 32, 12);
+  ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2; ctx.strokeRect(rl - 16, gy - gateH/2 - 10, ROAD_W + 32, 12);
+
+  gate.lanes.forEach((g, idx) => {
+    const lx = rl + idx * LANE_W + 10, lw = LANE_W - 20, isDebit = g.label === 'DEBIT';
+    let accent = isDebit ? '#2dd4bf' : '#fb923c', bgTint = isDebit ? 'rgba(45,212,191,0.18)' : 'rgba(251,146,60,0.18)';
+    if (g.state === 'correct') { accent = '#4ade80'; bgTint = 'rgba(74,222,128,0.38)'; }
+    else if (g.state === 'wrong') { accent = '#f43f5e'; bgTint = 'rgba(244,63,94,0.38)'; }
+    ctx.save(); if (gate.resolved && g.state === 'open') ctx.globalAlpha = 0.28;
+    ctx.fillStyle = bgTint; ctx.beginPath(); ctx.roundRect(lx, gy - gateH/2, lw, gateH, 12); ctx.fill();
+    ctx.fillStyle = accent; ctx.fillRect(lx, gy - gateH/2, 7, gateH); ctx.fillRect(lx + lw - 7, gy - gateH/2, 7, gateH);
+    ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.roundRect(lx + 14, gy - 24, lw - 28, 48, 10); ctx.fill();
+    ctx.strokeStyle = (demoMode && g.correct) ? '#fde047' : accent; ctx.lineWidth = (demoMode && g.correct) ? 3.5 : 2.5; ctx.stroke();
+    ctx.fillStyle = accent; ctx.font = '700 10px "Chakra Petch",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(demoMode && g.correct ? '★ DRIVE HERE ★' : '▼ DRIVE THROUGH ▼', lx + lw/2, gy - 11);
+    ctx.fillStyle = '#ffffff'; ctx.font = '400 22px "Russo One",Arial'; ctx.fillText(g.label, lx + lw/2, gy + 11);
+    ctx.restore();
+  });
+
+  ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.roundRect(W/2 - 6, gy - gateH/2 - 6, 12, gateH + 12, 5); ctx.fill();
+
+  if (!gate.resolved) {
+    ctx.save();
+    const boardY = gy - gateH/2 - 38;
+    ctx.font = '400 26px "Russo One",Arial';
+    const bw = Math.max(260, Math.min(ROAD_W - 10, ctx.measureText(gate.item).width + 56));
+    ctx.fillStyle = '#fde047'; ctx.fillRect(W/2 - 58, boardY + 24, 6, 14); ctx.fillRect(W/2 + 52, boardY + 24, 6, 14);
+    ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(W/2 - bw/2, boardY - 27, bw, 54, 12); ctx.fill();
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = '#1c1917'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(gate.item, W/2, boardY + 1, bw - 22);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawCar(){
+  if (invulnTimer > 0 && Math.floor(invulnTimer * 14) % 2 === 0) return;
+  ctx.save(); ctx.translate(carX, CAR_Y); ctx.rotate(carTilt);
+  const beamGrad = ctx.createLinearGradient(0, -34, 0, -185);
+  beamGrad.addColorStop(0, 'rgba(254,240,138,0.4)'); beamGrad.addColorStop(1, 'rgba(254,240,138,0)');
+  ctx.fillStyle = beamGrad; ctx.beginPath();
+  ctx.moveTo(-18, -34); ctx.lineTo(-44, -185); ctx.lineTo(-2, -185); ctx.lineTo(-8, -34);
+  ctx.moveTo(8, -34); ctx.lineTo(2, -185); ctx.lineTo(44, -185); ctx.lineTo(18, -34); ctx.fill();
+
+  const flameH = (turboTimer > 0 ? 30 : 13) + Math.sin(frame * 0.7) * 4;
+  ctx.fillStyle = turboTimer > 0 ? '#2dd4bf' : '#fde047';
+  ctx.beginPath(); ctx.moveTo(-14, 38); ctx.lineTo(-10, 38 + flameH); ctx.lineTo(-6, 38); ctx.moveTo(6, 38); ctx.lineTo(10, 38 + flameH); ctx.lineTo(14, 38); ctx.fill();
+
+  ctx.fillStyle = '#09090b'; ctx.fillRect(-28, -28, 7, 19); ctx.fillRect(21, -28, 7, 19); ctx.fillRect(-28, 14, 7, 19); ctx.fillRect(21, 14, 7, 19);
+  const bodyGrad = ctx.createLinearGradient(-22, -40, 22, 40);
+  bodyGrad.addColorStop(0, '#ef4444'); bodyGrad.addColorStop(0.55, '#b91c1c'); bodyGrad.addColorStop(1, '#7f1d1d');
+  ctx.fillStyle = bodyGrad; ctx.beginPath(); ctx.roundRect(-23, -40, 46, 80, 15); ctx.fill();
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(-4, -39, 8, 78);
+  ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.roundRect(-16, -16, 32, 34, 9); ctx.fill();
+  ctx.fillStyle = 'rgba(251,146,60,0.48)'; ctx.beginPath(); ctx.roundRect(-13, -13, 26, 11, 5); ctx.fill();
+  ctx.fillStyle = '#fef08a'; ctx.fillRect(-18, -40, 9, 4); ctx.fillRect(9, -40, 9, 4);
+  ctx.fillStyle = '#f43f5e'; ctx.fillRect(-18, 37, 9, 3.5); ctx.fillRect(9, 37, 9, 3.5);
+  ctx.restore();
+}
+
+function drawEffects(){
+  for (const p of particles) { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+  for (const f of floaters) { ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife); ctx.font = '400 22px "Russo One",Arial'; ctx.textAlign = 'center'; ctx.fillStyle = f.color; ctx.shadowColor = '#000'; ctx.shadowBlur = 10; ctx.fillText(f.text, f.x, f.y); ctx.restore(); }
+  if (banner.timer > 0) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, banner.timer * 3);
+    ctx.font = '700 17px "Chakra Petch",Arial'; const tw = Math.min(W - 30, ctx.measureText(banner.text).width + 32), by = CAR_Y - 92;
+    ctx.fillStyle = 'rgba(26,8,26,0.94)'; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 19, tw, 38, 19); ctx.fill();
+    ctx.strokeStyle = banner.color; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = banner.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(banner.text, W/2, by, tw - 20); ctx.restore();
+  }
+}
+
+function draw(){ ctx.save(); if (shakeTimer > 0) { const mag = shakeTimer * 22; ctx.translate((Math.random()-.5)*mag, (Math.random()-.5)*mag); } drawRoadAndScenery(); bumps.forEach(drawBump); drawGates(); drawCar(); drawEffects(); ctx.restore(); }
+
+function update(dt){
+  frame++;
+  if (demoDone) {
+    if (banner.timer > 0) banner.timer = Math.max(0, banner.timer - dt);
+    particles = particles.filter(p => p.life > 0); for (const p of particles) { p.x += p.vx; p.y += p.vy; p.life -= dt; }
+    floaters = floaters.filter(f => f.life > 0); for (const f of floaters) { f.y -= 55 * dt; f.life -= dt; }
+    return;
+  }
+  const speedMod = turboTimer > 0 ? 1.15 : (slowTimer > 0 ? 0.72 : 1.0), curSpeed = currentBaseSpeed() * speedMod;
+  roadOffset += curSpeed * dt;
+  if (!demoMode) distance += (curSpeed * dt) * 0.14;
+  const targetX = laneCenterX(lane), dx = targetX - carX; carX += dx * Math.min(1, dt * 16); carTilt = Math.max(-0.24, Math.min(0.24, dx * 0.0024));
+  for (const obj of roadsideObjects) { obj.y += curSpeed * dt; if (obj.y > H + 60) obj.y -= 16 * 85; }
+  for (const b of bumps) { b.y += curSpeed * dt; if (!demoMode && !b.hit && invulnTimer <= 0 && Math.abs(b.y - CAR_Y) < 42 && Math.abs(laneCenterX(b.lane) - carX) < 62) { b.hit = true; penalize('bump'); } }
+  if (gate) {
+    gate.y += curSpeed * dt;
+    if (!gate.resolved && gate.y >= CAR_Y - 26) {
+      gate.resolved = true; const chosen = gate.lanes[carX < W / 2 ? 0 : 1];
+      if (demoMode) {
+        if (chosen.correct) {
+          chosen.state = 'correct'; demoDone = true;
+          audio.sfx('demoOk');
+          spawnParticles(carX, CAR_Y - 24, '#4ade80', 30, 6);
+          spawnFloater(carX, CAR_Y - 52, '+100 ✓', '#4ade80');
+          showBanner('✅ Cash in Hand = DEBIT (Asset)!', '#4ade80', 1.8);
+          $('demoDoneBar').classList.add('show');
+          updateHud();
+        } else {
+          chosen.state = 'wrong'; shakeTimer = 0.25;
+          audio.sfx('bad');
+          spawnParticles(carX, CAR_Y - 20, '#f43f5e', 16, 4.5);
+          showBanner('Oops! Cash in Hand is DEBIT — try steering RIGHT!', '#fde047', 2.0);
+          $('demoStepLabel').textContent = '🎓 GUIDED DEMO · TRY AGAIN';
+          $('demoStepText').textContent = 'Cash in Hand is an Asset → DEBIT! Press → / D or tap the RIGHT lane to drive through DEBIT!';
+        }
+      } else {
+        if (chosen.correct) {
+          chosen.state = 'correct'; correctCount++; streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          const bonus = streak >= 6 ? 50 : (streak >= 3 ? 25 : 0);
+          const pts = 100 + bonus;
+          score += pts; turboTimer = 0.7;
+          audio.sfx(streak >= 3 ? 'turbo' : 'good');
+          spawnParticles(carX, CAR_Y - 24, '#4ade80', 24, 6);
+          spawnFloater(carX, CAR_Y - 52, bonus ? ('+' + pts + ' 🔥') : '+100 ✓', '#4ade80');
+          showBanner('✅ ' + gate.item + ' = ' + gate.answer + ' (+' + pts + ')', '#4ade80', 1.25);
+          updateHud();
+        } else {
+          chosen.state = 'wrong';
+          penalize('wrong', gate.item + ' is ' + gate.answer + ' (−40 pts)');
+        }
+      }
+    }
+    if (gate.y > H + 85 && !finishTriggered) {
+      if (demoMode) { if (!demoDone) spawnDemoGate(); }
+      else { qIndex++; spawnNextQuestionWave(); if (!playing) return; }
+    }
+  }
+  if (turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt); if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
+  if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt); if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+  if (banner.timer > 0) banner.timer = Math.max(0, banner.timer - dt);
+  particles = particles.filter(p => p.life > 0); for (const p of particles) { p.x += p.vx; p.y += p.vy + curSpeed * dt * 0.25; p.life -= dt; }
+  floaters = floaters.filter(f => f.life > 0); for (const f of floaters) { f.y -= 55 * dt; f.life -= dt; }
+  updateHud();
+}
+
+function loop(ts){ if (!playing) return; if (!lastTs) lastTs = ts; const dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts; if (!paused) update(dt); draw(); if (playing) raf = requestAnimationFrame(loop); }
+
+function startDemo(){
+  cancelAnimationFrame(raf);
+  audio.stopMusic(); audio.sfx('click');
+  $('intro').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
+  setupDemo(); playing = true; paused = false; lastTs = 0;
+  raf = requestAnimationFrame(loop);
+}
+
+async function startGame(){
+  if (starting) return; starting = true;
+  try {
+    if (playing && !demoMode) { playing = false; cancelAnimationFrame(raf); audio.stopMusic(); await window.FinPlayBridge.finishAttempt(score); }
+    else { cancelAnimationFrame(raf); }
+    const res = await window.FinPlayBridge.beginAttempt(); if (!res.ok) return;
+    demoMode = false; demoDone = false;
+    $('demoHud').classList.remove('show'); $('demoDoneBar').classList.remove('show');
+    $('intro').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
+    resetGame(); playing = true; paused = false; lastTs = 0;
+    audio.sfx('start'); audio.startMusic();
+    raf = requestAnimationFrame(loop);
+  } finally { starting = false; }
+}
+
+function pauseGame(){ if (!playing || paused || demoMode) return; paused = true; audio.pauseMusic(); audio.sfx('click'); $('pauseBtn').textContent = '▶ Resume'; $('pauseOverlay').style.display = 'grid'; }
+function resumeGame(){ if (!playing || !paused) return; paused = false; lastTs = 0; audio.resumeMusic(); audio.sfx('click'); $('pauseBtn').textContent = '⏸ Pause'; $('pauseOverlay').style.display = 'none'; }
+
+$('startBtn').onclick = startGame;
+$('demoBtn').onclick = startDemo;
+$('demoHudBtn').onclick = startDemo;
+$('skipDemoBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('demoStartRealBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('playAgainBtn').onclick = startGame;
+$('restartBtn').onclick = () => { audio.sfx('click'); startGame(); };
+$('pauseBtn').onclick = () => { if (paused) resumeGame(); else pauseGame(); };
+$('resumeBtn').onclick = resumeGame;
+
+function syncMusicBtn(){ $('musicBtn').textContent = audio.muted ? '🔇 Muted' : '🎵 Music'; }
+syncMusicBtn(); $('musicBtn').onclick = () => { audio.toggleMute(); syncMusicBtn(); };
+$('fullscreenBtn').onclick = async () => { audio.sfx('click'); try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(_){} };
+document.addEventListener('fullscreenchange', () => { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕ Exit' : '⛶ Full'; setTimeout(resizeCanvas, 60); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused && !demoMode) pauseGame(); });
+$('leftBtn').addEventListener('pointerdown', e => { e.preventDefault(); steer(0); });
+$('rightBtn').addEventListener('pointerdown', e => { e.preventDefault(); steer(1); });
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (!playing || paused || demoDone) return; const r = canvas.getBoundingClientRect(); steer(e.clientX - r.left < r.width / 2 ? 0 : 1); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (playing && !demoMode) { e.preventDefault(); if (paused) resumeGame(); else pauseGame(); } return; }
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); steer(0); }
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); steer(1); }
+});
+window.addEventListener('resize', resizeCanvas);
+initRoadside(); resizeCanvas(); resetGame();
+window.FinPlayBridge.init('debit-drift').then(() => setTimeout(resizeCanvas, 50));
+})();
+</script>
+</body>
+</html>

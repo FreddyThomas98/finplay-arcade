@@ -2,17 +2,24 @@
 
 const crypto = require('crypto');
 const express = require('express');
-const { query, withTransaction, getDefaultMaxAttempts, getLockedGames } = require('../db');
+const { query, withTransaction, getDefaultMaxAttempts, getGameStates } = require('../db');
 const { requireAuth, publicUser } = require('../auth');
-const { GAMES, GAME_MAP } = require('../games-config');
+const { GAMES, GAME_MAP, GAME_SLUGS } = require('../games-config');
+const {
+  pingLobby,
+  leaveLobby,
+  getLobbyCount,
+  getGameStartedAt,
+  bumpLeaderboardVersion
+} = require('../live-state');
 
 const router = express.Router();
 
 router.get('/', requireAuth, async (req, res, next) => {
   try {
-    const [defaultMax, lockedList, progRes] = await Promise.all([
+    const [defaultMax, states, progRes] = await Promise.all([
       getDefaultMaxAttempts(),
-      getLockedGames(),
+      getGameStates(GAME_SLUGS),
       query(
         `SELECT game_slug, attempts_used, max_attempts, best_score, last_score, updated_at
          FROM game_progress
@@ -20,7 +27,6 @@ router.get('/', requireAuth, async (req, res, next) => {
         [req.user.id]
       )
     ]);
-    const lockedSet = new Set(lockedList);
     const progMap = Object.fromEntries(progRes.rows.map(r => [r.game_slug, r]));
 
     const isAdmin = req.user.role === 'admin';
@@ -36,31 +42,35 @@ router.get('/', requireAuth, async (req, res, next) => {
       const bestScore = p ? Number(p.best_score) : 0;
       const lastScore = p ? Number(p.last_score) : 0;
       const attemptsLeft = isAdmin ? 99 : Math.max(0, maxAttempts - attemptsUsed);
-      const isLocked = lockedSet.has(g.slug);
+      const mode = states[g.slug] || 'live';
+      const isLocked = mode === 'hidden';
+      const inLobby = mode === 'lobby';
 
       totalScore += bestScore;
 
       return {
         ...g,
+        mode,
+        isLocked,
+        inLobby,
+        lobbyCount: getLobbyCount(g.slug),
         attemptsUsed,
         maxAttempts,
         attemptsLeft,
         bestScore,
         lastScore,
-        isLocked,
         isAdminPreview: isAdmin
       };
     });
 
-    // Locked games are completely hidden from students (Admin always sees all 11 games)
-    const games = isAdmin ? allGames : allGames.filter(g => !g.isLocked);
+    // Hidden games are completely invisible to students; Admin sees all 11
+    const games = isAdmin ? allGames : allGames.filter(g => g.mode !== 'hidden');
     for (const g of games) {
       totalAttemptsUsed += g.attemptsUsed;
       totalAttemptsMax += g.maxAttempts;
       if (g.attemptsUsed > 0) gamesCompleted++;
     }
 
-    // Compute current student rank among all students
     let rank = null;
     let totalStudents = 0;
     if (!isAdmin) {
@@ -101,9 +111,9 @@ router.get('/:slug/status', requireAuth, async (req, res, next) => {
     if (!game) {
       return res.status(404).json({ error: 'Game not found.' });
     }
-    const [defaultMax, lockedList, progRes] = await Promise.all([
+    const [defaultMax, states, progRes] = await Promise.all([
       getDefaultMaxAttempts(),
-      getLockedGames(),
+      getGameStates(GAME_SLUGS),
       query(
         `SELECT attempts_used, max_attempts, best_score, last_score
          FROM game_progress
@@ -113,17 +123,27 @@ router.get('/:slug/status', requireAuth, async (req, res, next) => {
     ]);
     const p = progRes.rows[0];
     const isAdmin = req.user.role === 'admin';
-    const isLocked = lockedList.includes(game.slug);
+    const mode = states[game.slug] || 'live';
+    const isLocked = mode === 'hidden';
+    const inLobby = mode === 'lobby';
     const attemptsUsed = p ? Number(p.attempts_used) : 0;
     const maxAttempts = p ? Number(p.max_attempts) : defaultMax;
     const bestScore = p ? Number(p.best_score) : 0;
     const lastScore = p ? Number(p.last_score) : 0;
 
+    if (!isAdmin && inLobby) {
+      pingLobby(game.slug, req.user);
+    }
+
     res.json({
       user: publicUser(req.user),
       game,
       isAdmin,
+      mode,
       isLocked,
+      inLobby,
+      lobbyCount: getLobbyCount(game.slug),
+      startedAt: getGameStartedAt(game.slug),
       attemptsUsed,
       maxAttempts,
       attemptsLeft: isAdmin ? 99 : Math.max(0, maxAttempts - attemptsUsed),
@@ -135,6 +155,35 @@ router.get('/:slug/status', requireAuth, async (req, res, next) => {
   }
 });
 
+// Ultra-lightweight in-memory classroom lobby heartbeat (0 DB queries when cached!)
+router.post('/:slug/lobby-ping', requireAuth, async (req, res, next) => {
+  try {
+    const game = GAME_MAP[req.params.slug];
+    if (!game) return res.status(404).json({ error: 'Game not found.' });
+    const states = await getGameStates(GAME_SLUGS);
+    const mode = states[game.slug] || 'live';
+    if (req.user.role !== 'admin' && mode === 'lobby') {
+      pingLobby(game.slug, req.user);
+    } else if (req.user.role !== 'admin' && mode !== 'lobby') {
+      leaveLobby(game.slug, req.user.id);
+    }
+    res.json({
+      mode,
+      isLocked: mode === 'hidden',
+      inLobby: mode === 'lobby',
+      lobbyCount: getLobbyCount(game.slug),
+      startedAt: getGameStartedAt(game.slug)
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:slug/lobby-leave', requireAuth, (req, res) => {
+  leaveLobby(req.params.slug, req.user.id);
+  res.json({ ok: true });
+});
+
 router.post('/:slug/start', requireAuth, async (req, res, next) => {
   try {
     const game = GAME_MAP[req.params.slug];
@@ -143,11 +192,22 @@ router.post('/:slug/start', requireAuth, async (req, res, next) => {
     }
 
     if (req.user.role !== 'admin') {
-      const lockedList = await getLockedGames();
-      if (lockedList.includes(game.slug)) {
+      const states = await getGameStates(GAME_SLUGS);
+      const mode = states[game.slug] || 'live';
+      if (mode === 'hidden') {
         return res.status(403).json({
-          error: `${game.title} is currently locked by Admin. Please wait until Admin unlocks it!`,
-          isLocked: true
+          error: `${game.title} is currently hidden by your instructor.`,
+          isLocked: true,
+          mode: 'hidden'
+        });
+      }
+      if (mode === 'lobby') {
+        pingLobby(game.slug, req.user);
+        return res.status(403).json({
+          error: `${game.title} is in Classroom Lobby — practice the demo while your instructor starts everyone together!`,
+          inLobby: true,
+          mode: 'lobby',
+          lobbyCount: getLobbyCount(game.slug)
         });
       }
     }
@@ -169,6 +229,8 @@ router.post('/:slug/start', requireAuth, async (req, res, next) => {
         bestScore: 0
       });
     }
+
+    leaveLobby(game.slug, req.user.id);
 
     const result = await withTransaction(async db => {
       const defaultMax = await getDefaultMaxAttempts(db);
@@ -215,7 +277,7 @@ router.post('/:slug/start', requireAuth, async (req, res, next) => {
     if (!result.allowed) {
       const maxAttempts = Number(result.row?.max_attempts ?? 1);
       return res.status(403).json({
-        error: `You have used all ${maxAttempts} ${maxAttempts === 1 ? 'attempt' : 'attempts'} for ${game.title}. Ask your admin if you need a reset.`,
+        error: `You have used all ${maxAttempts} ${maxAttempts === 1 ? 'attempt' : 'attempts'} for ${game.title}. Ask your instructor if you need a reset.`,
         attemptsUsed: Number(result.row?.attempts_used ?? maxAttempts),
         maxAttempts,
         attemptsLeft: 0,
@@ -332,6 +394,16 @@ router.post('/:slug/submit', requireAuth, async (req, res, next) => {
         attemptsLeft: Math.max(0, maxAttempts - attemptsUsed)
       });
     }
+
+    // Trigger instant post-game live sync for all open Scorecards!
+    bumpLeaderboardVersion({
+      userId: req.user.id,
+      fullName: req.user.full_name,
+      avatar: req.user.avatar,
+      gameSlug: game.slug,
+      gameTitle: game.title,
+      score
+    });
 
     const row = result.row;
     const attemptsUsed = Number(row.attempts_used);

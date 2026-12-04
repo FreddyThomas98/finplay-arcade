@@ -120,6 +120,9 @@ async function getLockedGames(db = { query }) {
   }
 }
 
+const VALID_MODES = new Set(['hidden', 'lobby', 'live']);
+let gameStatesCache = null;
+
 async function setLockedGames(slugs, db = { query }) {
   const unique = [...new Set(slugs.filter(s => typeof s === 'string'))];
   await db.query(
@@ -129,7 +132,55 @@ async function setLockedGames(slugs, db = { query }) {
      DO UPDATE SET value = $1, updated_at = NOW()`,
     [JSON.stringify(unique)]
   );
+  gameStatesCache = null;
   return unique;
+}
+
+async function getGameStates(allSlugs, db = { query }) {
+  if (gameStatesCache && allSlugs.every(s => VALID_MODES.has(gameStatesCache[s]))) {
+    return { ...gameStatesCache };
+  }
+  const res = await db.query(
+    "SELECT key, value FROM portal_settings WHERE key IN ('game_states', 'locked_games')"
+  );
+  const byKey = Object.fromEntries(res.rows.map(r => [r.key, r.value]));
+  let savedStates = {};
+  let lockedList = [];
+  try { savedStates = JSON.parse(byKey.game_states || '{}') || {}; } catch (_) {}
+  try {
+    const parsed = JSON.parse(byKey.locked_games || '[]');
+    if (Array.isArray(parsed)) lockedList = parsed;
+  } catch (_) {}
+
+  const lockedSet = new Set(lockedList);
+  const states = {};
+  for (const slug of allSlugs) {
+    const candidate = savedStates[slug];
+    if (VALID_MODES.has(candidate)) states[slug] = candidate;
+    else states[slug] = lockedSet.has(slug) ? 'hidden' : 'live';
+  }
+  gameStatesCache = { ...states };
+  return states;
+}
+
+async function setGameStates(statesMap, db = { query }) {
+  const clean = {};
+  const hiddenSlugs = [];
+  for (const [slug, mode] of Object.entries(statesMap || {})) {
+    const m = VALID_MODES.has(mode) ? mode : 'live';
+    clean[slug] = m;
+    if (m === 'hidden') hiddenSlugs.push(slug);
+  }
+  await db.query(
+    `INSERT INTO portal_settings (key, value, updated_at)
+     VALUES ('game_states', $1, NOW())
+     ON CONFLICT (key)
+     DO UPDATE SET value = $1, updated_at = NOW()`,
+    [JSON.stringify(clean)]
+  );
+  await setLockedGames(hiddenSlugs, db);
+  gameStatesCache = { ...clean };
+  return clean;
 }
 
 async function initDb() {
@@ -249,6 +300,7 @@ function getDbMode() {
 }
 
 async function closeDb() {
+  gameStatesCache = null;
   if (pool) {
     await pool.end();
     pool = null;
@@ -266,6 +318,8 @@ module.exports = {
   getDefaultMaxAttempts,
   getLockedGames,
   setLockedGames,
+  getGameStates,
+  setGameStates,
   getDbMode,
   closeDb
 };

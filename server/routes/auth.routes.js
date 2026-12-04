@@ -10,10 +10,12 @@ const {
   setAuthCookie,
   clearAuthCookie,
   loadUserFromRequest,
+  invalidateUserCache,
   requireAuth,
   publicUser
 } = require('../auth');
 const { AVATARS } = require('../games-config');
+const { bumpLeaderboardVersion } = require('../live-state');
 
 const router = express.Router();
 
@@ -66,6 +68,7 @@ router.post('/signup', async (req, res, next) => {
     );
 
     const user = inserted.rows[0];
+    bumpLeaderboardVersion();
     setAuthCookie(res, signToken(user));
     res.status(201).json({ user: publicUser(user) });
   } catch (err) {
@@ -129,6 +132,8 @@ router.patch('/avatar', requireAuth, async (req, res, next) => {
        RETURNING id, full_name, email, avatar, role, created_at`,
       [avatar, req.user.id]
     );
+    invalidateUserCache(req.user.id);
+    bumpLeaderboardVersion();
     res.json({ user: publicUser(updated.rows[0]) });
   } catch (err) {
     next(err);

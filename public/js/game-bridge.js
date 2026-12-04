@@ -6,6 +6,10 @@
     user: null,
     game: null,
     isAdmin: false,
+    mode: 'live', // 'hidden' | 'lobby' | 'live'
+    isLocked: false,
+    inLobby: false,
+    lobbyCount: 0,
     attemptsUsed: 0,
     maxAttempts: 1,
     attemptsLeft: 1,
@@ -13,6 +17,10 @@
     sessionId: null,
     ready: false
   };
+
+  let lobbyPollTimer = null;
+  let waitingOpen = false;
+  let countdownRunning = false;
 
   function injectStyles() {
     if (document.getElementById('finplay-bridge-style')) return;
@@ -30,11 +38,11 @@
         gap: 8px;
         flex-wrap: wrap;
         padding: 7px 14px;
-        background: rgba(10, 15, 38, 0.94);
+        background: rgba(11, 17, 32, 0.95);
         backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(139, 172, 255, 0.25);
-        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-        color: #f3f7ff;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+        color: #f1f5f9;
       }
       .fp-left, .fp-center, .fp-right {
         display: flex;
@@ -44,67 +52,123 @@
       }
       .fp-link {
         text-decoration: none;
-        color: #f3f7ff;
-        background: rgba(255, 255, 255, 0.09);
-        border: 1px solid rgba(139, 172, 255, 0.28);
-        padding: 7px 13px;
-        border-radius: 11px;
-        font-weight: 700;
-        font-size: 13px;
-        transition: background 0.16s, border-color 0.16s;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        padding: 6px 12px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 12.5px;
+        transition: background 0.15s, border-color 0.15s;
       }
       .fp-link:hover {
-        background: rgba(34, 229, 210, 0.18);
-        border-color: #22e5d2;
+        background: rgba(20, 184, 166, 0.18);
+        border-color: #14b8a6;
+        color: #fff;
       }
       .fp-pill {
-        padding: 6px 12px;
+        padding: 5px 11px;
         border-radius: 999px;
-        font-size: 12px;
-        font-weight: 800;
-        border: 1px solid rgba(139, 172, 255, 0.28);
-        background: rgba(21, 30, 68, 0.9);
-      }
-      .fp-pill.gold { color: #ffd147; border-color: rgba(255, 209, 71, 0.45); }
-      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
-      .fp-pill.low { color: #ffd147; border-color: rgba(255, 209, 71, 0.55); }
-      .fp-pill.out { color: #ff5e8a; border-color: rgba(255, 94, 138, 0.55); }
-      .fp-player {
-        font-size: 13px;
+        font-size: 11.5px;
         font-weight: 700;
-        color: #c9d8f5;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(15, 23, 42, 0.9);
       }
+      .fp-pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.42); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.42); }
+      .fp-pill.low { color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
+      .fp-pill.out { color: #fb7185; border-color: rgba(244, 63, 94, 0.5); }
+      .fp-pill.lobby { color: #fde68a; border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14); }
+      .fp-player { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
+
+      .fp-lobby-banner {
+        flex-shrink: 0;
+        z-index: 890;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 7px 16px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(20, 184, 166, 0.16));
+        border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+        color: #fef3c7;
+        text-align: center;
+      }
+      .fp-lobby-banner.is-live {
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(20, 184, 166, 0.28));
+        border-bottom-color: #10b981;
+        color: #ecfdf5;
+      }
+      .fp-pulse-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #f59e0b;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+        animation: fpPulse 1.6s infinite;
+      }
+      .fp-lobby-banner.is-live .fp-pulse-dot {
+        background: #10b981;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+      @keyframes fpPulse {
+        0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+        70% { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      }
+
       .fp-lock-overlay {
         position: fixed;
         inset: 0;
         z-index: 950;
-        background: rgba(7, 11, 28, 0.9);
+        background: rgba(7, 11, 24, 0.9);
         backdrop-filter: blur(8px);
         display: grid;
         place-items: center;
         padding: 18px;
-        font-family: 'Outfit', system-ui, sans-serif;
-        color: #f3f7ff;
+        font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+        color: #f1f5f9;
       }
       .fp-lock-card {
-        max-width: 440px;
+        max-width: 460px;
         width: 100%;
-        background: linear-gradient(155deg, #1b2859, #101738);
-        border: 1px solid rgba(255, 94, 138, 0.55);
-        border-radius: 24px;
+        background: linear-gradient(155deg, #152038, #0f172a);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 20px;
         padding: 28px;
         text-align: center;
         box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
       }
+      .fp-lock-card.lobby-card {
+        border-color: rgba(245, 158, 11, 0.55);
+      }
       .fp-lock-card h2 {
         margin: 8px 0;
-        font-size: 26px;
-        color: #ffd147;
+        font-size: 24px;
+        color: #fbbf24;
       }
       .fp-lock-card p {
-        color: #b8c9ea;
+        color: #cbd5e1;
         font-size: 14px;
         line-height: 1.55;
+        margin: 8px 0;
+      }
+      .fp-lobby-count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 6px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        background: rgba(20, 184, 166, 0.14);
+        border: 1px solid rgba(20, 184, 166, 0.4);
+        color: #5eead4;
+        font-weight: 700;
+        font-size: 13.5px;
       }
       .fp-lock-actions {
         display: flex;
@@ -115,18 +179,34 @@
       }
       .fp-btn {
         border: 0;
-        border-radius: 12px;
-        padding: 11px 18px;
-        font-weight: 800;
-        font-size: 14px;
+        border-radius: 11px;
+        padding: 10px 18px;
+        font-weight: 700;
+        font-size: 13.5px;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        font-family: inherit;
       }
-      .fp-btn.cyan { background: linear-gradient(135deg, #22e5d2, #38bdf8); color: #061c28; }
-      .fp-btn.gold { background: linear-gradient(135deg, #ffd147, #ff9f43); color: #1f1202; }
+      .fp-btn.cyan { background: #14b8a6; color: #042f2e; }
+      .fp-btn.gold { background: #f59e0b; color: #1c1003; }
+      .fp-btn.ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); }
+
+      .fp-countdown-num {
+        font-size: 92px;
+        font-weight: 800;
+        color: #fbbf24;
+        text-shadow: 0 0 40px rgba(245, 158, 11, 0.55);
+        animation: fpPop 0.65s ease-out;
+      }
+      @keyframes fpPop {
+        0% { transform: scale(0.45); opacity: 0; }
+        55% { transform: scale(1.12); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
       .fp-confetti {
         position: fixed;
         inset: 0;
@@ -140,18 +220,36 @@
         bottom: 18px;
         right: 18px;
         z-index: 980;
-        background: #17214a;
-        border: 1px solid #22e5d2;
+        background: #131c2e;
+        border: 1px solid #14b8a6;
         color: #fff;
         padding: 11px 16px;
-        border-radius: 13px;
-        font-family: 'Outfit', system-ui, sans-serif;
-        font-weight: 700;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-weight: 600;
         font-size: 13px;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       }
     `;
     document.head.appendChild(style);
+  }
+
+  function chime(freq = 660, dur = 0.14) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur + 0.02);
+    } catch (_) {}
   }
 
   function renderBar() {
@@ -165,6 +263,8 @@
 
     const triesCls = state.isAdmin
       ? 'ok'
+      : state.mode === 'lobby'
+      ? 'lobby'
       : state.attemptsLeft <= 0
       ? 'out'
       : state.attemptsLeft === 1
@@ -173,11 +273,13 @@
 
     const triesLabel = state.isAdmin
       ? '👑 Admin Preview'
+      : state.mode === 'lobby'
+      ? `⏳ Lobby (${state.lobbyCount} waiting)`
       : `🎮 ${state.attemptsLeft} / ${state.maxAttempts} ${state.maxAttempts === 1 ? 'try' : 'tries'} left`;
 
     bar.innerHTML = `
       <div class="fp-left">
-        <a class="fp-link" href="/">← Arcade Hub</a>
+        <a class="fp-link" href="/">← Games</a>
         <a class="fp-link" href="/#scorecard">🏆 Scorecard</a>
       </div>
       <div class="fp-center">
@@ -190,7 +292,39 @@
     `;
   }
 
-  function showLockOverlay(customMsg, title = 'Out of Tries!') {
+  function renderLobbyBanner(liveJustStarted = false) {
+    let banner = document.getElementById('finplay-lobby-banner');
+    if (state.isAdmin || (state.mode !== 'lobby' && !liveJustStarted)) {
+      if (banner) banner.remove();
+      return;
+    }
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'finplay-lobby-banner';
+      banner.className = 'fp-lobby-banner';
+      const topbar = document.getElementById('finplay-topbar');
+      if (topbar && topbar.nextSibling) {
+        topbar.parentNode.insertBefore(banner, topbar.nextSibling);
+      } else {
+        document.body.prepend(banner);
+      }
+    }
+    if (liveJustStarted) {
+      banner.className = 'fp-lobby-banner is-live';
+      banner.innerHTML = `
+        <span class="fp-pulse-dot"></span>
+        <span><strong>GAME IS LIVE!</strong> Your instructor just started ${state.game?.title || 'the game'} — click Start to begin your scored attempt!</span>
+      `;
+    } else {
+      banner.className = 'fp-lobby-banner';
+      banner.innerHTML = `
+        <span class="fp-pulse-dot"></span>
+        <span><strong>CLASSROOM LOBBY</strong> · ${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} waiting · Practice the <strong>Demo</strong> freely while your instructor prepares to start!</span>
+      `;
+    }
+  }
+
+  function showLockOverlay(customMsg, title = 'Attempt Completed') {
     let ov = document.getElementById('finplay-lock-overlay');
     if (ov) ov.remove();
     ov = document.createElement('div');
@@ -198,17 +332,164 @@
     ov.className = 'fp-lock-overlay';
     ov.innerHTML = `
       <div class="fp-lock-card">
-        <div style="font-size:48px;">🔒</div>
+        <div style="font-size:44px;">🔒</div>
         <h2>${title}</h2>
-        <p>${customMsg || `You have used all ${state.maxAttempts} attempts for ${state.game?.title || 'this game'}. Ask your Admin to reset your attempts if you'd like another go!`}</p>
-        <p style="color:#ffd147;font-weight:800;font-size:17px;">Your Best Score: ${state.bestScore.toLocaleString()}</p>
+        <p>${customMsg || `You have completed your ${state.maxAttempts === 1 ? 'attempt' : state.maxAttempts + ' attempts'} for ${state.game?.title || 'this game'}.`}</p>
+        <p style="color:#fbbf24;font-weight:700;font-size:17px;">Your Best Score: ${state.bestScore.toLocaleString()}</p>
         <div class="fp-lock-actions">
-          <a class="fp-btn cyan" href="/">🕹️ Back to Arcade</a>
-          <a class="fp-btn gold" href="/#scorecard">🏆 View Toppers</a>
+          <a class="fp-btn cyan" href="/">← Back to Games</a>
+          <a class="fp-btn gold" href="/#scorecard">🏆 Live Scorecard</a>
         </div>
       </div>
     `;
     document.body.appendChild(ov);
+  }
+
+  function showLobbyWaitingOverlay() {
+    waitingOpen = true;
+    let ov = document.getElementById('finplay-lobby-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'finplay-lobby-overlay';
+      ov.className = 'fp-lock-overlay';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `
+      <div class="fp-lock-card lobby-card">
+        <div style="font-size:46px;">⏳</div>
+        <h2>Waiting for Instructor to Start</h2>
+        <p>You’re checked into the <strong>${state.game?.title || 'Game'}</strong> lobby! The game will launch automatically for the whole class when your instructor clicks <strong>Start Live</strong>.</p>
+        <div class="fp-lobby-count-badge" id="fpLobbyWaitCount">
+          <span class="fp-pulse-dot"></span>
+          <span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} in lobby</span>
+        </div>
+        <p style="font-size:12.5px;color:#94a3b8;">Want to warm up while you wait? Practice the built-in interactive demo — it won’t use your scored attempt!</p>
+        <div class="fp-lock-actions">
+          <button type="button" class="fp-btn gold" id="fpLobbyDemoBtn">🎮 Practice Demo While Waiting</button>
+          <a class="fp-btn ghost" href="/">← Back to Games</a>
+        </div>
+      </div>
+    `;
+    const demoBtn = document.getElementById('fpLobbyDemoBtn');
+    if (demoBtn) {
+      demoBtn.onclick = () => {
+        waitingOpen = false;
+        ov.remove();
+        // Automatically launch the game's built-in Demo button if present
+        const gameDemo = document.getElementById('demoBtn') || document.getElementById('demoHudBtn');
+        if (gameDemo) gameDemo.click();
+      };
+    }
+  }
+
+  function runCountdownAndStart() {
+    if (countdownRunning) return;
+    countdownRunning = true;
+    const prevWait = document.getElementById('finplay-lobby-overlay');
+    if (prevWait) prevWait.remove();
+
+    const ov = document.createElement('div');
+    ov.id = 'finplay-countdown-overlay';
+    ov.className = 'fp-lock-overlay';
+    document.body.appendChild(ov);
+
+    const steps = [
+      { label: '3', freq: 523 },
+      { label: '2', freq: 659 },
+      { label: '1', freq: 784 },
+      { label: 'GO!', freq: 1046 }
+    ];
+    let i = 0;
+
+    function nextStep() {
+      if (i >= steps.length) {
+        ov.remove();
+        countdownRunning = false;
+        waitingOpen = false;
+        // Auto-click the game's start button if student was waiting on intro/lobby
+        const startEl = document.getElementById('startBtn');
+        if (startEl && startEl.offsetParent !== null) {
+          startEl.click();
+        }
+        return;
+      }
+      const s = steps[i++];
+      chime(s.freq, 0.16);
+      ov.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5eead4;margin-bottom:8px;">
+            ${state.game?.title || 'Game'} Starting Now
+          </div>
+          <div class="fp-countdown-num">${s.label}</div>
+        </div>
+      `;
+      setTimeout(nextStep, s.label === 'GO!' ? 520 : 720);
+    }
+    nextStep();
+  }
+
+  function startLobbyPolling() {
+    stopLobbyPolling();
+    if (state.isAdmin || !state.slug) return;
+    lobbyPollTimer = setInterval(async () => {
+      if (document.hidden || state.mode !== 'lobby') return;
+      try {
+        const res = await fetch(`/api/games/${encodeURIComponent(state.slug)}/lobby-ping`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        state.lobbyCount = data.lobbyCount ?? state.lobbyCount;
+        state.mode = data.mode || state.mode;
+        state.isLocked = state.mode === 'hidden';
+        state.inLobby = state.mode === 'lobby';
+        renderBar();
+
+        if (state.mode === 'hidden') {
+          stopLobbyPolling();
+          const waitOv = document.getElementById('finplay-lobby-overlay');
+          if (waitOv) waitOv.remove();
+          renderLobbyBanner(false);
+          showLockOverlay(
+            `${state.game?.title || 'This game'} was hidden by your instructor.`,
+            'Game Hidden'
+          );
+          return;
+        }
+
+        if (state.mode === 'live') {
+          stopLobbyPolling();
+          renderBar();
+          if (waitingOpen) {
+            renderLobbyBanner(false);
+            runCountdownAndStart();
+          } else {
+            // Student may be practicing Demo — notify cleanly with banner + chime!
+            chime(880, 0.18);
+            renderLobbyBanner(true);
+            toast(`🚀 ${state.game?.title || 'Game'} is LIVE! Click Start when ready!`);
+          }
+          return;
+        }
+
+        // Still in lobby — update live count smoothly
+        renderLobbyBanner(false);
+        const countEl = document.getElementById('fpLobbyWaitCount');
+        if (countEl) {
+          countEl.innerHTML = `<span class="fp-pulse-dot"></span><span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} in lobby</span>`;
+        }
+      } catch (_) {}
+    }, 2500);
+  }
+
+  function stopLobbyPolling() {
+    if (lobbyPollTimer) {
+      clearInterval(lobbyPollTimer);
+      lobbyPollTimer = null;
+    }
   }
 
   function toast(msg) {
@@ -216,7 +497,7 @@
     el.className = 'fp-toast';
     el.textContent = msg;
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3500);
+    setTimeout(() => el.remove(), 3800);
   }
 
   function celebrate() {
@@ -226,7 +507,7 @@
     canvas.height = window.innerHeight;
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    const colors = ['#ffd147', '#22e5d2', '#ff5e8a', '#a78bfa', '#34d399'];
+    const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#6366f1', '#10b981'];
     const parts = Array.from({ length: 70 }, () => ({
       x: Math.random() * canvas.width,
       y: -15 - Math.random() * 100,
@@ -274,7 +555,10 @@
       state.user = data.user;
       state.game = data.game;
       state.isAdmin = Boolean(data.isAdmin);
-      state.isLocked = Boolean(data.isLocked);
+      state.mode = data.mode || (data.isLocked ? 'hidden' : 'live');
+      state.isLocked = state.mode === 'hidden';
+      state.inLobby = state.mode === 'lobby';
+      state.lobbyCount = Number(data.lobbyCount || 0);
       state.attemptsUsed = data.attemptsUsed;
       state.maxAttempts = data.maxAttempts;
       state.attemptsLeft = data.attemptsLeft;
@@ -282,13 +566,21 @@
       state.ready = true;
       renderBar();
 
-      if (!state.isAdmin && state.isLocked) {
+      if (!state.isAdmin && state.mode === 'hidden') {
         showLockOverlay(
-          `${state.game?.title || 'This game'} is currently locked by Admin. Check back once your Admin unlocks it!`,
-          'Game Locked by Admin'
+          `${state.game?.title || 'This game'} is currently hidden by your instructor.`,
+          'Game Hidden'
         );
       } else if (!state.isAdmin && state.attemptsLeft <= 0) {
         showLockOverlay();
+      } else if (!state.isAdmin && state.mode === 'lobby') {
+        renderLobbyBanner(false);
+        startLobbyPolling();
+        window.addEventListener('pagehide', () => {
+          if (state.slug && navigator.sendBeacon) {
+            navigator.sendBeacon(`/api/games/${encodeURIComponent(state.slug)}/lobby-leave`, '{}');
+          }
+        });
       }
       return true;
     } catch (_) {
@@ -299,6 +591,10 @@
 
   async function beginAttempt() {
     if (!state.slug) return { ok: true };
+    if (!state.isAdmin && state.mode === 'lobby') {
+      showLobbyWaitingOverlay();
+      return { ok: false, inLobby: true };
+    }
     try {
       const res = await fetch(`/api/games/${encodeURIComponent(state.slug)}/start`, {
         method: 'POST',
@@ -312,9 +608,18 @@
       }
       const data = await res.json();
       if (!res.ok) {
-        if (data.isLocked) {
+        if (data.inLobby) {
+          state.mode = 'lobby';
+          state.inLobby = true;
+          state.lobbyCount = data.lobbyCount ?? state.lobbyCount;
+          renderBar();
+          renderLobbyBanner(false);
+          startLobbyPolling();
+          showLobbyWaitingOverlay();
+        } else if (data.isLocked) {
+          state.mode = 'hidden';
           state.isLocked = true;
-          showLockOverlay(data.error, 'Game Locked by Admin');
+          showLockOverlay(data.error, 'Game Hidden');
         } else {
           state.attemptsLeft = 0;
           renderBar();
@@ -322,6 +627,8 @@
         }
         return { ok: false, error: data.error };
       }
+      stopLobbyPolling();
+      renderLobbyBanner(false);
       state.sessionId = data.sessionId;
       state.attemptsUsed = data.attemptsUsed;
       state.maxAttempts = data.maxAttempts;
@@ -364,9 +671,9 @@
           renderBar();
           if (data.isNewBest && cleanScore > 0) {
             celebrate();
-            toast(`🎉 New Personal Best: ${data.bestScore.toLocaleString()}!`);
+            toast(`🎉 Score Saved & New Best: ${data.bestScore.toLocaleString()}!`);
           } else if (!data.isAdmin) {
-            toast(`✅ Score saved: ${cleanScore.toLocaleString()} (Best: ${state.bestScore.toLocaleString()})`);
+            toast(`✅ Score saved: ${cleanScore.toLocaleString()}`);
           }
           return { ok: true, ...data };
         }
@@ -374,9 +681,7 @@
           state.sessionId = null;
           break;
         }
-      } catch (_) {
-        // Transient network hiccup — retry automatically
-      }
+      } catch (_) {}
     }
     toast('Could not save score due to network issue. Please check your connection.');
     return { ok: false, attemptsLeft: state.attemptsLeft, bestScore: state.bestScore };

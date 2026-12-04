@@ -1,18 +1,31 @@
 'use strict';
 
 const express = require('express');
-const { query, withTransaction, getDefaultMaxAttempts, getLockedGames, setLockedGames } = require('../db');
-const { requireAuth, requireAdmin } = require('../auth');
+const {
+  query,
+  withTransaction,
+  getDefaultMaxAttempts,
+  getGameStates,
+  setGameStates
+} = require('../db');
+const { requireAuth, requireAdmin, invalidateUserCache } = require('../auth');
 const { GAMES, GAME_SLUGS, GAME_MAP } = require('../games-config');
 const { ANSWER_KEY } = require('../answer-key-data');
+const {
+  getLobbyCount,
+  getLobbyRoster,
+  clearLobby,
+  markGameLive,
+  bumpLeaderboardVersion
+} = require('../live-state');
 
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
 
 async function buildAdminOverview() {
-  const [defaultMax, lockedGames, studentsRes, progressRes, sessionsRes] = await Promise.all([
+  const [defaultMax, states, studentsRes, progressRes, sessionsRes] = await Promise.all([
     getDefaultMaxAttempts(),
-    getLockedGames(),
+    getGameStates(GAME_SLUGS),
     query(
       `SELECT id, full_name, email, avatar, created_at
        FROM users
@@ -88,23 +101,30 @@ async function buildAdminOverview() {
 
   students.sort((a, b) => b.totalScore - a.totalScore || a.fullName.localeCompare(b.fullName));
 
-  const lockedSet = new Set(lockedGames);
+  const lockedGames = GAME_SLUGS.filter(s => states[s] === 'hidden');
   return {
     defaultMaxAttempts: defaultMax,
     lockedGames,
-    games: GAMES.map((g, idx) => ({
-      order: idx + 1,
-      slug: g.slug,
-      title: g.title,
-      shortTitle: g.shortTitle,
-      icon: g.icon,
-      category: g.category,
-      concept: g.concept,
-      description: g.description,
-      url: g.url,
-      accent: g.accent,
-      isLocked: lockedSet.has(g.slug)
-    })),
+    gameStates: states,
+    games: GAMES.map((g, idx) => {
+      const mode = states[g.slug] || 'live';
+      return {
+        order: idx + 1,
+        slug: g.slug,
+        title: g.title,
+        shortTitle: g.shortTitle,
+        icon: g.icon,
+        category: g.category,
+        concept: g.concept,
+        description: g.description,
+        url: g.url,
+        accent: g.accent,
+        mode,
+        isLocked: mode === 'hidden',
+        lobbyCount: getLobbyCount(g.slug),
+        lobbyStudents: getLobbyRoster(g.slug)
+      };
+    }),
     stats: {
       totalStudents: students.length,
       totalPlays: Number(sessionsRes.rows[0]?.total_plays || 0),
@@ -124,8 +144,195 @@ router.get('/overview', async (req, res, next) => {
   }
 });
 
+// Zero-DB-query live lobby status poll for Admin Games tab
+router.get('/lobby-status', async (req, res, next) => {
+  try {
+    const states = await getGameStates(GAME_SLUGS);
+    const lobbies = {};
+    for (const slug of GAME_SLUGS) {
+      lobbies[slug] = {
+        mode: states[slug] || 'live',
+        count: getLobbyCount(slug),
+        students: getLobbyRoster(slug)
+      };
+    }
+    res.json({ lobbies });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/answer-key', (req, res) => {
   res.json({ games: ANSWER_KEY });
+});
+
+// 3-state Classroom Lobby Controller: 'hidden' | 'lobby' | 'live'
+router.post('/set-game-mode', async (req, res, next) => {
+  try {
+    const gameSlug = String(req.body?.gameSlug || '');
+    const mode = String(req.body?.mode || '');
+    if (gameSlug !== 'all' && !GAME_MAP[gameSlug]) {
+      return res.status(400).json({ error: 'Invalid game selected.' });
+    }
+    if (!['hidden', 'lobby', 'live'].includes(mode)) {
+      return res.status(400).json({ error: 'Mode must be hidden, lobby, or live.' });
+    }
+
+    const current = await getGameStates(GAME_SLUGS);
+    const targets = gameSlug === 'all' ? GAME_SLUGS : [gameSlug];
+    for (const s of targets) {
+      current[s] = mode;
+      if (mode === 'live') markGameLive(s);
+      if (mode === 'hidden') clearLobby(s);
+    }
+
+    const saved = await setGameStates(current);
+    const label = gameSlug === 'all' ? `All ${GAMES.length} games` : GAME_MAP[gameSlug].title;
+    const modeMsg = {
+      hidden: 'hidden from students 🔒',
+      lobby: 'opened in Classroom Lobby ⏳ (students can join & try Demo)',
+      live: 'LIVE now 🚀 (everyone in lobby starts together!)'
+    }[mode];
+
+    res.json({
+      ok: true,
+      gameStates: saved,
+      message: `${label}: ${modeMsg}`
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Backward-compatible toggle-lock endpoint (maps locked -> 'hidden', unlocked -> 'live')
+router.post('/toggle-lock', async (req, res, next) => {
+  try {
+    const gameSlug = String(req.body?.gameSlug || '');
+    const locked = Boolean(req.body?.locked);
+    if (gameSlug !== 'all' && !GAME_MAP[gameSlug]) {
+      return res.status(400).json({ error: 'Invalid game selected.' });
+    }
+    const mode = locked ? 'hidden' : 'live';
+    const current = await getGameStates(GAME_SLUGS);
+    const targets = gameSlug === 'all' ? GAME_SLUGS : [gameSlug];
+    for (const s of targets) {
+      current[s] = mode;
+      if (mode === 'live') markGameLive(s);
+      if (mode === 'hidden') clearLobby(s);
+    }
+    const saved = await setGameStates(current);
+    const lockedGames = GAME_SLUGS.filter(s => saved[s] === 'hidden');
+    const label = gameSlug === 'all' ? `All ${GAMES.length} games` : GAME_MAP[gameSlug].title;
+    res.json({
+      ok: true,
+      lockedGames,
+      gameStates: saved,
+      message: `${label} ${locked ? 'locked & hidden from students 🔒' : 'unlocked & live 🔓'}!`
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Bulk reset selected students (1 game or all 11 games)
+router.post('/bulk-reset-students', async (req, res, next) => {
+  try {
+    const rawIds = Array.isArray(req.body?.userIds) ? req.body.userIds : [];
+    const userIds = [...new Set(rawIds.map(Number).filter(id => Number.isInteger(id) && id > 0))];
+    const gameSlug = String(req.body?.gameSlug || 'all');
+    const clearScores = Boolean(req.body?.clearScores);
+
+    if (userIds.length === 0) {
+      return res.status(400).json({ error: 'Select at least one student.' });
+    }
+    if (gameSlug !== 'all' && !GAME_MAP[gameSlug]) {
+      return res.status(400).json({ error: 'Invalid game selected.' });
+    }
+
+    const slugsToReset = gameSlug === 'all' ? GAME_SLUGS : [gameSlug];
+    let affectedCount = 0;
+
+    await withTransaction(async db => {
+      const validRes = await db.query(
+        `SELECT id FROM users WHERE role = 'student' AND id = ANY($1::int[])`,
+        [userIds]
+      );
+      const validIds = validRes.rows.map(r => Number(r.id));
+      affectedCount = validIds.length;
+      if (!validIds.length) return;
+
+      const defaultMax = await getDefaultMaxAttempts(db);
+      for (const uid of validIds) {
+        for (const slug of slugsToReset) {
+          if (clearScores) {
+            await db.query(
+              `INSERT INTO game_progress (user_id, game_slug, attempts_used, max_attempts, best_score, last_score, updated_at)
+               VALUES ($1, $2, 0, $3, 0, 0, NOW())
+               ON CONFLICT (user_id, game_slug)
+               DO UPDATE SET attempts_used = 0, max_attempts = $3, best_score = 0, last_score = 0, updated_at = NOW()`,
+              [uid, slug, defaultMax]
+            );
+          } else {
+            await db.query(
+              `INSERT INTO game_progress (user_id, game_slug, attempts_used, max_attempts, best_score, last_score, updated_at)
+               VALUES ($1, $2, 0, $3, 0, 0, NOW())
+               ON CONFLICT (user_id, game_slug)
+               DO UPDATE SET attempts_used = 0, max_attempts = $3, updated_at = NOW()`,
+              [uid, slug, defaultMax]
+            );
+          }
+        }
+      }
+
+      if (gameSlug === 'all') {
+        await db.query(
+          `UPDATE game_sessions SET status = 'reset'
+           WHERE user_id = ANY($1::int[]) AND status = 'started'`,
+          [validIds]
+        );
+      } else {
+        await db.query(
+          `UPDATE game_sessions SET status = 'reset'
+           WHERE user_id = ANY($1::int[]) AND game_slug = $2 AND status = 'started'`,
+          [validIds, gameSlug]
+        );
+      }
+    });
+
+    if (clearScores) bumpLeaderboardVersion();
+    const scopeLabel = gameSlug === 'all' ? `all ${GAMES.length} games` : GAME_MAP[gameSlug].title;
+    res.json({
+      ok: true,
+      affectedCount,
+      message: `Reset ${affectedCount} selected student${affectedCount === 1 ? '' : 's'} on ${scopeLabel}${clearScores ? ' (scores cleared)' : ''}.`
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Bulk remove selected students
+router.post('/bulk-delete-students', async (req, res, next) => {
+  try {
+    const rawIds = Array.isArray(req.body?.userIds) ? req.body.userIds : [];
+    const userIds = [...new Set(rawIds.map(Number).filter(id => Number.isInteger(id) && id > 0))];
+    if (userIds.length === 0) {
+      return res.status(400).json({ error: 'Select at least one student.' });
+    }
+    const del = await query(
+      `DELETE FROM users WHERE role = 'student' AND id = ANY($1::int[]) RETURNING id`,
+      [userIds]
+    );
+    invalidateUserCache(userIds);
+    bumpLeaderboardVersion();
+    res.json({
+      ok: true,
+      deletedCount: del.rows.length,
+      message: `Removed ${del.rows.length} selected student${del.rows.length === 1 ? '' : 's'}.`
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post('/reset-student', async (req, res, next) => {
@@ -189,6 +396,7 @@ router.post('/reset-student', async (req, res, next) => {
       }
     });
 
+    if (clearScores) bumpLeaderboardVersion();
     const scopeLabel = gameSlug === 'all' ? `all ${GAMES.length} games` : GAME_MAP[gameSlug].title;
     res.json({
       ok: true,
@@ -255,41 +463,11 @@ router.post('/reset-all', async (req, res, next) => {
       }
     });
 
+    if (clearScores) bumpLeaderboardVersion();
     const scopeLabel = gameSlug === 'all' ? `all ${GAMES.length} games` : GAME_MAP[gameSlug].title;
     res.json({
       ok: true,
       message: `Reset attempts for ALL students (${scopeLabel})${clearScores ? ' and cleared scores' : ''}.`
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-router.post('/toggle-lock', async (req, res, next) => {
-  try {
-    const gameSlug = String(req.body?.gameSlug || '');
-    const locked = Boolean(req.body?.locked);
-
-    if (gameSlug !== 'all' && !GAME_MAP[gameSlug]) {
-      return res.status(400).json({ error: 'Invalid game selected.' });
-    }
-
-    let nextLocked;
-    if (gameSlug === 'all') {
-      nextLocked = locked ? [...GAME_SLUGS] : [];
-    } else {
-      const current = new Set(await getLockedGames());
-      if (locked) current.add(gameSlug);
-      else current.delete(gameSlug);
-      nextLocked = [...current];
-    }
-
-    const saved = await setLockedGames(nextLocked);
-    const label = gameSlug === 'all' ? `All ${GAMES.length} games` : GAME_MAP[gameSlug].title;
-    res.json({
-      ok: true,
-      lockedGames: saved,
-      message: `${label} ${locked ? 'locked & hidden from students 🔒' : 'unlocked & visible to students 🔓'}!`
     });
   } catch (err) {
     next(err);
@@ -333,7 +511,7 @@ router.post('/settings', async (req, res, next) => {
     res.json({
       ok: true,
       defaultMaxAttempts,
-      message: `Default retry limit updated to ${defaultMaxAttempts} attempts per game.`
+      message: `Default limit updated to ${defaultMaxAttempts} attempt${defaultMaxAttempts === 1 ? '' : 's'} per game.`
     });
   } catch (err) {
     next(err);
@@ -353,6 +531,8 @@ router.delete('/students/:id', async (req, res, next) => {
     if (del.rows.length === 0) {
       return res.status(404).json({ error: 'Student not found.' });
     }
+    invalidateUserCache(id);
+    bumpLeaderboardVersion();
     res.json({ ok: true, message: `Removed ${del.rows[0].full_name}.` });
   } catch (err) {
     next(err);

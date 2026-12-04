@@ -45,7 +45,21 @@ const apiLimiter = rateLimit({
   max: 1500,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: req =>
+    req.path.endsWith('/lobby-ping') ||
+    req.path.endsWith('/lobby-leave') ||
+    req.path === '/version' ||
+    req.path === '/lobby-status',
   message: { error: 'Server is busy — please try again in a few seconds.' }
+});
+
+// Dedicated generous limiter for ultra-lightweight in-memory classroom heartbeats & version checks
+const heartbeatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 6000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Heartbeat rate limit reached.' }
 });
 
 app.get('/api/health', async (req, res) => {
@@ -63,9 +77,9 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/auth', authLimiter, authRoutes);
-app.use('/api/games', apiLimiter, gamesRoutes);
-app.use('/api/leaderboard', apiLimiter, leaderboardRoutes);
-app.use('/api/admin', apiLimiter, adminRoutes);
+app.use('/api/games', heartbeatLimiter, apiLimiter, gamesRoutes);
+app.use('/api/leaderboard', heartbeatLimiter, apiLimiter, leaderboardRoutes);
+app.use('/api/admin', heartbeatLimiter, apiLimiter, adminRoutes);
 
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(

@@ -43,16 +43,41 @@ function clearAuthCookie(res) {
   });
 }
 
+const USER_CACHE_TTL_MS = 30000;
+const userCache = new Map(); // userId -> { row, exp }
+
+function invalidateUserCache(userId) {
+  if (userId === 'all') {
+    userCache.clear();
+  } else if (Array.isArray(userId)) {
+    userId.forEach(id => userCache.delete(Number(id)));
+  } else {
+    userCache.delete(Number(userId));
+  }
+}
+
 async function loadUserFromRequest(req) {
   const token = req.cookies?.[COOKIE_NAME];
   if (!token) return null;
   try {
     const payload = jwt.verify(token, JWT_SECRET);
+    const uid = Number(payload.sub);
+    const cached = userCache.get(uid);
+    if (cached && cached.exp > Date.now()) {
+      return cached.row;
+    }
     const res = await query(
       'SELECT id, full_name, email, avatar, role, created_at FROM users WHERE id = $1',
-      [payload.sub]
+      [uid]
     );
-    return res.rows[0] || null;
+    const row = res.rows[0] || null;
+    if (row) {
+      if (userCache.size > 500) userCache.clear();
+      userCache.set(uid, { row, exp: Date.now() + USER_CACHE_TTL_MS });
+    } else {
+      userCache.delete(uid);
+    }
+    return row;
   } catch (_) {
     return null;
   }
@@ -98,6 +123,7 @@ module.exports = {
   setAuthCookie,
   clearAuthCookie,
   loadUserFromRequest,
+  invalidateUserCache,
   requireAuth,
   requireAdmin,
   publicUser

@@ -11,10 +11,21 @@
   let activeAdminTab = 'games';
   let leaderboardData = null;
   let activeBoardFilter = 'overall';
+  let lastBoardVersion = 0;
+  let prevRankMap = new Map();
+  let prevScoreMap = new Map();
+  let prevLeaderId = null;
+  let justUpdatedUserIds = new Set();
+  let scoreGainMap = new Map();
+  let rankDeltaMap = new Map();
+
   let adminData = null;
+  let selectedStudentIds = new Set();
   let answerKeyData = null;
   let activeAkFilter = 'all';
+
   let boardPollTimer = null;
+  let adminLobbyTimer = null;
 
   function esc(str) {
     return String(str ?? '')
@@ -38,13 +49,13 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const colors = ['#f59e0b', '#14b8a6', '#6366f1', '#10b981', '#f43f5e'];
-    const pieces = Array.from({ length: 75 }, () => ({
+    const pieces = Array.from({ length: 85 }, () => ({
       x: Math.random() * canvas.width,
-      y: -20 - Math.random() * 120,
+      y: -20 - Math.random() * 140,
       w: 7 + Math.random() * 6,
       h: 5 + Math.random() * 4,
-      vx: (Math.random() - 0.5) * 4.5,
-      vy: 3 + Math.random() * 4.5,
+      vx: (Math.random() - 0.5) * 4.8,
+      vy: 3 + Math.random() * 4.8,
       rot: Math.random() * Math.PI * 2,
       vrot: (Math.random() - 0.5) * 0.22,
       color: colors[Math.floor(Math.random() * colors.length)]
@@ -64,10 +75,27 @@
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       });
-      if (++frames < 105) requestAnimationFrame(step);
+      if (++frames < 110) requestAnimationFrame(step);
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     requestAnimationFrame(step);
+  }
+
+  function animateCount(el, fromVal, toVal, duration = 650) {
+    if (!el) return;
+    if (fromVal === toVal) {
+      el.textContent = toVal.toLocaleString();
+      return;
+    }
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const val = Math.round(fromVal + (toVal - fromVal) * ease);
+      el.textContent = val.toLocaleString();
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
   function getTitleBadge(score, isAdmin) {
@@ -124,7 +152,6 @@
     });
   }
 
-  // Auth Switch
   function setAuthMode(mode) {
     $('authError').classList.add('hidden');
     if (mode === 'login') {
@@ -200,7 +227,9 @@
     await API.post('/api/auth/logout', {}).catch(() => {});
     currentUser = null;
     answerKeyData = null;
+    selectedStudentIds.clear();
     clearInterval(boardPollTimer);
+    clearInterval(adminLobbyTimer);
     $('appShell').classList.add('hidden');
     $('authView').classList.remove('hidden');
     $('loginPassword').value = '';
@@ -265,16 +294,18 @@
     $('viewAdmin').classList.toggle('hidden', view !== 'admin');
 
     clearInterval(boardPollTimer);
+    clearInterval(adminLobbyTimer);
+
     if (view === 'hub') {
       loadHub();
     } else if (view === 'scorecard') {
-      loadLeaderboard();
-      boardPollTimer = setInterval(() => {
-        if (activeView === 'scorecard' && !document.hidden) loadLeaderboard(true);
-      }, 20000);
+      loadLeaderboard(false);
+      // Ultra-lightweight version poll every 3s: ONLY fetches full leaderboard when a student finishes a game!
+      boardPollTimer = setInterval(checkLeaderboardVersion, 3000);
     } else if (view === 'admin') {
       loadAdmin();
       if (activeAdminTab === 'answerkey') loadAnswerKey();
+      adminLobbyTimer = setInterval(pollAdminLobbies, 3000);
     }
   }
 
@@ -299,9 +330,9 @@
       $('kpiGames').textContent = `${s.gamesCompleted} / ${data.games.length}`;
       $('bannerBadge').textContent = getTitleBadge(s.totalScore, isAdmin);
       $('hubSubtitle').textContent = isAdmin
-        ? `Admin preview mode — test all ${data.games.length} games freely (hidden games are marked below).`
+        ? `Admin preview mode — test all ${data.games.length} games freely (Hidden and Lobby games are labeled below).`
         : data.defaultMaxAttempts === 1
-        ? 'You have 1 scored attempt per game. Try the built-in interactive demo first, then make your run count!'
+        ? 'You have 1 scored attempt per game. When a game is in Lobby, join early to try the interactive demo!'
         : `Each game gives you ${data.defaultMaxAttempts} attempts. Your best score counts toward the class Scorecard.`;
 
       const grid = $('gamesGrid');
@@ -312,26 +343,34 @@
           <div class="card-panel empty-state" style="grid-column:1/-1;margin:0;">
             <div style="font-size:34px;margin-bottom:8px;">⏳</div>
             <strong>No games are currently open.</strong><br>
-            Your instructor will unlock games as each session starts — click Refresh shortly.
+            Your instructor will open the next game lobby shortly — click Refresh when ready.
           </div>`;
         return;
       }
 
       data.games.forEach((g, idx) => {
-        const adminHidden = isAdmin && Boolean(g.isLocked);
+        const mode = g.mode || (g.isLocked ? 'hidden' : 'live');
+        const adminHidden = isAdmin && mode === 'hidden';
+        const isLobby = mode === 'lobby';
         const outOfTries = !isAdmin && g.attemptsLeft <= 0;
         const numLabel = String(idx + 1).padStart(2, '0');
 
         const statusPill = isAdmin
-          ? adminHidden
-            ? '<span class="status-pill locked">Hidden from Students</span>'
-            : '<span class="status-pill ready">Visible · Preview</span>'
+          ? mode === 'hidden'
+            ? '<span class="status-pill locked">Hidden</span>'
+            : mode === 'lobby'
+            ? `<span class="status-pill lobby">⏳ Lobby (${g.lobbyCount || 0})</span>`
+            : '<span class="status-pill ready">Live · Preview</span>'
           : outOfTries
           ? '<span class="status-pill done">Completed ✓</span>'
-          : `<span class="status-pill ready">${g.attemptsLeft} ${g.attemptsLeft === 1 ? 'try' : 'tries'} left</span>`;
+          : isLobby
+          ? `<span class="status-pill lobby">⏳ Lobby Open (${g.lobbyCount || 0})</span>`
+          : `<span class="status-pill ready">🟢 Live · ${g.attemptsLeft} ${g.attemptsLeft === 1 ? 'try' : 'tries'}</span>`;
 
         const actionBtn = outOfTries
           ? `<button class="btn btn-ghost play-btn" disabled>Attempt Completed</button>`
+          : isLobby && !isAdmin
+          ? `<a class="btn btn-gold play-btn" href="${g.url}">🚪 Join Lobby &amp; Try Demo</a>`
           : `<a class="btn btn-primary play-btn" href="${g.url}">▶ Play ${esc(g.title)}${adminHidden ? ' (Preview)' : ''}</a>`;
 
         const card = document.createElement('article');
@@ -340,7 +379,7 @@
           <div>
             <div class="game-card-top">
               <div class="game-icon">${g.icon}</div>
-              <span class="game-cat ${adminHidden ? 'is-hidden' : ''}">${numLabel} · ${adminHidden ? 'Hidden' : esc(g.category)}</span>
+              <span class="game-cat ${adminHidden ? 'is-hidden' : ''}">${numLabel} · ${adminHidden ? 'Hidden' : isLobby ? 'Lobby' : esc(g.category)}</span>
             </div>
             <h3 class="game-title">${esc(g.title)}</h3>
             <p class="game-desc">${esc(g.description)}</p>
@@ -366,21 +405,109 @@
     showToast('Games refreshed.');
   };
 
-  // === SCORECARD VIEW ===
-  async function loadLeaderboard(silent = false) {
+  // === LIVE-SYNC CHAMPIONSHIP SCORECARD ===
+  async function checkLeaderboardVersion() {
+    if (activeView !== 'scorecard' || document.hidden) return;
     try {
-      leaderboardData = await API.get('/api/leaderboard');
+      const meta = await API.get('/api/leaderboard/version');
+      if (meta.version && meta.version !== lastBoardVersion) {
+        await loadLeaderboard(true, true);
+      }
+    } catch (_) {}
+  }
+
+  function snapshotPreviousStandings() {
+    if (!leaderboardData) return;
+    const isOverall = activeBoardFilter === 'overall';
+    const list = isOverall ? leaderboardData.overall : (leaderboardData.byGame[activeBoardFilter] || []);
+    prevRankMap = new Map(list.map(e => [e.userId, e.rank]));
+    prevScoreMap = new Map(list.map(e => [e.userId, isOverall ? e.totalScore : e.bestScore]));
+    const played = list.filter(e => (isOverall ? (e.totalScore > 0 || e.gamesPlayed > 0) : e.bestScore > 0));
+    prevLeaderId = played[0]?.userId ?? null;
+  }
+
+  async function loadLeaderboard(silent = false, isLiveSync = false) {
+    try {
+      if (isLiveSync) snapshotPreviousStandings();
+      const fresh = await API.get('/api/leaderboard');
+      leaderboardData = fresh;
+      lastBoardVersion = fresh.version || lastBoardVersion;
+
       if (
         activeBoardFilter !== 'overall' &&
         !leaderboardData.games.some(g => g.slug === activeBoardFilter)
       ) {
         activeBoardFilter = 'overall';
       }
+
+      justUpdatedUserIds.clear();
+      scoreGainMap.clear();
+      rankDeltaMap.clear();
+
+      if (isLiveSync && prevRankMap.size > 0) {
+        const isOverall = activeBoardFilter === 'overall';
+        const list = isOverall ? leaderboardData.overall : (leaderboardData.byGame[activeBoardFilter] || []);
+        for (const e of list) {
+          const curScore = isOverall ? e.totalScore : e.bestScore;
+          const oldScore = prevScoreMap.get(e.userId) ?? 0;
+          const oldRank = prevRankMap.get(e.userId);
+          if (curScore > oldScore) {
+            justUpdatedUserIds.add(e.userId);
+            scoreGainMap.set(e.userId, curScore - oldScore);
+          }
+          if (oldRank !== undefined && oldRank !== e.rank) {
+            rankDeltaMap.set(e.userId, oldRank - e.rank); // positive = climbed up!
+          } else if (oldRank === undefined && curScore > 0) {
+            rankDeltaMap.set(e.userId, 'NEW');
+          }
+        }
+        const played = list.filter(e => (isOverall ? (e.totalScore > 0 || e.gamesPlayed > 0) : e.bestScore > 0));
+        const newLeader = played[0];
+        if (newLeader && prevLeaderId !== null && newLeader.userId !== prevLeaderId) {
+          launchConfetti();
+          showToast(`👑 NEW #1 LEADER: ${newLeader.fullName}!`);
+        }
+      }
+
+      updateTicker(isLiveSync);
       renderBoardFilters();
-      renderScorecard();
+      renderScorecard(isLiveSync);
     } catch (err) {
       if (!silent) showToast(err.message, 'error');
     }
+  }
+
+  function updateTicker(flash = false) {
+    const fin = leaderboardData?.lastFinisher;
+    const el = $('tickerMsg');
+    if (fin && fin.fullName) {
+      el.className = 'ticker-msg' + (flash ? ' flash' : '');
+      el.innerHTML = `${esc(fin.avatar)} <strong>${esc(fin.fullName)}</strong> finished <strong>${esc(fin.gameTitle || 'a game')}</strong> with <strong style="color:var(--gold);">${Number(fin.score).toLocaleString()} pts</strong>!`;
+      const secs = Math.max(0, Math.round((Date.now() - fin.at) / 1000));
+      $('tickerMeta').textContent = secs < 15 ? 'Just now' : secs < 60 ? `${secs}s ago` : 'Live synced';
+    } else {
+      el.className = 'ticker-msg';
+      el.textContent = 'Scorecard updates automatically the moment any student finishes a game.';
+      $('tickerMeta').textContent = 'Ready';
+    }
+
+    const isOverall = activeBoardFilter === 'overall';
+    const totalStudents = leaderboardData.stats.totalStudents || 0;
+    let finishedCount = leaderboardData.stats.activeStudentsCount || 0;
+    let topScore = leaderboardData.stats.highestTotalScore || 0;
+    let avgScore = leaderboardData.stats.averageScore || 0;
+
+    if (!isOverall) {
+      const list = leaderboardData.byGame[activeBoardFilter] || [];
+      finishedCount = list.length;
+      topScore = list[0]?.bestScore || 0;
+      avgScore = list.length ? Math.round(list.reduce((a, b) => a + b.bestScore, 0) / list.length) : 0;
+    }
+
+    const pct = totalStudents > 0 ? Math.min(100, Math.round((finishedCount / totalStudents) * 100)) : 0;
+    $('classProgressText').innerHTML = `<strong>${finishedCount} / ${totalStudents}</strong> students finished (${pct}%)`;
+    $('classProgressStats').innerHTML = `Top: <strong>${topScore.toLocaleString()}</strong> · Class Avg: <strong>${avgScore.toLocaleString()}</strong>`;
+    $('classProgressFill').style.width = pct + '%';
   }
 
   function renderBoardFilters() {
@@ -396,18 +523,22 @@
       btn.textContent = item.label;
       btn.onclick = () => {
         activeBoardFilter = item.key;
+        justUpdatedUserIds.clear();
+        scoreGainMap.clear();
+        rankDeltaMap.clear();
         renderBoardFilters();
-        renderScorecard();
+        updateTicker(false);
+        renderScorecard(false);
       };
       wrap.appendChild(btn);
     });
   }
 
-  function renderPodium(topThree, isOverall) {
+  function renderPodium(topThree, isOverall, animateRoll = false) {
     const wrap = $('podiumWrap');
     if (!topThree.length) {
       wrap.innerHTML = `<div class="card-panel empty-state" style="grid-column:1/-1;margin:0;">
-        <strong>No scores recorded yet.</strong><br>Complete any game to claim the #1 spot on the podium.
+        <strong>No scores recorded yet.</strong><br>The podium lights up as soon as the first student finishes!
       </div>`;
       return;
     }
@@ -419,22 +550,40 @@
       .map(entry => {
         const scoreVal = isOverall ? entry.totalScore : entry.bestScore;
         const subText = isOverall
-          ? `${entry.gamesPlayed} games completed`
+          ? `${entry.gamesPlayed} game${entry.gamesPlayed === 1 ? '' : 's'} completed`
           : `${entry.attemptsUsed} / ${entry.maxAttempts} attempt${entry.maxAttempts === 1 ? '' : 's'}`;
         return `
-          <div class="podium-card rank-${entry.rank}">
+          <div class="podium-card rank-${entry.rank}" data-rank="${entry.rank}">
             <div class="podium-medal">${medals[entry.rank] || '#' + entry.rank}</div>
             <div class="podium-avatar">${esc(entry.avatar)}</div>
             <h3 class="podium-name">${esc(entry.fullName)}</h3>
-            <div class="podium-score">${scoreVal.toLocaleString()}</div>
+            <div class="podium-score" data-target="${scoreVal}" data-uid="${entry.userId}">${scoreVal.toLocaleString()}</div>
             <div class="podium-sub">#${entry.rank} · ${subText}</div>
           </div>
         `;
       })
       .join('');
+
+    if (animateRoll) {
+      wrap.querySelectorAll('.podium-score').forEach(el => {
+        const target = Number(el.dataset.target || 0);
+        const uid = Number(el.dataset.uid || 0);
+        const from = prevScoreMap.get(uid) ?? 0;
+        animateCount(el, from, target, 750);
+      });
+    }
   }
 
-  function renderScorecard() {
+  function renderRankDelta(uid) {
+    const d = rankDeltaMap.get(uid);
+    if (!d) return '';
+    if (d === 'NEW') return '<span class="rank-delta new">NEW</span>';
+    if (d > 0) return `<span class="rank-delta up">▲ +${d}</span>`;
+    if (d < 0) return `<span class="rank-delta down">▼ ${Math.abs(d)}</span>`;
+    return '';
+  }
+
+  function renderScorecard(animateRoll = false) {
     if (!leaderboardData) return;
     const q = $('boardSearch').value.trim().toLowerCase();
     const isOverall = activeBoardFilter === 'overall';
@@ -443,7 +592,7 @@
     if (isOverall) {
       const list = leaderboardData.overall;
       const topPlayed = list.filter(s => s.totalScore > 0 || s.gamesPlayed > 0).slice(0, 3);
-      renderPodium(topPlayed, true);
+      renderPodium(topPlayed, true, animateRoll);
 
       $('boardTableTitle').textContent = `Overall Standings (${list.length} students · ${leaderboardData.stats.totalPlays} plays)`;
       $('boardHead').innerHTML = `
@@ -462,27 +611,35 @@
       }
 
       $('boardBody').innerHTML = filtered
-        .map(
-          s => `
-          <tr class="${s.userId === meId ? 'me-row' : ''}">
-            <td><span class="rank-num ${s.rank <= 3 ? 'r' + s.rank : ''}">${s.rank}</span></td>
-            <td>
-              <div class="player-cell">
-                <span class="av">${esc(s.avatar)}</span>
-                <b>${esc(s.fullName)}</b>
-                ${s.userId === meId ? '<span class="you-tag">YOU</span>' : ''}
-              </div>
-            </td>
-            <td><span class="score-strong">${s.totalScore.toLocaleString()}</span></td>
-            ${leaderboardData.games.map(g => `<td>${(s.scores[g.slug] || 0).toLocaleString()}</td>`).join('')}
-          </tr>
-        `
-        )
+        .map(s => {
+          const gain = scoreGainMap.get(s.userId);
+          const cls = [
+            s.userId === meId ? 'me-row' : '',
+            justUpdatedUserIds.has(s.userId) ? 'just-finished' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <tr class="${cls}">
+              <td><span class="rank-num ${s.rank <= 3 ? 'r' + s.rank : ''}">${s.rank}</span>${renderRankDelta(s.userId)}</td>
+              <td>
+                <div class="player-cell">
+                  <span class="av">${esc(s.avatar)}</span>
+                  <b>${esc(s.fullName)}</b>
+                  ${s.userId === meId ? '<span class="you-tag">YOU</span>' : ''}
+                </div>
+              </td>
+              <td>
+                <span class="score-strong">${s.totalScore.toLocaleString()}</span>
+                ${gain ? `<span class="score-gain-tag">+${gain.toLocaleString()}</span>` : ''}
+              </td>
+              ${leaderboardData.games.map(g => `<td>${(s.scores[g.slug] || 0).toLocaleString()}</td>`).join('')}
+            </tr>
+          `;
+        })
         .join('');
     } else {
       const gameInfo = leaderboardData.games.find(g => g.slug === activeBoardFilter);
       const list = leaderboardData.byGame[activeBoardFilter] || [];
-      renderPodium(list.slice(0, 3), false);
+      renderPodium(list.slice(0, 3), false, animateRoll);
 
       $('boardTableTitle').textContent = `${gameInfo.icon} ${gameInfo.title} — Toppers`;
       $('boardHead').innerHTML = `
@@ -501,29 +658,62 @@
       }
 
       $('boardBody').innerHTML = filtered
-        .map(
-          s => `
-          <tr class="${s.userId === meId ? 'me-row' : ''}">
-            <td><span class="rank-num ${s.rank <= 3 ? 'r' + s.rank : ''}">${s.rank}</span></td>
-            <td>
-              <div class="player-cell">
-                <span class="av">${esc(s.avatar)}</span>
-                <b>${esc(s.fullName)}</b>
-                ${s.userId === meId ? '<span class="you-tag">YOU</span>' : ''}
-              </div>
-            </td>
-            <td><span class="score-strong">${s.bestScore.toLocaleString()}</span></td>
-            <td>${s.attemptsUsed} / ${s.maxAttempts}</td>
-          </tr>
-        `
-        )
+        .map(s => {
+          const gain = scoreGainMap.get(s.userId);
+          const cls = [
+            s.userId === meId ? 'me-row' : '',
+            justUpdatedUserIds.has(s.userId) ? 'just-finished' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <tr class="${cls}">
+              <td><span class="rank-num ${s.rank <= 3 ? 'r' + s.rank : ''}">${s.rank}</span>${renderRankDelta(s.userId)}</td>
+              <td>
+                <div class="player-cell">
+                  <span class="av">${esc(s.avatar)}</span>
+                  <b>${esc(s.fullName)}</b>
+                  ${s.userId === meId ? '<span class="you-tag">YOU</span>' : ''}
+                </div>
+              </td>
+              <td>
+                <span class="score-strong">${s.bestScore.toLocaleString()}</span>
+                ${gain ? `<span class="score-gain-tag">+${gain.toLocaleString()}</span>` : ''}
+              </td>
+              <td>${s.attemptsUsed} / ${s.maxAttempts}</td>
+            </tr>
+          `;
+        })
         .join('');
     }
   }
 
-  $('boardSearch').addEventListener('input', renderScorecard);
+  // Dramatic Projector Reveal Mode: 🥉 #3 -> 🥈 #2 -> 👑 #1 + Confetti!
+  $('revealTop3Btn').onclick = () => {
+    const cards = [
+      document.querySelector('#podiumWrap .podium-card.rank-3'),
+      document.querySelector('#podiumWrap .podium-card.rank-2'),
+      document.querySelector('#podiumWrap .podium-card.rank-1')
+    ].filter(Boolean);
+    if (!cards.length) return showToast('No scores on the podium yet!');
+
+    cards.forEach(c => {
+      c.classList.remove('reveal-pop');
+      c.classList.add('mystery-hidden');
+    });
+
+    cards.forEach((c, idx) => {
+      setTimeout(() => {
+        c.classList.remove('mystery-hidden');
+        c.classList.add('reveal-pop');
+        const scoreEl = c.querySelector('.podium-score');
+        if (scoreEl) animateCount(scoreEl, 0, Number(scoreEl.dataset.target || 0), 700);
+        if (idx === cards.length - 1) launchConfetti();
+      }, 450 + idx * 850);
+    });
+  };
+
+  $('boardSearch').addEventListener('input', () => renderScorecard(false));
   $('refreshBoardBtn').onclick = () => {
-    loadLeaderboard();
+    loadLeaderboard(false, true);
     showToast('Scorecard refreshed.');
   };
 
@@ -553,17 +743,81 @@
       $('admAvg').textContent = adminData.stats.averageScore.toLocaleString();
       $('maxAttemptsInput').value = adminData.defaultMaxAttempts;
 
-      const sel = $('resetAllGameSelect');
-      const currentVal = sel.value || 'all';
-      sel.innerHTML =
+      const optionsHtml =
         `<option value="all">All ${adminData.games.length} Games</option>` +
         adminData.games
           .map(g => `<option value="${g.slug}">${g.order}. ${g.icon} ${esc(g.title)}</option>`)
           .join('');
-      sel.value = currentVal;
+
+      for (const selId of ['resetAllGameSelect', 'bulkGameSelect']) {
+        const sel = $(selId);
+        const cur = sel.value || 'all';
+        sel.innerHTML = optionsHtml;
+        sel.value = cur;
+      }
+
+      // Drop any selected IDs that no longer exist
+      const existingIds = new Set(adminData.students.map(s => s.id));
+      for (const id of [...selectedStudentIds]) {
+        if (!existingIds.has(id)) selectedStudentIds.delete(id);
+      }
 
       renderAdminGamesList();
       renderAdminStudents();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  // Zero-DB-query live lobby counter sync for Admin Tab 1
+  async function pollAdminLobbies() {
+    if (activeView !== 'admin' || activeAdminTab !== 'games' || document.hidden || !adminData) return;
+    try {
+      const res = await API.get('/api/admin/lobby-status');
+      if (!res.lobbies) return;
+      for (const g of adminData.games) {
+        const info = res.lobbies[g.slug];
+        if (!info) continue;
+        g.lobbyCount = info.count;
+        g.lobbyStudents = info.students;
+        const badge = document.querySelector(`.lobby-count-btn[data-slug="${g.slug}"]`);
+        if (badge) {
+          badge.textContent = `👥 ${info.count} in Lobby`;
+          badge.classList.toggle('hidden', g.mode !== 'lobby' && info.count === 0);
+        }
+      }
+    } catch (_) {}
+  }
+
+  function showLobbyRosterModal(game) {
+    const list = game.lobbyStudents || [];
+    const html = list.length
+      ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;max-height:240px;overflow-y:auto;">${list
+          .map(s => `<span class="pill" style="cursor:default;">${esc(s.avatar)} ${esc(s.fullName)}</span>`)
+          .join('')}</div>`
+      : `<p style="color:var(--muted);">No students are currently waiting in this lobby yet.</p>`;
+    openModal({
+      title: `${game.icon} ${game.title} — Live Lobby (${list.length})`,
+      message: list.length
+        ? 'These students are in the lobby (or practicing the demo) and ready for you to click Go Live!'
+        : 'Open the Lobby and have students click this game on their portal.',
+      extraHtml: html,
+      actions: [
+        { label: 'Close', className: 'btn btn-ghost' },
+        {
+          label: '🚀 Start Live for Everyone',
+          className: 'btn btn-primary',
+          onClick: () => setGameMode(game.slug, 'live')
+        }
+      ]
+    });
+  }
+
+  async function setGameMode(gameSlug, mode) {
+    try {
+      const res = await API.post('/api/admin/set-game-mode', { gameSlug, mode });
+      showToast(res.message);
+      loadAdmin();
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -575,8 +829,9 @@
     wrap.innerHTML = '';
 
     adminData.games.forEach(g => {
+      const mode = g.mode || (g.isLocked ? 'hidden' : 'live');
       const card = document.createElement('div');
-      card.className = 'admin-game-card' + (g.isLocked ? ' locked' : '');
+      card.className = 'admin-game-card' + (mode === 'hidden' ? ' locked' : mode === 'lobby' ? ' in-lobby' : '');
       card.innerHTML = `
         <div>
           <div class="admin-game-head">
@@ -584,9 +839,9 @@
               <span class="order-num">${g.order}</span>
               <span>${g.icon} ${esc(g.title)}</span>
             </div>
-            <span class="status-pill ${g.isLocked ? 'locked' : 'ready'}">
-              ${g.isLocked ? 'Hidden (Locked)' : 'Visible'}
-            </span>
+            <button type="button" class="lobby-count-btn ${mode !== 'lobby' && !g.lobbyCount ? 'hidden' : ''}" data-slug="${g.slug}" title="Click to view students waiting in lobby">
+              👥 ${g.lobbyCount || 0} in Lobby
+            </button>
           </div>
           <p class="admin-concept" style="margin-top:10px;">
             <strong style="color:var(--text);">Concept:</strong> ${esc(g.concept || g.description)}
@@ -595,29 +850,26 @@
         <div class="admin-game-actions">
           <div class="inline-form" style="gap:6px;">
             <a class="btn btn-ghost btn-sm" href="${g.url}">▶ Preview</a>
-            <button type="button" class="btn btn-ghost btn-sm view-ak-btn" data-slug="${g.slug}">📚 Answer Key</button>
+            <button type="button" class="btn btn-ghost btn-sm view-ak-btn" data-slug="${g.slug}">📚 Key</button>
           </div>
-          <button type="button" class="btn ${g.isLocked ? 'btn-primary' : 'btn-coral'} btn-sm toggle-lock-btn" data-slug="${g.slug}" data-locked="${g.isLocked ? '1' : '0'}">
-            ${g.isLocked ? '🔓 Show to Students' : '🔒 Hide from Students'}
-          </button>
+          <div class="mode-segment" role="group" aria-label="Game visibility mode">
+            <button type="button" class="mode-btn ${mode === 'hidden' ? 'active-hidden' : ''}" data-slug="${g.slug}" data-mode="hidden">🔒 Hidden</button>
+            <button type="button" class="mode-btn ${mode === 'lobby' ? 'active-lobby' : ''}" data-slug="${g.slug}" data-mode="lobby">⏳ Lobby</button>
+            <button type="button" class="mode-btn ${mode === 'live' ? 'active-live' : ''}" data-slug="${g.slug}" data-mode="live">🚀 Live</button>
+          </div>
         </div>
       `;
       wrap.appendChild(card);
     });
 
-    wrap.querySelectorAll('.toggle-lock-btn').forEach(btn => {
-      btn.onclick = async () => {
-        const currentlyLocked = btn.dataset.locked === '1';
-        try {
-          const res = await API.post('/api/admin/toggle-lock', {
-            gameSlug: btn.dataset.slug,
-            locked: !currentlyLocked
-          });
-          showToast(res.message);
-          loadAdmin();
-        } catch (err) {
-          showToast(err.message, 'error');
-        }
+    wrap.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => setGameMode(btn.dataset.slug, btn.dataset.mode);
+    });
+
+    wrap.querySelectorAll('.lobby-count-btn').forEach(btn => {
+      btn.onclick = () => {
+        const g = adminData.games.find(x => x.slug === btn.dataset.slug);
+        if (g) showLobbyRosterModal(g);
       };
     });
 
@@ -633,42 +885,132 @@
     });
   }
 
-  $('lockAllGamesBtn').onclick = async () => {
-    try {
-      const res = await API.post('/api/admin/toggle-lock', { gameSlug: 'all', locked: true });
-      showToast(res.message);
-      loadAdmin();
-    } catch (err) {
-      showToast(err.message, 'error');
+  $('lockAllGamesBtn').onclick = () => setGameMode('all', 'hidden');
+  $('lobbyAllGamesBtn').onclick = () => setGameMode('all', 'lobby');
+  $('unlockAllGamesBtn').onclick = () => setGameMode('all', 'live');
+
+  // === ADMIN STUDENTS & BULK SELECTION ===
+  function getFilteredAdminStudents() {
+    if (!adminData) return [];
+    const q = $('adminSearch').value.trim().toLowerCase();
+    return adminData.students.filter(
+      s => !q || s.fullName.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+    );
+  }
+
+  function syncBulkUi() {
+    const visible = getFilteredAdminStudents();
+    const selCount = selectedStudentIds.size;
+    const bar = $('bulkActionBar');
+    bar.classList.toggle('hidden', selCount === 0);
+    $('bulkCountLabel').textContent = `${selCount} student${selCount === 1 ? '' : 's'} selected`;
+
+    const master = $('selectAllStudents');
+    if (!visible.length) {
+      master.checked = false;
+      master.indeterminate = false;
+    } else {
+      const visibleSelected = visible.filter(s => selectedStudentIds.has(s.id)).length;
+      master.checked = visibleSelected === visible.length;
+      master.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
     }
+  }
+
+  $('selectAllStudents').addEventListener('change', e => {
+    const visible = getFilteredAdminStudents();
+    if (e.target.checked) {
+      visible.forEach(s => selectedStudentIds.add(s.id));
+    } else {
+      visible.forEach(s => selectedStudentIds.delete(s.id));
+    }
+    renderAdminStudents();
+  });
+
+  $('bulkClearSelBtn').onclick = () => {
+    selectedStudentIds.clear();
+    renderAdminStudents();
   };
 
-  $('unlockAllGamesBtn').onclick = async () => {
-    try {
-      const res = await API.post('/api/admin/toggle-lock', { gameSlug: 'all', locked: false });
-      showToast(res.message);
-      loadAdmin();
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
+  $('bulkResetBtn').onclick = () => {
+    const userIds = [...selectedStudentIds];
+    if (!userIds.length) return;
+    const gameSlug = $('bulkGameSelect').value;
+    const clearScores = $('bulkClearScores').checked;
+    const gameLabel =
+      gameSlug === 'all'
+        ? `all ${adminData.games.length} games`
+        : $('bulkGameSelect').selectedOptions[0].textContent;
+
+    openModal({
+      title: `Reset ${userIds.length} Selected Student${userIds.length === 1 ? '' : 's'}?`,
+      message: `Reset attempts to 0 on ${gameLabel}${clearScores ? ' AND clear saved scores' : ' (keeping existing best scores)'} for ${userIds.length} selected student${userIds.length === 1 ? '' : 's'}.`,
+      actions: [
+        { label: 'Cancel', className: 'btn btn-ghost' },
+        {
+          label: 'Confirm Bulk Reset',
+          className: 'btn btn-primary',
+          onClick: async () => {
+            try {
+              const res = await API.post('/api/admin/bulk-reset-students', {
+                userIds,
+                gameSlug,
+                clearScores
+              });
+              showToast(res.message);
+              selectedStudentIds.clear();
+              loadAdmin();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          }
+        }
+      ]
+    });
+  };
+
+  $('bulkDeleteBtn').onclick = () => {
+    const userIds = [...selectedStudentIds];
+    if (!userIds.length) return;
+    openModal({
+      title: `Remove ${userIds.length} Selected Student${userIds.length === 1 ? '' : 's'}?`,
+      message: `This will permanently delete ${userIds.length} selected student account${userIds.length === 1 ? '' : 's'} and all their saved scores.`,
+      actions: [
+        { label: 'Cancel', className: 'btn btn-ghost' },
+        {
+          label: 'Yes, Remove Selected',
+          className: 'btn btn-coral',
+          onClick: async () => {
+            try {
+              const res = await API.post('/api/admin/bulk-delete-students', { userIds });
+              showToast(res.message);
+              selectedStudentIds.clear();
+              loadAdmin();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          }
+        }
+      ]
+    });
   };
 
   function renderAdminStudents() {
     if (!adminData) return;
-    const q = $('adminSearch').value.trim().toLowerCase();
-    const list = adminData.students.filter(
-      s => !q || s.fullName.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
-    );
-
+    const list = getFilteredAdminStudents();
     const tbody = $('adminStudentsBody');
+
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No students registered yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No students registered yet.</td></tr>`;
+      syncBulkUi();
       return;
     }
 
     tbody.innerHTML = '';
     list.forEach(st => {
+      const isChecked = selectedStudentIds.has(st.id);
       const tr = document.createElement('tr');
+      if (isChecked) tr.className = 'row-selected';
+
       const chipsHtml = adminData.games
         .map(g => {
           const gp = st.games[g.slug];
@@ -682,6 +1024,7 @@
         .join('');
 
       tr.innerHTML = `
+        <td><input type="checkbox" class="row-check student-row-check" data-uid="${st.id}" ${isChecked ? 'checked' : ''}></td>
         <td>
           <div class="player-cell">
             <span class="av">${esc(st.avatar)}</span>
@@ -701,6 +1044,16 @@
         </td>
       `;
       tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.student-row-check').forEach(cb => {
+      cb.onchange = () => {
+        const uid = Number(cb.dataset.uid);
+        if (cb.checked) selectedStudentIds.add(uid);
+        else selectedStudentIds.delete(uid);
+        cb.closest('tr').classList.toggle('row-selected', cb.checked);
+        syncBulkUi();
+      };
     });
 
     tbody.querySelectorAll('.admin-game-chip').forEach(btn => {
@@ -750,6 +1103,7 @@
               onClick: async () => {
                 try {
                   const res = await API.del(`/api/admin/students/${btn.dataset.uid}`);
+                  selectedStudentIds.delete(Number(btn.dataset.uid));
                   showToast(res.message);
                   loadAdmin();
                 } catch (err) {
@@ -761,6 +1115,8 @@
         });
       };
     });
+
+    syncBulkUi();
   }
 
   $('adminSearch').addEventListener('input', renderAdminStudents);

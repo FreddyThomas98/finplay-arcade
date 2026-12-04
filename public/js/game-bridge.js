@@ -10,6 +10,7 @@
     isLocked: false,
     inLobby: false,
     lobbyCount: 0,
+    lobbyStudents: [],
     attemptsUsed: 0,
     maxAttempts: 1,
     attemptsLeft: 1,
@@ -21,6 +22,14 @@
   let lobbyPollTimer = null;
   let waitingOpen = false;
   let countdownRunning = false;
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function injectStyles() {
     if (document.getElementById('finplay-bridge-style')) return;
@@ -38,11 +47,11 @@
         gap: 8px;
         flex-wrap: wrap;
         padding: 7px 14px;
-        background: rgba(11, 17, 32, 0.95);
+        background: linear-gradient(90deg, rgba(13, 18, 43, 0.96), rgba(20, 25, 58, 0.96));
         backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        border-bottom: 1px solid rgba(56, 189, 248, 0.28);
         font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
-        color: #f1f5f9;
+        color: #f8fafc;
       }
       .fp-left, .fp-center, .fp-right {
         display: flex;
@@ -52,34 +61,34 @@
       }
       .fp-link {
         text-decoration: none;
-        color: #e2e8f0;
-        background: rgba(255, 255, 255, 0.07);
-        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: #f1f5f9;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.28);
         padding: 6px 12px;
-        border-radius: 9px;
-        font-weight: 600;
+        border-radius: 10px;
+        font-weight: 700;
         font-size: 12.5px;
-        transition: background 0.15s, border-color 0.15s;
+        transition: all 0.15s;
       }
       .fp-link:hover {
-        background: rgba(20, 184, 166, 0.18);
-        border-color: #14b8a6;
+        background: rgba(34, 211, 238, 0.2);
+        border-color: #22d3ee;
         color: #fff;
       }
       .fp-pill {
         padding: 5px 11px;
         border-radius: 999px;
         font-size: 11.5px;
-        font-weight: 700;
-        border: 1px solid rgba(148, 163, 184, 0.25);
+        font-weight: 800;
+        border: 1px solid rgba(148, 163, 184, 0.28);
         background: rgba(15, 23, 42, 0.9);
       }
-      .fp-pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.42); }
-      .fp-pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.42); }
-      .fp-pill.low { color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
-      .fp-pill.out { color: #fb7185; border-color: rgba(244, 63, 94, 0.5); }
-      .fp-pill.lobby { color: #fde68a; border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14); }
-      .fp-player { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
+      .fp-pill.gold { color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+      .fp-pill.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+      .fp-pill.low { color: #fbbf24; border-color: rgba(251, 191, 36, 0.52); }
+      .fp-pill.out { color: #fb7185; border-color: rgba(251, 113, 133, 0.52); }
+      .fp-pill.lobby { color: #fef08a; border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.14); }
+      .fp-player { font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
 
       .fp-lobby-banner {
         flex-shrink: 0;
@@ -89,99 +98,150 @@
         justify-content: center;
         gap: 10px;
         flex-wrap: wrap;
-        padding: 7px 16px;
+        padding: 7px 14px;
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         font-size: 13px;
         font-weight: 600;
-        background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(20, 184, 166, 0.16));
-        border-bottom: 1px solid rgba(245, 158, 11, 0.4);
-        color: #fef3c7;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(168, 85, 247, 0.22), rgba(20, 184, 166, 0.22));
+        border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+        color: #fef9c3;
         text-align: center;
       }
       .fp-lobby-banner.is-live {
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(20, 184, 166, 0.28));
-        border-bottom-color: #10b981;
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.32), rgba(6, 182, 212, 0.32));
+        border-bottom-color: #34d399;
         color: #ecfdf5;
+      }
+      .fp-banner-btn {
+        border: 1px solid rgba(250, 204, 21, 0.55);
+        background: rgba(15, 23, 42, 0.65);
+        color: #fef08a;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .fp-banner-btn:hover {
+        background: #f59e0b;
+        color: #1c1003;
       }
       .fp-pulse-dot {
         width: 9px;
         height: 9px;
         border-radius: 50%;
-        background: #f59e0b;
-        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
-        animation: fpPulse 1.6s infinite;
+        background: #facc15;
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75);
+        animation: fpPulse 1.5s infinite;
       }
       .fp-lobby-banner.is-live .fp-pulse-dot {
-        background: #10b981;
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        background: #34d399;
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75);
       }
       @keyframes fpPulse {
-        0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
-        70% { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+        70% { box-shadow: 0 0 0 9px rgba(250, 204, 21, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
       }
 
       .fp-lock-overlay {
         position: fixed;
         inset: 0;
         z-index: 950;
-        background: rgba(7, 11, 24, 0.9);
-        backdrop-filter: blur(8px);
+        background: rgba(7, 10, 26, 0.9);
+        backdrop-filter: blur(10px);
         display: grid;
         place-items: center;
         padding: 18px;
         font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
-        color: #f1f5f9;
+        color: #f8fafc;
       }
       .fp-lock-card {
-        max-width: 460px;
+        max-width: 520px;
         width: 100%;
-        background: linear-gradient(155deg, #152038, #0f172a);
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        border-radius: 20px;
-        padding: 28px;
+        background: linear-gradient(155deg, #1a244d, #0f172e);
+        border: 1.5px solid rgba(56, 189, 248, 0.35);
+        border-radius: 22px;
+        padding: 26px 24px;
         text-align: center;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
       }
       .fp-lock-card.lobby-card {
-        border-color: rgba(245, 158, 11, 0.55);
+        border-color: rgba(250, 204, 21, 0.55);
       }
       .fp-lock-card h2 {
-        margin: 8px 0;
+        margin: 6px 0;
         font-size: 24px;
-        color: #fbbf24;
+        color: #fde047;
       }
       .fp-lock-card p {
         color: #cbd5e1;
-        font-size: 14px;
-        line-height: 1.55;
-        margin: 8px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        margin: 6px 0;
       }
       .fp-lobby-count-badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin: 10px 0 6px;
-        padding: 7px 15px;
+        margin: 10px 0 8px;
+        padding: 6px 15px;
         border-radius: 999px;
-        background: rgba(20, 184, 166, 0.14);
-        border: 1px solid rgba(20, 184, 166, 0.4);
-        color: #5eead4;
+        background: rgba(34, 211, 238, 0.14);
+        border: 1px solid rgba(34, 211, 238, 0.45);
+        color: #67e8f9;
+        font-weight: 800;
+        font-size: 13px;
+      }
+      .fp-roster-box {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        margin: 10px 0 12px;
+        padding: 12px;
+        max-height: 170px;
+        overflow-y: auto;
+        border-radius: 14px;
+        background: rgba(7, 11, 28, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .fp-roster-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
         font-weight: 700;
-        font-size: 13.5px;
+        background: rgba(30, 41, 82, 0.9);
+        border: 1px solid rgba(129, 140, 248, 0.35);
+        color: #f1f5f9;
+        animation: fpChipPop 0.28s ease-out;
+      }
+      .fp-roster-chip.is-me {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.28), rgba(56, 189, 248, 0.28));
+        border-color: #22d3ee;
+        color: #ecfeff;
+      }
+      @keyframes fpChipPop {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
       }
       .fp-lock-actions {
         display: flex;
         justify-content: center;
         gap: 10px;
         flex-wrap: wrap;
-        margin-top: 18px;
+        margin-top: 16px;
       }
       .fp-btn {
         border: 0;
-        border-radius: 11px;
+        border-radius: 12px;
         padding: 10px 18px;
-        font-weight: 700;
+        font-weight: 800;
         font-size: 13.5px;
         cursor: pointer;
         text-decoration: none;
@@ -189,21 +249,25 @@
         align-items: center;
         gap: 6px;
         font-family: inherit;
+        transition: transform 0.12s, filter 0.15s;
       }
-      .fp-btn.cyan { background: #14b8a6; color: #042f2e; }
-      .fp-btn.gold { background: #f59e0b; color: #1c1003; }
+      .fp-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+      .fp-btn.cyan { background: linear-gradient(135deg, #22d3ee, #10b981); color: #042f2e; }
+      .fp-btn.gold { background: linear-gradient(135deg, #facc15, #f97316); color: #1c1003; }
       .fp-btn.ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.3); }
 
       .fp-countdown-num {
-        font-size: 92px;
-        font-weight: 800;
-        color: #fbbf24;
-        text-shadow: 0 0 40px rgba(245, 158, 11, 0.55);
+        font-size: 98px;
+        font-weight: 900;
+        background: linear-gradient(135deg, #fde047, #fb7185, #22d3ee);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
         animation: fpPop 0.65s ease-out;
       }
       @keyframes fpPop {
         0% { transform: scale(0.45); opacity: 0; }
-        55% { transform: scale(1.12); opacity: 1; }
+        55% { transform: scale(1.14); opacity: 1; }
         100% { transform: scale(1); opacity: 1; }
       }
 
@@ -220,13 +284,13 @@
         bottom: 18px;
         right: 18px;
         z-index: 980;
-        background: #131c2e;
-        border: 1px solid #14b8a6;
+        background: #17214a;
+        border: 1.5px solid #22d3ee;
         color: #fff;
         padding: 11px 16px;
-        border-radius: 12px;
+        border-radius: 13px;
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        font-weight: 600;
+        font-weight: 700;
         font-size: 13px;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       }
@@ -287,9 +351,23 @@
         <span class="fp-pill gold" id="fpBestPill">⭐ Best: ${state.bestScore.toLocaleString()}</span>
       </div>
       <div class="fp-right">
-        <span class="fp-player">${state.user ? state.user.avatar + ' ' + state.user.fullName : ''}</span>
+        <span class="fp-player">${state.user ? esc(state.user.avatar) + ' ' + esc(state.user.fullName) : ''}</span>
       </div>
     `;
+  }
+
+  function buildRosterHtml() {
+    const list = Array.isArray(state.lobbyStudents) ? state.lobbyStudents : [];
+    const myId = Number(state.user?.id || 0);
+    if (!list.length) {
+      return '<span style="font-size:12.5px;color:#94a3b8;">Checking in classmates...</span>';
+    }
+    return list
+      .map(s => {
+        const isMe = Number(s.userId) === myId;
+        return `<span class="fp-roster-chip ${isMe ? 'is-me' : ''}">${esc(s.avatar)} ${esc(s.fullName)}${isMe ? ' (You)' : ''}</span>`;
+      })
+      .join('');
   }
 
   function renderLobbyBanner(liveJustStarted = false) {
@@ -313,14 +391,18 @@
       banner.className = 'fp-lobby-banner is-live';
       banner.innerHTML = `
         <span class="fp-pulse-dot"></span>
-        <span><strong>GAME IS LIVE!</strong> Your instructor just started ${state.game?.title || 'the game'} — click Start to begin your scored attempt!</span>
+        <span><strong>GAME IS LIVE!</strong> Your instructor started ${esc(state.game?.title || 'the game')} — click Start now!</span>
       `;
     } else {
+      const previewAvatars = (state.lobbyStudents || []).slice(0, 6).map(s => esc(s.avatar)).join(' ');
       banner.className = 'fp-lobby-banner';
       banner.innerHTML = `
         <span class="fp-pulse-dot"></span>
-        <span><strong>CLASSROOM LOBBY</strong> · ${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} waiting · Practice the <strong>Demo</strong> freely while your instructor prepares to start!</span>
+        <span><strong>LOBBY LIVE</strong> · ${previewAvatars ? previewAvatars + ' · ' : ''}<strong>${state.lobbyCount}</strong> ${state.lobbyCount === 1 ? 'player' : 'players'} in lobby</span>
+        <button type="button" class="fp-banner-btn" id="fpOpenLobbyRosterBtn">👥 See Who's Here</button>
       `;
+      const rosterBtn = document.getElementById('fpOpenLobbyRosterBtn');
+      if (rosterBtn) rosterBtn.onclick = () => showLobbyWaitingOverlay();
     }
   }
 
@@ -333,9 +415,9 @@
     ov.innerHTML = `
       <div class="fp-lock-card">
         <div style="font-size:44px;">🔒</div>
-        <h2>${title}</h2>
-        <p>${customMsg || `You have completed your ${state.maxAttempts === 1 ? 'attempt' : state.maxAttempts + ' attempts'} for ${state.game?.title || 'this game'}.`}</p>
-        <p style="color:#fbbf24;font-weight:700;font-size:17px;">Your Best Score: ${state.bestScore.toLocaleString()}</p>
+        <h2>${esc(title)}</h2>
+        <p>${esc(customMsg || `You have completed your ${state.maxAttempts === 1 ? 'attempt' : state.maxAttempts + ' attempts'} for ${state.game?.title || 'this game'}.`)}</p>
+        <p style="color:#fde047;font-weight:800;font-size:17px;">Your Best Score: ${state.bestScore.toLocaleString()}</p>
         <div class="fp-lock-actions">
           <a class="fp-btn cyan" href="/">← Back to Games</a>
           <a class="fp-btn gold" href="/#scorecard">🏆 Live Scorecard</a>
@@ -356,16 +438,16 @@
     }
     ov.innerHTML = `
       <div class="fp-lock-card lobby-card">
-        <div style="font-size:46px;">⏳</div>
-        <h2>Waiting for Instructor to Start</h2>
-        <p>You’re checked into the <strong>${state.game?.title || 'Game'}</strong> lobby! The game will launch automatically for the whole class when your instructor clicks <strong>Start Live</strong>.</p>
+        <div style="font-size:44px;">⏳</div>
+        <h2>${esc(state.game?.title || 'Game')} Lobby</h2>
+        <p>Waiting for your instructor to click <strong>Start Live</strong> — everyone starts together!</p>
         <div class="fp-lobby-count-badge" id="fpLobbyWaitCount">
           <span class="fp-pulse-dot"></span>
-          <span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} in lobby</span>
+          <span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'player' : 'players'} ready in lobby</span>
         </div>
-        <p style="font-size:12.5px;color:#94a3b8;">Want to warm up while you wait? Practice the built-in interactive demo — it won’t use your scored attempt!</p>
+        <div class="fp-roster-box" id="fpLobbyRosterBox">${buildRosterHtml()}</div>
         <div class="fp-lock-actions">
-          <button type="button" class="fp-btn gold" id="fpLobbyDemoBtn">🎮 Practice Demo While Waiting</button>
+          <button type="button" class="fp-btn gold" id="fpLobbyDemoBtn">🎮 Try Demo While Waiting</button>
           <a class="fp-btn ghost" href="/">← Back to Games</a>
         </div>
       </div>
@@ -375,7 +457,6 @@
       demoBtn.onclick = () => {
         waitingOpen = false;
         ov.remove();
-        // Automatically launch the game's built-in Demo button if present
         const gameDemo = document.getElementById('demoBtn') || document.getElementById('demoHudBtn');
         if (gameDemo) gameDemo.click();
       };
@@ -406,22 +487,20 @@
         ov.remove();
         countdownRunning = false;
         waitingOpen = false;
-        // Auto-click the visible Start button across all 11 games (#startBtn, #start, or #demoStartRealBtn)
         const candidates = ['startBtn', 'start', 'demoStartRealBtn', 'skipDemoBtn'];
-        const startEl = candidates
-          .map(id => document.getElementById(id))
-          .find(el => el && el.offsetParent !== null) || document.getElementById('startBtn') || document.getElementById('start');
-        if (startEl) {
-          startEl.click();
-        }
+        const startEl =
+          candidates.map(id => document.getElementById(id)).find(el => el && el.offsetParent !== null) ||
+          document.getElementById('startBtn') ||
+          document.getElementById('start');
+        if (startEl) startEl.click();
         return;
       }
       const s = steps[i++];
       chime(s.freq, 0.16);
       ov.innerHTML = `
         <div style="text-align:center;">
-          <div style="font-size:15px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5eead4;margin-bottom:8px;">
-            ${state.game?.title || 'Game'} Starting Now
+          <div style="font-size:15px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#67e8f9;margin-bottom:8px;">
+            ${esc(state.game?.title || 'Game')} Starting Now
           </div>
           <div class="fp-countdown-num">${s.label}</div>
         </div>
@@ -446,6 +525,7 @@
         if (!res.ok) return;
         const data = await res.json();
         state.lobbyCount = data.lobbyCount ?? state.lobbyCount;
+        state.lobbyStudents = Array.isArray(data.lobbyStudents) ? data.lobbyStudents : state.lobbyStudents;
         state.mode = data.mode || state.mode;
         state.isLocked = state.mode === 'hidden';
         state.inLobby = state.mode === 'lobby';
@@ -470,19 +550,22 @@
             renderLobbyBanner(false);
             runCountdownAndStart();
           } else {
-            // Student may be practicing Demo — notify cleanly with banner + chime!
             chime(880, 0.18);
             renderLobbyBanner(true);
-            toast(`🚀 ${state.game?.title || 'Game'} is LIVE! Click Start when ready!`);
+            toast(`🚀 ${state.game?.title || 'Game'} is LIVE! Click Start now!`);
           }
           return;
         }
 
-        // Still in lobby — update live count smoothly
+        // Still in lobby — sync banner & live classmate roster!
         renderLobbyBanner(false);
         const countEl = document.getElementById('fpLobbyWaitCount');
         if (countEl) {
-          countEl.innerHTML = `<span class="fp-pulse-dot"></span><span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'student' : 'students'} in lobby</span>`;
+          countEl.innerHTML = `<span class="fp-pulse-dot"></span><span>${state.lobbyCount} ${state.lobbyCount === 1 ? 'player' : 'players'} ready in lobby</span>`;
+        }
+        const rosterEl = document.getElementById('fpLobbyRosterBox');
+        if (rosterEl) {
+          rosterEl.innerHTML = buildRosterHtml();
         }
       } catch (_) {}
     }, 2500);
@@ -510,8 +593,8 @@
     canvas.height = window.innerHeight;
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#6366f1', '#10b981'];
-    const parts = Array.from({ length: 70 }, () => ({
+    const colors = ['#facc15', '#22d3ee', '#fb7185', '#a78bfa', '#34d399', '#fb923c'];
+    const parts = Array.from({ length: 75 }, () => ({
       x: Math.random() * canvas.width,
       y: -15 - Math.random() * 100,
       w: 8,
@@ -562,6 +645,7 @@
       state.isLocked = state.mode === 'hidden';
       state.inLobby = state.mode === 'lobby';
       state.lobbyCount = Number(data.lobbyCount || 0);
+      state.lobbyStudents = Array.isArray(data.lobbyStudents) ? data.lobbyStudents : [];
       state.attemptsUsed = data.attemptsUsed;
       state.maxAttempts = data.maxAttempts;
       state.attemptsLeft = data.attemptsLeft;
@@ -615,6 +699,7 @@
           state.mode = 'lobby';
           state.inLobby = true;
           state.lobbyCount = data.lobbyCount ?? state.lobbyCount;
+          state.lobbyStudents = Array.isArray(data.lobbyStudents) ? data.lobbyStudents : state.lobbyStudents;
           renderBar();
           renderLobbyBanner(false);
           startLobbyPolling();

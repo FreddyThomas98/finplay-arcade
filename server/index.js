@@ -48,6 +48,7 @@ const apiLimiter = rateLimit({
   skip: req =>
     req.path.endsWith('/lobby-ping') ||
     req.path.endsWith('/lobby-leave') ||
+    req.path === '/lobbies' ||
     req.path === '/version' ||
     req.path === '/lobby-status',
   message: { error: 'Server is busy — please try again in a few seconds.' }

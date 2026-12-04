@@ -12,35 +12,24 @@
 <body>
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- AUTH VIEW -->
+  <!-- AUTH VIEW (Vibrant Visual Showcase — Zero Explanations!) -->
   <section id="authView" class="auth-wrapper hidden">
     <div class="auth-grid">
-      <div class="auth-hero">
-        <div class="hero-badge">11 Interactive Finance Games · Live Class Scorecard</div>
-        <h1>Master Finance <span class="grad">Through Play</span></h1>
-        <p>
-          An interactive classroom arcade built for finance and accounting mastery. Sign in to play your instructor’s active games and track your live class ranking.
-        </p>
-        <div class="hero-points">
-          <div class="hero-point">
-            <span class="hero-point-icon">🎯</span>
-            <span>11 focused games covering vocabulary, business models, accounts &amp; decisions</span>
-          </div>
-          <div class="hero-point">
-            <span class="hero-point-icon">⚡</span>
-            <span>Built-in guided demo before you start — then 1 scored attempt per game</span>
-          </div>
-          <div class="hero-point">
-            <span class="hero-point-icon">🏆</span>
-            <span>Instant score saving and live Toppers Podium across the entire class</span>
-          </div>
+      <div class="auth-visual">
+        <div class="auth-brand-top">
+          <div class="brand-icon lg">🎮</div>
+          <div class="auth-wordmark">FinPlay <span>Arcade</span></div>
+        </div>
+        <div class="hero-art-frame">
+          <img src="/images/login-hero.jpg" alt="FinPlay Arcade" class="hero-art-img">
+          <div class="hero-art-glow"></div>
         </div>
       </div>
 
       <div class="auth-card">
         <div class="auth-switch">
           <button type="button" id="tabLogin" class="active">Log In</button>
-          <button type="button" id="tabSignup">First Time? Sign Up</button>
+          <button type="button" id="tabSignup">Sign Up</button>
         </div>
 
         <div id="authError" class="form-error hidden"></div>
@@ -48,41 +37,39 @@
         <!-- LOGIN FORM -->
         <form id="loginForm">
           <div class="field">
-            <label for="loginEmail">Gmail Address</label>
-            <input id="loginEmail" type="email" required placeholder="student@gmail.com" autocomplete="email">
+            <label for="loginEmail">Gmail</label>
+            <input id="loginEmail" type="email" required placeholder="name@gmail.com" autocomplete="email">
           </div>
           <div class="field">
             <label for="loginPassword">Password</label>
-            <input id="loginPassword" type="password" required placeholder="Enter your password" autocomplete="current-password">
+            <input id="loginPassword" type="password" required placeholder="Enter password" autocomplete="current-password">
           </div>
-          <button type="submit" id="loginSubmit" class="btn btn-primary" style="width:100%;margin-top:6px;">
-            Enter FinPlay Arcade
+          <button type="submit" id="loginSubmit" class="btn btn-primary btn-glow" style="width:100%;margin-top:8px;">
+            🚀 Play Now
           </button>
-          <div class="auth-note">Instructor? Sign in with your Admin Gmail &amp; password here.</div>
         </form>
 
         <!-- SIGNUP FORM -->
         <form id="signupForm" class="hidden">
           <div class="field">
             <label for="signupName">Full Name</label>
-            <input id="signupName" type="text" required minlength="2" maxlength="80" placeholder="e.g. Aarav Sharma" autocomplete="name">
+            <input id="signupName" type="text" required minlength="2" maxlength="80" placeholder="Your name" autocomplete="name">
           </div>
           <div class="field">
-            <label for="signupEmail">Gmail Address</label>
-            <input id="signupEmail" type="email" required placeholder="aarav@gmail.com" autocomplete="email">
+            <label for="signupEmail">Gmail</label>
+            <input id="signupEmail" type="email" required placeholder="name@gmail.com" autocomplete="email">
           </div>
           <div class="field">
-            <label for="signupPassword">Create Password</label>
-            <input id="signupPassword" type="password" required minlength="4" placeholder="At least 4 characters" autocomplete="new-password">
+            <label for="signupPassword">Password</label>
+            <input id="signupPassword" type="password" required minlength="4" placeholder="Create password" autocomplete="new-password">
           </div>
           <div class="field">
-            <label>Choose Your Avatar</label>
+            <label>Avatar</label>
             <div id="avatarPicker" class="avatar-picker"></div>
           </div>
-          <button type="submit" id="signupSubmit" class="btn btn-gold" style="width:100%;margin-top:6px;">
-            Create Account &amp; Start
+          <button type="submit" id="signupSubmit" class="btn btn-gold btn-glow" style="width:100%;margin-top:8px;">
+            ✨ Join FinPlay
           </button>
-          <div class="auth-note">Your scores are saved automatically to the class scorecard.</div>
         </form>
       </div>
     </div>

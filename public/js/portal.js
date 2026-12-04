@@ -26,6 +26,9 @@
 
   let boardPollTimer = null;
   let adminLobbyTimer = null;
+  let hubLobbyTimer = null;
+  let hubGamesMeta = new Map();
+  let openLobbyModalSlug = null;
 
   function esc(str) {
     return String(str ?? '')
@@ -128,6 +131,7 @@
   }
 
   function closeModal() {
+    openLobbyModalSlug = null;
     $('modalBackdrop').classList.add('hidden');
   }
 
@@ -194,7 +198,7 @@
       showAuthError(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Enter FinPlay Arcade';
+      btn.textContent = '🚀 Play Now';
     }
   });
 
@@ -219,7 +223,7 @@
       showAuthError(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Create Account & Start';
+      btn.textContent = '✨ Join FinPlay';
     }
   });
 
@@ -230,6 +234,9 @@
     selectedStudentIds.clear();
     clearInterval(boardPollTimer);
     clearInterval(adminLobbyTimer);
+    clearInterval(hubLobbyTimer);
+    hubGamesMeta.clear();
+    openLobbyModalSlug = null;
     $('appShell').classList.add('hidden');
     $('authView').classList.remove('hidden');
     $('loginPassword').value = '';
@@ -295,9 +302,11 @@
 
     clearInterval(boardPollTimer);
     clearInterval(adminLobbyTimer);
+    clearInterval(hubLobbyTimer);
 
     if (view === 'hub') {
       loadHub();
+      hubLobbyTimer = setInterval(pollHubLobbies, 3000);
     } else if (view === 'scorecard') {
       loadLeaderboard(false);
       // Ultra-lightweight version poll every 3s: ONLY fetches full leaderboard when a student finishes a game!
@@ -305,7 +314,7 @@
     } else if (view === 'admin') {
       loadAdmin();
       if (activeAdminTab === 'answerkey') loadAnswerKey();
-      adminLobbyTimer = setInterval(pollAdminLobbies, 3000);
+      adminLobbyTimer = setInterval(pollAdminLobbies, 2500);
     }
   }
 
@@ -314,12 +323,99 @@
   });
   $('brandHome').onclick = () => switchView('hub');
 
+  // === LIVE LOBBY CHIPS HELPER (Shared by Student Hub & Admin Cards) ===
+  function lobbySig(students) {
+    return (students || []).map(s => `${s.userId}:${s.avatar}`).join(',');
+  }
+
+  function renderLobbyChipsInner(students, maxShown = 10) {
+    const list = Array.isArray(students) ? students : [];
+    if (!list.length) {
+      return `<span style="font-size:11.5px;color:var(--muted);">Waiting for players to join…</span>`;
+    }
+    const meId = currentUser ? Number(currentUser.id) : null;
+    const shown = list.slice(0, maxShown);
+    const extra = list.length - shown.length;
+    return (
+      shown
+        .map(s => {
+          const isMe = meId !== null && Number(s.userId) === meId;
+          const style = isMe
+            ? 'background:rgba(34,211,238,0.22);border-color:rgba(34,211,238,0.62);color:#e0f2fe;'
+            : '';
+          return `<span class="lobby-person-chip" style="${style}">${esc(s.avatar)} ${esc(s.fullName)}${isMe ? ' (You)' : ''}</span>`;
+        })
+        .join('') +
+      (extra > 0
+        ? `<span class="lobby-person-chip" style="background:rgba(250,204,21,0.18);border-color:rgba(250,204,21,0.45);color:#fde047;">+${extra} more</span>`
+        : '')
+    );
+  }
+
+  function renderLobbyStripHtml(slug, students, attrName = 'data-hub-lobby') {
+    const list = Array.isArray(students) ? students : [];
+    return `
+      <div class="live-lobby-strip" ${attrName}="${slug}">
+        <div class="live-lobby-strip-head">
+          <span>🟢 Live in Lobby</span>
+          <span class="lobby-strip-count">${list.length} ${list.length === 1 ? 'player' : 'players'}</span>
+        </div>
+        <div class="lobby-chips-wrap">${renderLobbyChipsInner(list, 10)}</div>
+      </div>
+    `;
+  }
+
+  // Zero-DB-query live lobby sync for Student Hub (updates participant chips & detects Hidden/Lobby/Live flips!)
+  async function pollHubLobbies() {
+    if (activeView !== 'hub' || document.hidden || !currentUser) return;
+    try {
+      const res = await API.get('/api/games/lobbies');
+      if (!res || !res.lobbies) return;
+      const incomingSlugs = Object.keys(res.lobbies);
+      if (incomingSlugs.length !== hubGamesMeta.size) {
+        return loadHub();
+      }
+      for (const slug of incomingSlugs) {
+        const info = res.lobbies[slug];
+        const prev = hubGamesMeta.get(slug);
+        if (!prev || prev.mode !== info.mode) {
+          return loadHub();
+        }
+        if (info.mode === 'lobby') {
+          const sig = lobbySig(info.students);
+          if (sig !== prev.sig) {
+            prev.sig = sig;
+            const strip = document.querySelector(`.live-lobby-strip[data-hub-lobby="${slug}"]`);
+            if (strip) {
+              const cnt = strip.querySelector('.lobby-strip-count');
+              const wrap = strip.querySelector('.lobby-chips-wrap');
+              if (cnt) cnt.textContent = `${info.count} ${info.count === 1 ? 'player' : 'players'}`;
+              if (wrap) wrap.innerHTML = renderLobbyChipsInner(info.students, 10);
+            }
+            const pill = document.querySelector(`.status-pill[data-hub-pill="${slug}"]`);
+            if (pill) {
+              pill.textContent = currentUser.role === 'admin'
+                ? `⏳ Lobby (${info.count})`
+                : `⏳ Lobby Open (${info.count})`;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   // === HUB VIEW ===
   async function loadHub() {
     try {
       const data = await API.get('/api/games');
       const isAdmin = currentUser.role === 'admin';
       const s = data.summary;
+
+      hubGamesMeta.clear();
+      for (const g of data.games) {
+        const m = g.mode || (g.isLocked ? 'hidden' : 'live');
+        hubGamesMeta.set(g.slug, { mode: m, sig: lobbySig(g.lobbyStudents) });
+      }
 
       $('kpiTotalScore').textContent = s.totalScore.toLocaleString();
       $('kpiRank').textContent = isAdmin
@@ -343,7 +439,7 @@
           <div class="card-panel empty-state" style="grid-column:1/-1;margin:0;">
             <div style="font-size:34px;margin-bottom:8px;">⏳</div>
             <strong>No games are currently open.</strong><br>
-            Your instructor will open the next game lobby shortly — click Refresh when ready.
+            Your instructor will open the next game lobby shortly — this page updates automatically!
           </div>`;
         return;
       }
@@ -359,12 +455,12 @@
           ? mode === 'hidden'
             ? '<span class="status-pill locked">Hidden</span>'
             : mode === 'lobby'
-            ? `<span class="status-pill lobby">⏳ Lobby (${g.lobbyCount || 0})</span>`
+            ? `<span class="status-pill lobby" data-hub-pill="${g.slug}">⏳ Lobby (${g.lobbyCount || 0})</span>`
             : '<span class="status-pill ready">Live · Preview</span>'
           : outOfTries
           ? '<span class="status-pill done">Completed ✓</span>'
           : isLobby
-          ? `<span class="status-pill lobby">⏳ Lobby Open (${g.lobbyCount || 0})</span>`
+          ? `<span class="status-pill lobby" data-hub-pill="${g.slug}">⏳ Lobby Open (${g.lobbyCount || 0})</span>`
           : `<span class="status-pill ready">🟢 Live · ${g.attemptsLeft} ${g.attemptsLeft === 1 ? 'try' : 'tries'}</span>`;
 
         const actionBtn = outOfTries
@@ -373,8 +469,13 @@
           ? `<a class="btn btn-gold play-btn" href="${g.url}">🚪 Join Lobby &amp; Try Demo</a>`
           : `<a class="btn btn-primary play-btn" href="${g.url}">▶ Play ${esc(g.title)}${adminHidden ? ' (Preview)' : ''}</a>`;
 
+        const lobbyStrip = isLobby ? renderLobbyStripHtml(g.slug, g.lobbyStudents, 'data-hub-lobby') : '';
+
         const card = document.createElement('article');
         card.className = 'game-card';
+        card.style.setProperty('--card-accent', g.accent || '#22d3ee');
+        card.style.setProperty('--card-accent2', g.accent2 || '#a855f7');
+        card.style.animationDelay = `${Math.min(idx * 45, 400)}ms`;
         card.innerHTML = `
           <div>
             <div class="game-card-top">
@@ -383,6 +484,7 @@
             </div>
             <h3 class="game-title">${esc(g.title)}</h3>
             <p class="game-desc">${esc(g.description)}</p>
+            ${lobbyStrip}
           </div>
           <div class="game-footer">
             <div class="game-meta-row">
@@ -769,7 +871,7 @@
     }
   }
 
-  // Zero-DB-query live lobby counter sync for Admin Tab 1
+  // Zero-DB-query live lobby counter & participant roster sync for Admin Tab 1
   async function pollAdminLobbies() {
     if (activeView !== 'admin' || activeAdminTab !== 'games' || document.hidden || !adminData) return;
     try {
@@ -778,6 +880,8 @@
       for (const g of adminData.games) {
         const info = res.lobbies[g.slug];
         if (!info) continue;
+        const prevSig = lobbySig(g.lobbyStudents);
+        const nextSig = lobbySig(info.students);
         g.lobbyCount = info.count;
         g.lobbyStudents = info.students;
         const badge = document.querySelector(`.lobby-count-btn[data-slug="${g.slug}"]`);
@@ -785,22 +889,35 @@
           badge.textContent = `👥 ${info.count} in Lobby`;
           badge.classList.toggle('hidden', g.mode !== 'lobby' && info.count === 0);
         }
+        const strip = document.querySelector(`.live-lobby-strip[data-admin-lobby="${g.slug}"]`);
+        if (strip && (prevSig !== nextSig || strip.dataset.count !== String(info.count))) {
+          strip.dataset.count = String(info.count);
+          const cnt = strip.querySelector('.lobby-strip-count');
+          const wrap = strip.querySelector('.lobby-chips-wrap');
+          if (cnt) cnt.textContent = `${info.count} ${info.count === 1 ? 'player' : 'players'}`;
+          if (wrap) wrap.innerHTML = renderLobbyChipsInner(info.students, 12);
+        }
+        // Live-update open Lobby Roster Modal if Admin is inspecting this game
+        if (openLobbyModalSlug === g.slug && !$('modalBackdrop').classList.contains('hidden')) {
+          $('modalTitle').textContent = `${g.icon} ${g.title} — Live Lobby (${info.count})`;
+          const mList = $('modalLobbyRosterList');
+          if (mList && prevSig !== nextSig) {
+            mList.innerHTML = renderLobbyChipsInner(info.students, 100);
+          }
+        }
       }
     } catch (_) {}
   }
 
   function showLobbyRosterModal(game) {
+    openLobbyModalSlug = game.slug;
     const list = game.lobbyStudents || [];
-    const html = list.length
-      ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;max-height:240px;overflow-y:auto;">${list
-          .map(s => `<span class="pill" style="cursor:default;">${esc(s.avatar)} ${esc(s.fullName)}</span>`)
-          .join('')}</div>`
-      : `<p style="color:var(--muted);">No students are currently waiting in this lobby yet.</p>`;
+    const html = `<div id="modalLobbyRosterList" class="lobby-chips-wrap" style="margin:12px 0 18px;max-height:260px;overflow-y:auto;">${renderLobbyChipsInner(list, 100)}</div>`;
     openModal({
       title: `${game.icon} ${game.title} — Live Lobby (${list.length})`,
       message: list.length
-        ? 'These students are in the lobby (or practicing the demo) and ready for you to click Go Live!'
-        : 'Open the Lobby and have students click this game on their portal.',
+        ? 'These students are live in the lobby right now (updates automatically). Click Start Live when everyone is in!'
+        : 'Open the Lobby and have students click this game on their portal — names will appear here live.',
       extraHtml: html,
       actions: [
         { label: 'Close', className: 'btn btn-ghost' },
@@ -832,6 +949,10 @@
       const mode = g.mode || (g.isLocked ? 'hidden' : 'live');
       const card = document.createElement('div');
       card.className = 'admin-game-card' + (mode === 'hidden' ? ' locked' : mode === 'lobby' ? ' in-lobby' : '');
+      const adminLobbyStrip =
+        mode === 'lobby' || (g.lobbyCount || 0) > 0
+          ? renderLobbyStripHtml(g.slug, g.lobbyStudents, 'data-admin-lobby')
+          : '';
       card.innerHTML = `
         <div>
           <div class="admin-game-head">
@@ -839,13 +960,14 @@
               <span class="order-num">${g.order}</span>
               <span>${g.icon} ${esc(g.title)}</span>
             </div>
-            <button type="button" class="lobby-count-btn ${mode !== 'lobby' && !g.lobbyCount ? 'hidden' : ''}" data-slug="${g.slug}" title="Click to view students waiting in lobby">
+            <button type="button" class="lobby-count-btn ${mode !== 'lobby' && !g.lobbyCount ? 'hidden' : ''}" data-slug="${g.slug}" title="Click to view full live lobby roster">
               👥 ${g.lobbyCount || 0} in Lobby
             </button>
           </div>
           <p class="admin-concept" style="margin-top:10px;">
             <strong style="color:var(--text);">Concept:</strong> ${esc(g.concept || g.description)}
           </p>
+          ${adminLobbyStrip}
         </div>
         <div class="admin-game-actions">
           <div class="inline-form" style="gap:6px;">

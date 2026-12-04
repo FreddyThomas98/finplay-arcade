@@ -9,6 +9,7 @@ const {
   pingLobby,
   leaveLobby,
   getLobbyCount,
+  getLobbyRoster,
   getGameStartedAt,
   bumpLeaderboardVersion
 } = require('../live-state');
@@ -54,6 +55,7 @@ router.get('/', requireAuth, async (req, res, next) => {
         isLocked,
         inLobby,
         lobbyCount: getLobbyCount(g.slug),
+        lobbyStudents: inLobby ? getLobbyRoster(g.slug) : [],
         attemptsUsed,
         maxAttempts,
         attemptsLeft,
@@ -105,6 +107,27 @@ router.get('/', requireAuth, async (req, res, next) => {
   }
 });
 
+// Zero-DB-query live lobby roster & mode snapshot for the Student Hub (safe for 60+ concurrent students)
+router.get('/lobbies', requireAuth, async (req, res, next) => {
+  try {
+    const states = await getGameStates(GAME_SLUGS);
+    const isAdmin = req.user.role === 'admin';
+    const lobbies = {};
+    for (const slug of GAME_SLUGS) {
+      const mode = states[slug] || 'live';
+      if (!isAdmin && mode === 'hidden') continue;
+      lobbies[slug] = {
+        mode,
+        count: mode === 'lobby' ? getLobbyCount(slug) : 0,
+        students: mode === 'lobby' ? getLobbyRoster(slug) : []
+      };
+    }
+    res.json({ lobbies, ts: Date.now() });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/:slug/status', requireAuth, async (req, res, next) => {
   try {
     const game = GAME_MAP[req.params.slug];
@@ -143,6 +166,7 @@ router.get('/:slug/status', requireAuth, async (req, res, next) => {
       isLocked,
       inLobby,
       lobbyCount: getLobbyCount(game.slug),
+      lobbyStudents: inLobby ? getLobbyRoster(game.slug) : [],
       startedAt: getGameStartedAt(game.slug),
       attemptsUsed,
       maxAttempts,
@@ -172,6 +196,7 @@ router.post('/:slug/lobby-ping', requireAuth, async (req, res, next) => {
       isLocked: mode === 'hidden',
       inLobby: mode === 'lobby',
       lobbyCount: getLobbyCount(game.slug),
+      lobbyStudents: mode === 'lobby' ? getLobbyRoster(game.slug) : [],
       startedAt: getGameStartedAt(game.slug)
     });
   } catch (err) {
@@ -207,7 +232,8 @@ router.post('/:slug/start', requireAuth, async (req, res, next) => {
           error: `${game.title} is in Classroom Lobby — practice the demo while your instructor starts everyone together!`,
           inLobby: true,
           mode: 'lobby',
-          lobbyCount: getLobbyCount(game.slug)
+          lobbyCount: getLobbyCount(game.slug),
+          lobbyStudents: getLobbyRoster(game.slug)
         });
       }
     }

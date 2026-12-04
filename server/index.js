@@ -86,7 +86,7 @@ app.use(
   express.static(publicDir, {
     etag: true,
     setHeaders(res, filePath) {
-      if (filePath.endsWith('.html')) {
+      if (/\.(html|js|css)$/i.test(filePath)) {
         res.setHeader('Cache-Control', 'no-cache');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=300');

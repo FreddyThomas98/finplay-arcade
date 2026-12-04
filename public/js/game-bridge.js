@@ -406,9 +406,12 @@
         ov.remove();
         countdownRunning = false;
         waitingOpen = false;
-        // Auto-click the game's start button if student was waiting on intro/lobby
-        const startEl = document.getElementById('startBtn');
-        if (startEl && startEl.offsetParent !== null) {
+        // Auto-click the visible Start button across all 11 games (#startBtn, #start, or #demoStartRealBtn)
+        const candidates = ['startBtn', 'start', 'demoStartRealBtn', 'skipDemoBtn'];
+        const startEl = candidates
+          .map(id => document.getElementById(id))
+          .find(el => el && el.offsetParent !== null) || document.getElementById('startBtn') || document.getElementById('start');
+        if (startEl) {
           startEl.click();
         }
         return;

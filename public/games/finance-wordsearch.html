@@ -214,18 +214,20 @@ html,body{
 }
 .demo-shimmer-line{animation:demoShimmer 1.3s ease-in-out infinite}
 
-/* Right Panel: Clean Notebook 10-Word Checklist */
+/* Right Panel: High-Contrast 10-Word Checklist */
 .word-list{
   flex:1;min-height:0;overflow-y:auto;
-  display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;
   padding-right:2px;
 }
 .witem{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:8px 11px;border-radius:10px;
-  background:#f8fafc;border:1.5px solid #cbd5e1;
-  font-family:'Space Grotesk',sans-serif;font-size:clamp(13.5px,1.4vw,16px);font-weight:700;
-  letter-spacing:.04em;color:var(--ink);
+  padding:9px 12px;border-radius:11px;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  border:2px solid #4f46e5;
+  box-shadow:0 3px 8px rgba(79,70,229,.12);
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(14.5px,1.55vw,17.5px);font-weight:800;
+  letter-spacing:.05em;color:#0f172a;
   transition:all .22s;
 }
 .witem small{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:800;color:var(--indigo);letter-spacing:0}
@@ -265,10 +267,12 @@ html,body{
 
 /* Bottom Finance Meaning Bar */
 .insight-bar{
-  flex-shrink:0;min-height:33px;
+  flex-shrink:0;min-height:36px;
   display:flex;align-items:center;justify-content:center;text-align:center;
-  border-radius:10px;padding:5px 12px;font-size:13px;font-weight:700;
-  background:var(--sheet);border:1.5px solid #cbd5e1;color:var(--ink-soft);
+  border-radius:11px;padding:6px 14px;font-size:14px;font-weight:800;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  border:2px solid #4f46e5;color:#0f172a;
+  box-shadow:0 3px 10px rgba(79,70,229,.12);
   transition:all .2s;
 }
 .insight-bar.good{color:#065f46;border-color:#10b981;background:#ecfdf5}

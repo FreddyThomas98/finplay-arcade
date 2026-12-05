@@ -261,16 +261,32 @@
     }
 
     .q-text {
-      font-family: 'Bree Serif', Georgia, serif;
-      font-size: clamp(19px, 2.2vw, 26px);
-      font-weight: 400;
-      color: #0b2419;
+      font-family: 'Plus Jakarta Sans', system-ui, Arial, sans-serif;
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 800;
+      color: #061c12;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 11px;
+      padding: 6px 16px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(15, 54, 38, .14);
       line-height: 1.22;
     }
 
     .q-text.brand-mode {
-      font-size: clamp(22px, 2.5vw, 30px);
+      font-size: clamp(23px, 2.7vw, 32px);
       letter-spacing: .01em;
+    }
+
+    .q-text.q-flash {
+      animation: archSpotlight .35s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes archSpotlight {
+      0% { transform: scale(.94); box-shadow: 0 0 0 0 rgba(16, 185, 129, .8) }
+      55% { transform: scale(1.03); box-shadow: 0 0 22px rgba(245, 158, 11, .75) }
+      100% { transform: scale(1); box-shadow: 0 3px 12px rgba(15, 54, 38, .14) }
     }
 
     /* Bold Forest-Emerald Digital Timer Pill */
@@ -1582,8 +1598,12 @@
         $('qSubhint').textContent = item.wave === 2
           ? 'Brand ' + (idx - 5) + ' of 6 · Shoot the Margin × Velocity quadrant for this world-famous brand!'
           : 'Question ' + (idx + 1) + ' of 6 · Identify the business model & shoot the matching target!';
-        $('qText').textContent = item.pitch;
-        $('qText').classList.toggle('brand-mode', item.wave === 2);
+        const qEl = $('qText');
+        qEl.textContent = item.pitch;
+        qEl.classList.toggle('brand-mode', item.wave === 2);
+        qEl.classList.remove('q-flash');
+        void qEl.offsetWidth;
+        qEl.classList.add('q-flash');
         setInsight(
           item.wave === 2
             ? '🌀 Shoot past the moving shields! +100 Hit · +150 Bullseye · +25 1st-Arrow · −40 Wrong'

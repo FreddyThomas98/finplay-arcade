@@ -169,16 +169,40 @@ html,body{
 .feedback.good{color:#065f46;border-color:#10b981;background:#ecfdf5}
 .feedback.bad{color:#9f1239;border-color:#f43f5e;background:#fff1f2}
 
+/* Dedicated Active Clue Spotlight Banner above Grid */
+.active-clue-bar{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:10px;
+  padding:7px 14px;border-radius:11px;margin:4px 0;
+  background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);
+  border:2px solid #f59e0b;
+  box-shadow:0 4px 14px rgba(30,58,138,.25);
+}
+.active-clue-tag{
+  flex-shrink:0;
+  background:#fde047;color:#1e293b;
+  font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;white-space:nowrap;
+}
+.active-clue-text{
+  flex:1;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  color:#0f172a;font-size:clamp(14.5px,1.55vw,18px);font-weight:800;line-height:1.25;
+  padding:5px 14px;border-radius:8px;border:1.5px solid #fbbf24;
+}
+.active-clue-text.q-flash{animation:cwPop .3s ease-out}
+@keyframes cwPop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+
 .clues{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start;padding-right:2px}
-.cluegroup h3{font-family:'Playfair Display',Georgia,serif;font-size:14.5px;margin:0 0 5px;color:#1e40af;letter-spacing:.05em;border-bottom:1.5px solid #dbeafe;padding-bottom:3px}
+.cluegroup h3{font-family:'Playfair Display',Georgia,serif;font-size:15px;margin:0 0 6px;color:#1e3a8a;letter-spacing:.05em;border-bottom:2px solid #93c5fd;padding-bottom:3px}
 .clue{
-  display:flex;gap:6px;align-items:flex-start;padding:6px 8px;margin-bottom:5px;border-radius:8px;
-  background:#faf6ee;border:1.5px solid #e5dccb;cursor:pointer;font-size:12.5px;line-height:1.36;color:#1e293b;
+  display:flex;gap:7px;align-items:flex-start;padding:7px 9px;margin-bottom:6px;border-radius:9px;
+  background:#ffffff;border:1.5px solid #cbd5e1;cursor:pointer;font-size:13.5px;font-weight:600;line-height:1.38;color:#0f172a;
   transition:all .14s;
 }
-.clue:hover{border-color:#93c5fd;background:#eff6ff}
-.clue b{color:#1e40af;min-width:17px;flex-shrink:0}
-.clue.selected{border-color:#1e40af;background:#dbeafe;color:#0f172a;font-weight:700}
+.clue:hover{border-color:#2563eb;background:#eff6ff}
+.clue b{color:#1e40af;min-width:18px;flex-shrink:0;font-weight:900}
+.clue.selected{border-color:#1e40af;background:linear-gradient(180deg,#fef9c3,#fde68a);color:#0f172a;font-weight:800;box-shadow:0 2px 8px rgba(30,64,175,.18)}
 .clue.solved-clue{border-color:#10b981;background:#ecfdf5;color:#065f46;text-decoration:line-through;opacity:.88}
 
 /* Modals (Gold-Standard 2-Card Start + Star Scorecard End) */
@@ -276,6 +300,11 @@ html,body{
         <p id="demoStepText">Click a clue or start typing <b>I D E A</b> down the highlighted column — watch each square turn Green or Red instantly!</p>
       </div>
       <button class="demo-skip" id="skipDemoBtn">Skip Demo → Start Game</button>
+    </div>
+
+    <div class="active-clue-bar" id="activeClueBar" aria-live="polite">
+      <span class="active-clue-tag" id="activeClueTag">ACTIVE CLUE</span>
+      <div class="active-clue-text" id="activeClueText">Click any clue or grid square to begin!</div>
     </div>
 
     <div class="gridwrap" id="gridwrap">
@@ -977,6 +1006,24 @@ function highlight(){
     d.classList.toggle('selected', !!selected && d.dataset.number == selected.number && d.dataset.dir === selected.dir);
     d.classList.toggle('solved-clue', solved.has(d.dataset.number + '-' + d.dataset.dir));
   });
+  const tagEl = $('activeClueTag');
+  const txtEl = $('activeClueText');
+  if (tagEl && txtEl) {
+    if (selected) {
+      const dirLabel = selected.dir === 'A' ? 'ACROSS' : 'DOWN';
+      const nextTag = `${selected.number} ${dirLabel} · ${selected.answer.length} LETTERS`;
+      tagEl.textContent = nextTag;
+      if (txtEl.textContent !== selected.clue) {
+        txtEl.textContent = selected.clue;
+        txtEl.classList.remove('q-flash');
+        void txtEl.offsetWidth;
+        txtEl.classList.add('q-flash');
+      }
+    } else {
+      tagEl.textContent = 'ACTIVE CLUE';
+      txtEl.textContent = 'Click any clue or grid square to begin!';
+    }
+  }
 }
 
 function focusCell(r, c){

@@ -67,6 +67,58 @@ html,body{
 .prog-bar{flex-shrink:0;height:7px;background:rgba(0,0,0,.38);border-radius:99px;overflow:hidden;border:1px solid rgba(251,146,60,.4)}
 .prog-fill{height:100%;width:0;background:linear-gradient(90deg,#fde047,#fb923c,#f43f5e);transition:width .25s}
 
+/* Dedicated Ultra-Clear Highway Overhead Question Spotlight */
+.drift-qbar{
+  flex-shrink:0;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:10px;
+  padding:6px 14px;border-radius:13px;
+  background:linear-gradient(135deg,#2a0826 0%,#3f1030 55%,#1f061c 100%);
+  border:2.5px solid #fde047;
+  box-shadow:0 5px 18px rgba(0,0,0,.45), 0 0 18px rgba(253,224,71,.24);
+}
+.drift-qmeta{
+  display:inline-flex;align-items:center;gap:8px;justify-self:start;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffedd5;white-space:nowrap;
+}
+.drift-qbadge{
+  background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;
+  padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  border:1px solid #fed7aa;
+}
+.drift-qtitle{
+  grid-column:2;justify-self:center;text-align:center;
+  font-family:'Russo One',system-ui,Arial,sans-serif;
+  font-size:clamp(20px,2.7vw,31px);font-weight:400;letter-spacing:.02em;
+  padding:4px 24px;border-radius:11px;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  color:#1c1917;
+  border:2px solid #fb923c;
+  box-shadow:0 4px 16px rgba(0,0,0,.35), 0 0 0 3px rgba(253,224,71,.2);
+  line-height:1.18;
+}
+.drift-qtitle.q-flash{
+  animation:dqSpotlight .35s cubic-bezier(.22,1,.36,1);
+}
+@keyframes dqSpotlight{
+  0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(45,212,191,.9)}
+  55%{transform:scale(1.05);box-shadow:0 0 26px rgba(253,224,71,.85)}
+  100%{transform:scale(1);box-shadow:0 4px 16px rgba(0,0,0,.35), 0 0 0 3px rgba(253,224,71,.2)}
+}
+.drift-qhint{
+  justify-self:end;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:#fde047;background:rgba(15,4,15,.72);border:1px solid rgba(253,224,71,.4);
+  padding:4px 10px;border-radius:99px;white-space:nowrap;
+}
+@media(max-width:960px){
+  .drift-qbar{grid-template-columns:1fr;justify-items:center;gap:4px;padding:5px 10px}
+  .drift-qmeta{justify-self:center}
+  .drift-qtitle{grid-column:1;padding:3px 16px;font-size:clamp(18px,4.2vw,25px)}
+  .drift-qhint{display:none}
+}
+
 .stage{
   flex:1;min-height:0;width:100%;position:relative;
   border-radius:15px;overflow:hidden;border:2.5px solid #fb923c;
@@ -183,6 +235,12 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
       <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
     </div>
   </header>
+
+  <section class="drift-qbar" aria-live="polite">
+    <span class="drift-qmeta"><span class="drift-qbadge" id="driftQBadge">🚦 GATE 1 OF 25</span> <span>STEER INTO:</span></span>
+    <div class="drift-qtitle" id="driftQTitle">Get Ready!</div>
+    <span class="drift-qhint">DEBIT ⇄ CREDIT</span>
+  </section>
 
   <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
 
@@ -452,6 +510,8 @@ function updateHud(){
     $('distVal').textContent = '—';
     $('zonePill').textContent = '🎓 GUIDED DEMO';
     $('progFill').style.width = demoDone ? '100%' : '50%';
+    $('driftQBadge').textContent = '🎓 GUIDED DEMO';
+    $('driftQTitle').textContent = gate ? gate.item : 'Cash in Hand';
     return;
   }
   const qDisplay = Math.min(TOTAL_QUESTIONS, qIndex + 1);
@@ -463,6 +523,16 @@ function updateHud(){
   $('distVal').textContent = Math.floor(distance).toLocaleString() + ' m';
   $('zonePill').textContent = getStageInfo(qDisplay).name;
   $('progFill').style.width = ((qIndex / TOTAL_QUESTIONS) * 100) + '%';
+  $('driftQBadge').textContent = '🚦 GATE ' + qDisplay + ' OF ' + TOTAL_QUESTIONS;
+  if (gate && gate.item) {
+    const tEl = $('driftQTitle');
+    if (tEl.textContent !== gate.item) {
+      tEl.textContent = gate.item;
+      tEl.classList.remove('q-flash');
+      void tEl.offsetWidth;
+      tEl.classList.add('q-flash');
+    }
+  }
 }
 
 function resetGame(){

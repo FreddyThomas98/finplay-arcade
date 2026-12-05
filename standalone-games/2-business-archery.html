@@ -816,7 +816,7 @@
         </div>
         <div class="timer-box" id="timerBox">
           <span class="timer-label">⏱ TIME LEFT</span>
-          <div class="timer-num" id="timerNum">15.0s</div>
+          <div class="timer-num" id="timerNum">20.0s</div>
         </div>
       </div>
       <div class="timer-bar">
@@ -1286,7 +1286,7 @@
       let queue = [], idx = 0;
       let score = 0, arrowsLeft = 3, streak = 0, bestStreak = 0, correctCount = 0, bullseyeCount = 0, sniperCount = 0;
       let playing = false, paused = false, starting = false, demoMode = false, demoDone = false, raf = 0, lastTs = 0, frame = 0;
-      let timeLimit = 15, timeLeft = 15, lastTickSec = 4;
+      let timeLimit = 20, timeLeft = 20, lastTickSec = 4;
       let keys = {};
       let phase = 'splash';
       let phaseTimer = 0, shakeTimer = 0, splashInfo = null;
@@ -1337,8 +1337,8 @@
       }
 
       function buildQueue() {
-        const w1 = pickBalanced(WAVE1_BANK, 6).map(x => ({ ...x, wave: 1, limit: 15 }));
-        const w2 = pickBalanced(WAVE2_BANK, 6).map(x => ({ ...x, wave: 2, limit: 14 }));
+        const w1 = pickBalanced(WAVE1_BANK, 6).map(x => ({ ...x, wave: 1, limit: 20 }));
+        const w2 = pickBalanced(WAVE2_BANK, 6).map(x => ({ ...x, wave: 2, limit: 20 }));
         return [...w1, ...w2];
       }
 
@@ -1507,11 +1507,11 @@
         const pct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
         fill.style.width = pct + '%';
 
-        if (timeLeft <= 4.5) {
+        if (timeLeft <= 5.0) {
           fill.style.background = 'linear-gradient(90deg,#dc2626,#ef4444)';
           box.classList.add('urgent');
           hero.classList.add('urgent');
-        } else if (timeLeft <= 8.5) {
+        } else if (timeLeft <= 10.0) {
           fill.style.background = 'linear-gradient(90deg,#d97706,#f59e0b)';
           box.classList.add('warn');
         } else {

@@ -26,9 +26,9 @@ html,body{
 }
 .hudbar{
   flex-shrink:0;
-  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
-  background:#ffffff;border:2.5px solid #16a34a;border-radius:15px;padding:5px 12px;
-  box-shadow:0 5px 0 #15803d;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#ffffff;border:2.5px solid #16a34a;border-radius:14px;padding:5px 12px;
+  box-shadow:0 4px 0 #15803d;
 }
 .hud-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .logo{
@@ -55,20 +55,52 @@ html,body{
 .timer-pill.urgent{background:#991b1b;border-color:#ef4444;animation:tPulse .5s infinite alternate}
 @keyframes tPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
 
-/* High-Visibility Mission Pill */
+/* Dedicated Ultra-Clear High-Contrast Mission Spotlight Strip */
 .mission-center{
-  display:flex;align-items:center;justify-content:center;gap:14px;min-width:0;flex-wrap:wrap;
-  background:linear-gradient(180deg,#fffef0 0%,#fef9c3 100%);
-  border:2px solid #eab308;border-radius:12px;padding:4px 14px;
-  box-shadow:inset 0 1px 0 #fff;
+  flex-shrink:0;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  background:linear-gradient(135deg,#14532d 0%,#166534 55%,#0f3f22 100%);
+  border:2.5px solid #facc15;border-radius:14px;padding:6px 16px;
+  box-shadow:0 5px 0 #14532d, 0 0 22px rgba(250,204,21,.28);
 }
-.mission-title{text-align:center;line-height:1.1}
-.mission-title small{display:block;font-size:9px;color:#a16207;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
-.mission-title strong{font-family:'Fredoka',sans-serif;font-size:clamp(19px,2vw,24px);color:#15803d;letter-spacing:.02em}
-.prog-wrap{display:flex;flex-direction:column;gap:2px;min-width:128px}
-.progress{height:9px;background:#fef08a;border-radius:9px;overflow:hidden;border:1.5px solid #ca8a04}
-.progress span{height:100%;display:block;background:linear-gradient(90deg,#22c55e,#16a34a);width:0;transition:width .2s}
-.prog-wrap small{font-size:10.5px;color:#854d0e;font-weight:900;text-align:center}
+.mission-label{
+  display:inline-flex;align-items:center;gap:8px;justify-self:start;
+  font-size:11.5px;color:#fef9c3;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  white-space:nowrap;
+}
+.mission-badge{
+  background:linear-gradient(135deg,#f59e0b,#eab308);color:#451a03;
+  padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:900;letter-spacing:.07em;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.mission-title{
+  grid-column:2;justify-self:center;text-align:center;line-height:1.1;
+}
+.mission-title strong{
+  display:inline-block;
+  font-family:'Fredoka',sans-serif;
+  font-size:clamp(22px,2.8vw,32px);font-weight:700;letter-spacing:.04em;
+  padding:4px 26px;border-radius:12px;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  color:#14532d;
+  border:2.5px solid #facc15;
+  box-shadow:0 4px 16px rgba(0,0,0,.28), 0 0 0 3px rgba(250,204,21,.22);
+}
+.mission-title strong.m-flash{
+  animation:mSpotlight .38s cubic-bezier(.22,1,.36,1);
+}
+@keyframes mSpotlight{
+  0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(250,204,21,.9)}
+  55%{transform:scale(1.06);box-shadow:0 0 26px rgba(250,204,21,.85)}
+  100%{transform:scale(1);box-shadow:0 4px 16px rgba(0,0,0,.28), 0 0 0 3px rgba(250,204,21,.22)}
+}
+.prog-wrap{display:flex;flex-direction:column;gap:3px;min-width:146px;justify-self:end}
+.progress{height:10px;background:rgba(255,255,255,.18);border-radius:9px;overflow:hidden;border:1.5px solid #fde047}
+.progress span{height:100%;display:block;background:linear-gradient(90deg,#fde047,#4ade80);width:0;transition:width .2s}
+.prog-wrap small{font-size:11px;color:#fef9c3;font-weight:900;text-align:center;letter-spacing:.03em}
 
 .hud-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .icon-btn{
@@ -167,8 +199,12 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .sum-card b{font-family:'Fredoka',sans-serif;font-size:20px;color:#14532d}
 
 @media(max-width:960px){
-  .hudbar{grid-template-columns:1fr auto;gap:6px;padding:5px 9px}
-  .mission-center{grid-column:1/-1;order:-1;padding:3px 10px}
+  .hudbar{gap:6px;padding:5px 9px}
+  .mission-center{grid-template-columns:1fr;justify-items:center;gap:5px;padding:6px 10px}
+  .mission-label{justify-self:center}
+  .mission-title{grid-column:1}
+  .mission-title strong{font-size:clamp(20px,4.5vw,26px);padding:3px 18px}
+  .prog-wrap{justify-self:center;width:100%;max-width:220px}
   .logo{display:none}
   .touch-controls{display:flex}
 }
@@ -187,17 +223,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <div class="stat"><small>Streak</small><b id="streak">0</b></div>
     </div>
 
-    <div class="mission-center">
-      <div class="mission-title">
-        <small>Collect Only</small>
-        <strong id="target">ASSETS</strong>
-      </div>
-      <div class="prog-wrap">
-        <div class="progress"><span id="bar"></span></div>
-        <small id="progressText">0 / 5 correct</small>
-      </div>
-    </div>
-
     <div class="hud-right">
       <button class="icon-btn" id="demoHudBtn" title="Interactive 10-second Tutorial Demo">🎓 Demo</button>
       <button class="icon-btn" id="musicBtn" title="Mute / Unmute Music & SFX">🎵 Music</button>
@@ -206,6 +231,17 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Full</button>
     </div>
   </header>
+
+  <section class="mission-center" aria-live="polite">
+    <span class="mission-label"><span class="mission-badge" id="missionBadge">🎯 STAGE 1 OF 4</span> <span>COLLECT ONLY:</span></span>
+    <div class="mission-title">
+      <strong id="target">ASSETS</strong>
+    </div>
+    <div class="prog-wrap">
+      <div class="progress"><span id="bar"></span></div>
+      <small id="progressText">0 / 5 correct</small>
+    </div>
+  </section>
 
   <div class="stage" id="stageWrap">
     <div class="demo-hud" id="demoHud">
@@ -441,6 +477,7 @@ function updateHUD(){
     $('time').textContent='FREE';
     $('timerBox').classList.remove('warn','urgent');
     $('target').textContent='ASSETS';
+    $('missionBadge').textContent='🎓 GUIDED DEMO';
     $('progressText').textContent=(demoStep>=2?'1 / 1 sample':'0 / 1 sample');
     $('bar').style.width=(demoStep>=2?'100%':'0%');
     return;
@@ -453,7 +490,15 @@ function updateHUD(){
   $('time').textContent=timeLeft+'s';
   $('timerBox').classList.toggle('warn', timeLeft <= 15 && timeLeft > 5);
   $('timerBox').classList.toggle('urgent', timeLeft <= 5);
-  $('target').textContent=missions[stage].category;
+  const tEl=$('target');
+  const nextCat=missions[stage].category;
+  if(tEl.textContent!==nextCat){
+    tEl.textContent=nextCat;
+    tEl.classList.remove('m-flash');
+    void tEl.offsetWidth;
+    tEl.classList.add('m-flash');
+  }
+  $('missionBadge').textContent=`🎯 STAGE ${stage+1} OF 4`;
   $('progressText').textContent=correct+' / '+required+' correct';
   $('bar').style.width=Math.min(100,correct/required*100)+'%';
 }
@@ -601,11 +646,12 @@ function draw(){
     ctx.fillStyle='#713f12';ctx.font='900 14px Fredoka,Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₹',0,1);
     ctx.restore();
 
-    ctx.font='800 12px Nunito,Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';
-    const tw=ctx.measureText(t.label).width+16;
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(t.x-tw/2,y-40,tw,20,7);ctx.fill();
-    ctx.strokeStyle=(demoMode&&t.demoWrong)?'#dc2626':'#15803d';ctx.lineWidth=1.7;ctx.stroke();
-    ctx.fillStyle='#14261a';ctx.fillText(t.label,t.x,y-25);
+    ctx.font='900 13.5px Nunito,Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    const tw=ctx.measureText(t.label).width+18;
+    ctx.fillStyle='rgba(20,38,26,.22)';ctx.beginPath();ctx.roundRect(t.x-tw/2,y-41,tw,23,8);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(t.x-tw/2,y-43,tw,23,8);ctx.fill();
+    ctx.strokeStyle=(demoMode&&t.demoWrong)?'#dc2626':'#15803d';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#0f291a';ctx.fillText(t.label,t.x,y-27);
   });
 
   // Playful Red Monsters

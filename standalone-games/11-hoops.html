@@ -85,22 +85,22 @@ html,body{
 }
 .icon-btn:hover{background:rgba(251,191,36,.2);border-color:var(--gold)}
 
-/* Authentic Stadium LED Shot Clock + Jumbotron Question Banner */
+/* Authentic Stadium LED Shot Clock + Ultra-Clear High-Contrast Jumbotron */
 .jumbotron{
   flex-shrink:0;
   display:flex;align-items:center;gap:12px;
-  background:linear-gradient(180deg,#181012 0%,#0c0708 100%);
-  border:2px solid var(--gold);
-  border-radius:12px;padding:7px 14px;
-  box-shadow:0 6px 22px rgba(0,0,0,.55), inset 0 1px 0 rgba(251,191,36,.2);
+  background:linear-gradient(180deg,#2c0a10 0%,#140507 100%);
+  border:2.5px solid var(--gold);
+  border-radius:14px;padding:7px 14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.58), 0 0 22px rgba(251,191,36,.26), inset 0 1px 0 rgba(255,255,255,.14);
   transition:border-color .2s,box-shadow .2s;
 }
 .jumbotron.aiming{
   border-color:#4ade80;
-  box-shadow:0 0 22px rgba(74,222,128,.28);
+  box-shadow:0 0 26px rgba(74,222,128,.38);
 }
 .question-col{
-  flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;
 }
 .q-top-row{
   display:flex;align-items:center;gap:10px;
@@ -108,11 +108,12 @@ html,body{
 .q-badge{
   font-family:'Oswald','DM Sans',sans-serif;
   font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  padding:2px 10px;border-radius:5px;white-space:nowrap;
-  background:#7f1d1d;border:1px solid var(--gold);color:#fde68a;
+  padding:3px 11px;border-radius:99px;white-space:nowrap;
+  background:linear-gradient(135deg,#dc2626,#b91c1c);border:1px solid #fde68a;color:#fffbeb;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);
 }
 .timer-bar{
-  flex:1;height:10px;background:#261316;border:1px solid rgba(251,191,36,.3);
+  flex:1;height:10px;background:#261316;border:1px solid rgba(251,191,36,.38);
   border-radius:99px;overflow:hidden;
 }
 .timer-fill{
@@ -121,9 +122,23 @@ html,body{
   transition:width .08s linear;
 }
 .q-text{
-  font-family:'DM Sans',sans-serif;
-  font-size:clamp(18px,2.2vw,25px);font-weight:800;color:#ffffff;
+  font-family:'DM Sans',system-ui,Arial,sans-serif;
+  font-size:clamp(19px,2.3vw,27px);font-weight:800;
+  text-align:center;
+  padding:7px 18px;border-radius:10px;
+  background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%);
+  color:#1a060a;
+  border:2px solid #fbbf24;
+  box-shadow:0 4px 16px rgba(251,191,36,.32), 0 0 0 3px rgba(251,191,36,.14);
   line-height:1.22;letter-spacing:-.01em;
+}
+.q-text.q-flash{
+  animation:qSpotlight .34s cubic-bezier(.22,1,.36,1);
+}
+@keyframes qSpotlight{
+  0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(74,222,128,.85)}
+  55%{transform:scale(1.03);box-shadow:0 0 26px rgba(251,191,36,.8)}
+  100%{transform:scale(1);box-shadow:0 4px 16px rgba(251,191,36,.32), 0 0 0 3px rgba(251,191,36,.14)}
 }
 /* LED Shot Clock Box */
 .shot-clock-box{
@@ -1064,7 +1079,11 @@ function setupShot(){
 
   $('questionBar').classList.remove('aiming');
   $('qBadge').textContent = item.round === 2 ? '🛡️ STAGE 2 · WATCH THE BLOCKER!' : '🏀 STAGE 1 · LINE UP & SHOOT';
-  $('qText').textContent = item.pitch;
+  const qEl = $('qText');
+  qEl.textContent = item.pitch;
+  qEl.classList.remove('q-flash');
+  void qEl.offsetWidth;
+  qEl.classList.add('q-flash');
   setInsight(
     item.round === 2
       ? '🛡️ Stage 2: The Blocker jumps to swat shots in his lane! Wait until he moves past your target hoop!'
